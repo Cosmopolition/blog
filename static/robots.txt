@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 
+# 内容使用声明（Content Signals）：允许被搜索、被 AI 引用，不允许用于模型训练
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
 # 防止爬虫索引搜索结果页和分页重复
 Disallow: /search/
 Disallow: /*?*

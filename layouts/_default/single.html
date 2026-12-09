@@ -39,9 +39,11 @@
 
     <!-- 正文 -->
     <div class="bl-post-body">
+      {{- /* 正文里常重复写一遍标题（Markdown 的 # 标题），页面会因此出现两个 H1；渲染时去掉开头那一个 */ -}}
+      {{- $content := replaceRE `(?s)^\s*<h1[^>]*>.*?</h1>\s*` "" .Content 1 -}}
       {{- if not (.Param "disableAnchoredHeadings") }}
-        {{- partial "anchored_headings.html" .Content -}}
-      {{- else }}{{ .Content }}{{ end }}
+        {{- partial "anchored_headings.html" $content -}}
+      {{- else }}{{ $content }}{{ end }}
     </div>
 
     <!-- 文末:印章 + 签名 -->

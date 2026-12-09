@@ -153,7 +153,8 @@
   margin-bottom: clamp(64px, 10vh, 96px);
 }
 @media (max-width: 960px) {
-  .home-stage { grid-template-columns: 1fr; gap: 48px; }
+  /* minmax(0,1fr)：否则手稿/书架的最小内容宽度会把轨道撑到超出屏幕（手机上右侧被裁） */
+  .home-stage { grid-template-columns: minmax(0, 1fr); gap: 48px; }
 }
 
 /* ==========================================================
@@ -296,6 +297,7 @@
   line-height: 1.45;
   letter-spacing: -0.01em;
   color: var(--hm-ink);
+  margin-top: 0;
   margin-bottom: 18px;
   padding-bottom: 18px;
   border-bottom: 1px solid rgba(74, 62, 44, 0.15);

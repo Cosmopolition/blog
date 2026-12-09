@@ -162,6 +162,11 @@ body main.main:has(> .bl-list-wrap) {
   padding: 0;
 }
 
+/* —— 主页自带页脚，隐藏 PaperMod 默认页脚（否则两个页脚叠在一起）—— */
+body:has(.home-scope) .footer {
+  display: none !important;
+}
+
 /* —— 隐藏 PaperMod 默认顶部导航(新页面用自己的 nav)—— */
 /* 方案 1: :has() 适配(现代浏览器) */
 body:has(.home-scope) .header,

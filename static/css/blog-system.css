@@ -315,10 +315,10 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   color: var(--bl-ink);
 }
 .bl-post-body p { margin-bottom: 24px; }
-/* Drop cap:仅首段第一个字符。
-   对拉丁字符用 Spectral italic;对 CJK 自动 fallback 到系统中文字体(无 italic 但仍居首),
-   保持视觉张力但不破坏中文排版。*/
-.bl-post-body p:first-of-type::first-letter {
+/* Drop cap:仅正文第一个元素就是段落时生效。
+   原来用 p:first-of-type 会命中引用块里的第一个 <p>（出现过一个巨大的「技」字），
+   所以改成「直接子元素 + 第一个子元素」双重条件。*/
+.bl-post-body > p:first-child::first-letter {
   font-family: var(--bl-serif), var(--bl-cn-serif), serif;
   font-size: 3.6em;
   font-weight: 400;
@@ -329,19 +329,12 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   color: var(--bl-accent);
   font-feature-settings: 'liga' 1, 'kern' 1;
 }
-/* 如果首段不是文字而是 HTML 元素(标题/代码/列表),drop cap 不应被其下文本继承 */
-.bl-post-body h1:first-of-type + p::first-letter,
-.bl-post-body h2:first-of-type + p::first-letter,
-.bl-post-body h3:first-of-type + p::first-letter,
-.bl-post-body h4:first-of-type + p::first-letter,
-.bl-post-body blockquote:first-of-type + p::first-letter,
-.bl-post-body pre:first-of-type + p::first-letter {
-  /* 仍继承默认 drop cap,因为 ::first-letter 只对当前段落生效 */
-}
-/* 若首段是 blockquote 或 list,不应用 drop cap */
-.bl-post-body blockquote:first-of-type,
-.bl-post-body ul:first-of-type,
-.bl-post-body ol:first-of-type { clear: both; }
+/* 首元素不是段落时，清掉浮动，避免后面的块被首字挤歪 */
+.bl-post-body > blockquote:first-child,
+.bl-post-body > ul:first-child,
+.bl-post-body > ol:first-child,
+.bl-post-body > h2:first-child,
+.bl-post-body > h3:first-child { clear: both; }
 .bl-post-body h2 {
   font-family: var(--bl-cn-serif);
   font-size: 26px;
@@ -491,10 +484,23 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   justify-content: center;
 }
 
-/* 表格 */
+/* 表格
+   手机上列宽超出时不让整页横向滚动：正文里的表格会被 /js/table-scroll.js 包进 .table-scroll，
+   由这层容器负责横向滑动（表格本身保持 table 布局，桌面端宽度不变）。 */
+.bl-post-body .table-scroll {
+  margin: 32px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 表格按内容撑开（窄表格仍铺满一栏），超出部分由 .table-scroll 横向滑动 */
+.bl-post-body .table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
 .bl-post-body table {
   width: 100%;
-  margin: 32px 0;
+  margin: 0;
   border-collapse: collapse;
   font-family: var(--bl-cn-serif);
   font-size: 15px;
@@ -502,7 +508,6 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   border: 1px solid rgba(74, 62, 44, 0.18);
   background: var(--bg-light);
   border-radius: 2px;
-  overflow: hidden;
 }
 .bl-post-body th {
   padding: 14px 18px;
@@ -667,7 +672,8 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
 .bl-post-folio {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-family: var(--bl-mono);
   font-size: 11px;
   font-weight: 500;
@@ -680,7 +686,10 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   content: '';
   width: 32px; height: 1px;
   background: var(--bl-accent);
+  flex: none;
 }
+/* 每个标记内部不拆行（手机上原来会断成「ESSA / Y」「2026.10. / 30」） */
+.bl-post-folio > * { white-space: nowrap; }
 .bl-post-folio .folio-mark { font-weight: 600; }
 .bl-post-folio .folio-sep { color: var(--bl-faded); opacity: 0.5; }
 .bl-post-folio time,

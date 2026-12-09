@@ -30,6 +30,9 @@
 <!-- 主页交互(tilt / candle light / scroll progress / note reveal) -->
 <script src="/js/home-interactions.js" defer></script>
 
+<!-- 文章表格:包一层可横向滑动的容器(手机端不被裁) -->
+<script src="/js/table-scroll.js" defer></script>
+
 <!-- 兜底:在新页面用 JS 强制删除 PaperMod 默认 header(防止 :has() 不命中导致暗色泄漏) -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -84,47 +87,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 </script>
 
-{{- /* JSON-LD: BlogPosting / Article(博客 / Qurious 文章)— 补 author + image */ -}}
-{{- if or (eq .Section "posts") (eq .Section "qurious") }}
-{{- $articleType := "BlogPosting" -}}
-{{- if eq .Section "qurious" }}{{ $articleType = "Article" }}{{ end -}}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "{{ $articleType }}",
-  "headline": "{{ .Title }}",
-  {{- with $desc }}
-  "description": "{{ . }}",
-  {{- end }}
-  "image": "{{ $ogImage }}",
-  "datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
-  {{- with .Lastmod }}
-  "dateModified": "{{ .Format "2006-01-02T15:04:05Z07:00" }}",
-  {{- end }}
-  "author": {
-    "@type": "Person",
-    "name": "MingXin Wang",
-    "url": "https://mingxinwang.com/about/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "MingXin Wang",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://mingxinwang.com/favicon.ico"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{ .Permalink }}"
-  },
-  "inLanguage": "zh-CN"
-  {{- with .Params.tags }},
-  "keywords": "{{ delimit . ", " }}"
-  {{- end }}
-}
-</script>
-{{- end }}
+{{- /* 文章的 BlogPosting 由主题的 templates/schema_json.html 输出（含 articleBody / wordCount），
+       这里不再重复输出同一实体；author 通过 config 的 params.author 提供。 */ -}}
 
 {{- /* JSON-LD: WebSite (仅首页) */ -}}
 {{- if .IsHome }}
@@ -132,9 +96,9 @@ document.addEventListener('DOMContentLoaded', function() {
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "MingXin Wang",
+  "name": "{{ .Title | default site.Title }}",
   "url": "https://mingxinwang.com/",
-  "description": "写产品、写 AI、写生活。一个可以写点想法的地方。",
+  "description": "{{ with .Description }}{{ . | plainify }}{{ else }}写产品、写 AI、写生活。一个可以写点想法的地方。{{ end }}",
   "inLanguage": "zh-CN",
   "publisher": {
     "@type": "Person",

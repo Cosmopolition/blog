@@ -33,9 +33,9 @@
           </header>
 
           <div class="ms-body">
-            <p class="ms-lede">
+            <h1 class="ms-lede">
               我叫王铭鑫。
-            </p>
+            </h1>
             <p>
               这是我的笔记本，写产品、<em>AI</em>、独立开发的想法，也写一些生活里<em>值得记下来的东西</em>。
             </p>
@@ -219,6 +219,13 @@
       <div class="recent-grid">
         {{- range $i, $page := $latestPosts }}
         {{- $n := add $i 1 -}}
+        {{- $excerpt := .Description | default (.Summary | plainify | htmlUnescape) -}}
+        {{- /* 正文里常重复写一遍标题，摘要开头会带上它；连同残留的标点空白一起去掉 */ -}}
+        {{- $t := .Title -}}
+        {{- if and (ge (len $excerpt) (len $t)) (eq (substr $excerpt 0 (len $t)) $t) -}}
+          {{- $excerpt = substr $excerpt (len $t) -}}
+        {{- end -}}
+        {{- $excerpt = replaceRE `^[\s·—\-]+` "" $excerpt 1 -}}
         <article class="note n-{{ $n }}{{ if eq $i 0 }} note-featured{{ end }}">
           <div class="note-head">
             <time class="note-date">{{ $page.Date.Format "01.02" }} · {{ $page.Date.Format "2006" }}</time>
@@ -227,7 +234,7 @@
             {{- end }}
           </div>
           <h3 class="note-title">{{ $page.Title }}</h3>
-          <p class="note-excerpt">{{ $page.Summary | plainify | htmlUnescape | truncate 90 }}</p>
+          <p class="note-excerpt">{{ $excerpt | truncate 90 }}</p>
           <div class="note-foot">
             <span>{{ if $page.ReadingTime }}{{ $page.ReadingTime }} min · {{ end }}{{ $page.WordCount }} 字</span>
             <span class="read">Read →</span>

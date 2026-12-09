@@ -24,6 +24,12 @@
   <div class="bl-list">
     {{- range $i, $page := $paginator.Pages }}
     {{- $class := printf "bl-card c-%d" (add (mod $i 5) 1) -}}
+    {{- $excerpt := .Description | default (.Summary | plainify | htmlUnescape) -}}
+    {{- $t := .Title -}}
+    {{- if and (ge (len $excerpt) (len $t)) (eq (substr $excerpt 0 (len $t)) $t) -}}
+      {{- $excerpt = substr $excerpt (len $t) -}}
+    {{- end -}}
+    {{- $excerpt = replaceRE `^[\s·—\-]+` "" $excerpt 1 -}}
     <article class="{{ $class }}">
       <div class="bl-card-head">
         <time class="bl-card-date">{{ $page.Date.Format "01.02" }} · {{ $page.Date.Format "2006" }}</time>
@@ -34,7 +40,7 @@
       <h3 class="bl-card-title">
         <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
       </h3>
-      <p class="bl-card-excerpt">{{ $page.Summary | plainify | htmlUnescape | truncate 100 }}</p>
+      <p class="bl-card-excerpt">{{ $excerpt | truncate 100 }}</p>
       <div class="bl-card-foot">
         <span>{{ if $page.ReadingTime }}{{ $page.ReadingTime }} min · {{ end }}{{ $page.WordCount }} 字</span>
         <span>Read →</span>
