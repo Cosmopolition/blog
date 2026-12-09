@@ -297,35 +297,40 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
 }
 .bl-post-deck {
   font-family: var(--bl-cn-serif);
-  font-size: clamp(19px, 1.6vw, 23px);
+  font-size: clamp(19px, 1.6vw, 22px);
   line-height: 1.65;
   color: var(--bl-ink-2);
   padding: 24px 0 28px;
   border-top: 1.5px solid var(--bl-ink);
   border-bottom: 1px solid rgba(74, 62, 44, 0.15);
   margin-bottom: 40px;
-  font-style: italic;
+  /* 中文没有真斜体，浏览器合成的倾斜发假，导语改正体 */
+  font-style: normal;
 }
 .bl-post-deck em { font-style: normal; color: var(--bl-accent); font-weight: 500; }
 
+/* ==========================================================
+   正文版式 · 「阅读感」方向（2026-12 改造）
+   19px / 行距 2.05、章节两位编号、引用块纸卡、表格深绿表头 + 斑马纹
+   ========================================================== */
 .bl-post-body {
   font-family: var(--bl-cn-serif);
-  font-size: 18px;
-  line-height: 1.95;
+  font-size: 19px;
+  line-height: 2.05;
   color: var(--bl-ink);
+  counter-reset: bl-h2; /* 章节编号计数器 */
 }
-.bl-post-body p { margin-bottom: 24px; }
+.bl-post-body p { margin-bottom: 28px; }
 /* Drop cap:仅正文第一个元素就是段落时生效。
    原来用 p:first-of-type 会命中引用块里的第一个 <p>（出现过一个巨大的「技」字），
    所以改成「直接子元素 + 第一个子元素」双重条件。*/
 .bl-post-body > p:first-child::first-letter {
   font-family: var(--bl-serif), var(--bl-cn-serif), serif;
-  font-size: 3.6em;
-  font-weight: 400;
-  font-style: italic;
+  font-size: 3em;
+  font-weight: 500;
   float: left;
-  line-height: 0.9;
-  margin: 6px 12px 0 -4px;
+  line-height: 1;
+  margin: 10px 12px 0 0;
   color: var(--bl-accent);
   font-feature-settings: 'liga' 1, 'kern' 1;
 }
@@ -335,36 +340,71 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
 .bl-post-body > ol:first-child,
 .bl-post-body > h2:first-child,
 .bl-post-body > h3:first-child { clear: both; }
+
+/* H2 - 章节：两位编号 + 延伸到行尾的细线 */
 .bl-post-body h2 {
   font-family: var(--bl-cn-serif);
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 700;
-  margin: 48px 0 16px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(74, 62, 44, 0.15);
+  margin: 72px 0 22px;
+  padding: 0;
+  border: none;
   letter-spacing: -0.005em;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
 }
 .bl-post-body h2::before {
-  content: '§';
-  font-family: var(--bl-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--bl-accent);
-  margin-right: 12px;
-  font-size: 0.9em;
+  content: counter(bl-h2, decimal-leading-zero);
+  counter-increment: bl-h2;
+  font-family: var(--bl-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--bl-gold);
+  /* 标题折行时编号不能被压成竖排（否则会出现「0」在上「3」在下） */
+  flex: none;
+  white-space: nowrap;
 }
+.bl-post-body h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(74, 62, 44, 0.14);
+  transform: translateY(-6px);
+}
+/* 标题里的锚点链接（anchored_headings 注入）不参与 flex 排版 */
+.bl-post-body h2 > .anchor,
+.bl-post-body h3 > .anchor { display: none; }
+
+/* 引用块 - 带引号的纸卡 */
 .bl-post-body blockquote {
-  margin: 36px 0;
-  padding: 20px 24px;
-  border-left: 3px solid var(--bl-accent);
-  background: var(--bg-warm);
-  font-family: var(--bl-serif);
-  font-style: italic;
-  font-size: 22px;
-  line-height: 1.5;
+  position: relative;
+  margin: 40px 0;
+  padding: 26px 28px 26px 60px;
+  border: none;
+  border-radius: 3px;
+  background: var(--bg-light);
+  box-shadow: 0 10px 24px -14px rgba(34, 27, 20, 0.28);
+  font-family: var(--bl-cn-serif);
+  font-style: normal;
+  font-size: 19px;
+  line-height: 1.85;
   color: var(--bl-ink);
 }
-.bl-post-body em { font-style: italic; color: var(--bl-ink); font-weight: 500; }
+.bl-post-body blockquote::before {
+  content: '“';
+  position: absolute;
+  left: 20px;
+  top: 6px;
+  font-family: var(--bl-serif);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--bl-gold);
+  opacity: 0.55;
+}
+/* 中文没有真斜体，正文里的强调改正体 + 加粗 */
+.bl-post-body em { font-style: normal; color: var(--bl-ink); font-weight: 500; }
 .bl-post-body strong { font-weight: 600; }
 .bl-post-body a {
   color: var(--bl-accent);
@@ -373,26 +413,18 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
 }
 .bl-post-body a:hover { opacity: 0.7; }
 
-/* H3 - 中章节(无 § 前缀,绿色 › 引出) */
+/* H3 - 中章节（无前缀，靠字重与留白区分） */
 .bl-post-body h3 {
   font-family: var(--bl-cn-serif);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.005em;
   color: var(--bl-ink);
-  margin: 40px 0 14px;
-  padding-top: 8px;
+  margin: 48px 0 16px;
+  padding: 0;
 }
-.bl-post-body h3::before {
-  content: '›';
-  font-family: var(--bl-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--bl-accent);
-  margin-right: 10px;
-  font-size: 1.1em;
-}
+.bl-post-body h3::before { content: ''; }
 
 /* H4 - 小章节 */
 .bl-post-body h4 {
@@ -430,29 +462,35 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
 /* 列表 */
 .bl-post-body ul,
 .bl-post-body ol {
-  margin: 16px 0 28px;
+  margin: 20px 0 32px;
   padding-left: 28px;
-  line-height: 1.95;
+  line-height: 2.05;
 }
 .bl-post-body ul { list-style: none; }
 .bl-post-body ul > li {
   position: relative;
   padding-left: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
 }
 .bl-post-body ul > li::before {
-  content: '·';
-  color: var(--bl-accent);
-  font-size: 1.5em;
-  font-weight: 700;
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bl-accent);
   position: absolute;
-  left: -18px;
-  top: -6px;
-  line-height: 1;
+  left: -20px;
+  top: 0.85em;
 }
 /* 嵌套 ul */
 .bl-post-body ul ul { margin: 8px 0 8px; }
-.bl-post-body ul ul > li::before { content: '◦'; font-size: 1.1em; }
+.bl-post-body ul ul > li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: none;
+  border: 1px solid var(--bl-accent);
+}
 
 .bl-post-body ol {
   list-style: none;
@@ -488,64 +526,69 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
    手机上列宽超出时不让整页横向滚动：正文里的表格会被 /js/table-scroll.js 包进 .table-scroll，
    由这层容器负责横向滑动（表格本身保持 table 布局，桌面端宽度不变）。 */
 .bl-post-body .table-scroll {
-  margin: 32px 0;
+  margin: 40px 0;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  border-radius: 3px;
+  box-shadow: 0 10px 24px -16px rgba(34, 27, 20, 0.3);
 }
-/* 表格按内容撑开（窄表格仍铺满一栏），超出部分由 .table-scroll 横向滑动 */
+/* 表格宽度：窄表格铺满一栏（列自动拉伸），宽表格超出时由 .table-scroll 横向滑动。 */
 .bl-post-body .table-scroll table {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
 }
 .bl-post-body table {
+  /* 主题 reset.css 把所有 table 设成 display:block（列不撑满、溢出也不产生滚动），这里改回真表格 */
+  display: table;
   width: 100%;
   margin: 0;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-family: var(--bl-cn-serif);
   font-size: 15px;
-  line-height: 1.6;
-  border: 1px solid rgba(74, 62, 44, 0.18);
+  line-height: 1.7;
+  border: none;
   background: var(--bg-light);
-  border-radius: 2px;
+  /* reset.css 的 word-break: keep-all 会让中文单元格不换行、表格被撑得很宽 */
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .bl-post-body th {
   padding: 14px 18px;
   text-align: left;
-  font-family: var(--bl-mono);
-  font-size: 11px;
+  font-family: var(--bl-cn-sans);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--bl-accent);
-  background: var(--bg-warm);
-  border-bottom: 2px solid var(--bl-accent);
+  letter-spacing: 0.02em;
+  color: var(--bg-paper);
+  background: var(--bl-accent);
+  border: none;
 }
 .bl-post-body td {
   padding: 14px 18px;
-  border-bottom: 1px solid rgba(74, 62, 44, 0.1);
+  border-bottom: 1px solid rgba(74, 62, 44, 0.08);
   vertical-align: top;
   color: var(--bl-ink-2);
+  background: var(--bg-light);
 }
 .bl-post-body tr:last-child td { border-bottom: none; }
-.bl-post-body tr:nth-child(even) td { background: rgba(241, 234, 215, 0.4); }
+.bl-post-body tr:nth-child(even) td { background: var(--bg-warm); }
 
-/* 水平分割线 — Renaissance 风格装饰 */
+/* 水平分割线 */
 .bl-post-body hr {
   border: none;
   height: auto;
-  margin: 48px auto;
+  margin: 60px auto;
   text-align: center;
   position: relative;
   background: none;
 }
 .bl-post-body hr::before {
-  content: '· · ·';
+  content: '✦';
   font-family: var(--bl-serif);
-  font-size: 18px;
-  letter-spacing: 1.4em;
-  color: var(--bl-faded);
-  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--bl-gold);
 }
 
 /* 代码块 */
@@ -940,6 +983,17 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
   .bl-post-title {
     font-size: clamp(28px, 8vw, 40px);
   }
+  /* 「阅读感」方向在窄屏上的收边 */
+  .bl-post-body { font-size: 18px; line-height: 2.0; }
+  .bl-post-body h2 { font-size: 24px; margin: 56px 0 18px; gap: 10px; }
+  .bl-post-body h2::before { font-size: 12px; }
+  .bl-post-body blockquote { padding: 22px 20px 22px 46px; margin: 32px 0; }
+  .bl-post-body blockquote::before { left: 14px; font-size: 52px; }
+  /* 窄屏表格：按内容自然宽度排，不把中文压成「单字竖列」；
+     单元格最宽 16em（长句在格内换行），超出部分由 .table-scroll 横向滑动。 */
+  .bl-post-body .table-scroll table { min-width: max-content; }
+  .bl-post-body th,
+  .bl-post-body td { max-width: 16em; }
   .bl-post-foot {
     margin-top: 48px;
     padding-top: 40px;
