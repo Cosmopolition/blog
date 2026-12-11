@@ -73,7 +73,7 @@ params:
 
   # 页脚链接（PaperMod 渲染在「Powered by Hugo & PaperMod」之前，全站生效）
   footer:
-    text: '[隐私政策](/privacy/) · [联系我](/contact/) · [游戏站](https://games.mingxinwang.com/)'
+    text: '[隐私政策](/privacy/) · [使用条款](/terms/) · [联系我](/contact/) · [游戏站](https://games.mingxinwang.com/)'
 
   # AdSense 发布商 ID。
   # ⚠️ 根域只放加载脚本（够站点审核检测），不放任何广告单元 —— 广告只挂在游戏子域。
@@ -81,6 +81,9 @@ params:
   #    根域也会自动出现广告位（国内访客拿不到 Google 广告，只会看到空框）。
   adsense:
     pubID: '1530598345227729'
+    # 文章末尾展示广告单元的 slot ID。在 AdSense「广告 → 广告单元 → 新建展示广告单元」
+    # 建好后把 slot ID 填在这里；留空 = 该位置不输出任何广告代码。
+    slot_post: ''
 
 # 菜单配置
 menu:

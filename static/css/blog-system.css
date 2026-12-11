@@ -1011,3 +1011,30 @@ html[data-theme="light"] .list, html[data-theme="dark"] .list {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================
+   广告位：文章正文末尾
+   没有 slot ID 时页面不渲染任何东西；
+   有 slot 但没填充（国内访客拿不到 Google 广告）时整块隐藏 —— 空框会被当成站点故障。
+   ========================================================== */
+.adslot {
+  margin: 48px 0 4px;
+  padding: 12px 14px 14px;
+  background: var(--bg-light);
+  border: 1px solid var(--bg-edge);
+  border-radius: 10px;
+}
+.adslot-label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--bl-faded);
+  font-family: var(--bl-cn-sans);
+}
+.adslot ins.adsbygoogle { display: block; }
+.adslot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+/* AdSense 脚本加载失败（国内访客连不上 googlesyndication 是常态）⇒
+   永远等不到 unfilled 状态，只能靠 <html> 上的 class 直接隐藏，
+   否则读者看到的是一个一直空着的广告框。 */
+html.ads-unavailable .adslot { display: none !important; }

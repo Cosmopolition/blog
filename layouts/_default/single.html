@@ -46,6 +46,12 @@
       {{- else }}{{ $content }}{{ end }}
     </div>
 
+    <!-- 正文末尾广告位：只在文章页出现。
+         about / contact / privacy / terms 这类 layout=page 的页面不放 —— 它们是合规页，不是内容页。 -->
+    {{- if eq .Section "posts" }}
+    {{- partial "adslot.html" . }}
+    {{- end }}
+
     <!-- 文末:印章 + 签名 -->
     <footer class="bl-post-foot">
       <div class="bl-post-seal" aria-hidden="true">

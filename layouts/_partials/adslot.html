@@ -1,0 +1,21 @@
+{{- /* 根域文章广告位。
+     规则：
+     - 只出现在文章正文末尾（由 single.html 判断 .Section）
+     - 没有 slot ID 时整块不输出 —— 上线前页面上没有任何广告痕迹
+     - 没填充时整个容器隐藏：国内访客拿不到 Google 广告，
+       留个空框既像广告位又像故障，不如不显示。
+       :has() 是现代浏览器标准特性（Safari 15.4+ / Chrome 105+ / Firefox 121+）。 */ -}}
+{{- $pub := site.Params.adsense.pubID -}}
+{{- $slot := site.Params.adsense.slot_post -}}
+{{- if and $pub $slot -}}
+<aside class="adslot" aria-label="Advertisement">
+  <p class="adslot-label">Advertisement</p>
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-{{ $pub }}"
+       data-ad-slot="{{ $slot }}"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>
+{{- end -}}

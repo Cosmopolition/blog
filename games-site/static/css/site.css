@@ -235,6 +235,12 @@ a { color: inherit; }
 }
 .adslot-label { margin-bottom: 8px; font-size: 12px; color: var(--ink-3); }
 ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+/* 没填充时整块隐藏 —— 只藏 ins 会留下一个 124px 的空壳 */
+.adslot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none !important; }
+/* AdSense 脚本加载失败（国内访客连不上 googlesyndication 是常态）⇒
+   永远等不到 unfilled 状态，直接隐藏，别留空框。 */
+html.ads-unavailable .adslot,
+html.ads-unavailable .finish-ad { display: none !important; }
 
 .link-arrow { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .link-arrow:hover { color: var(--accent); }
@@ -259,3 +265,25 @@ ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ── 结算广告位：一局洗完后出现在舞台下方 ──────────────────────
+   广告不能放进 iframe（AdSense 禁止 iframe 内展示广告），
+   所以由游戏本体 postMessage 通知，父页面在这里显示。
+   位置在舞台与副标题之后 —— 不贴任何操作按钮，也不遮舞台。 */
+.finish-ad{
+  display:none;
+  margin: 20px 0 0;
+  padding: 14px 16px 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.finish-ad.on{ display:block; animation: finishAdIn .45s ease both; }
+@keyframes finishAdIn{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:none; }
+}
+.finish-ad-label{ margin:0 0 8px; font-size:12px; color:var(--ink-3); }
+.finish-ad-slot{ min-height:0; }
+/* 没填充时整块隐藏 —— 空框比没有更难看 */
+.finish-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]){ display:none !important; }

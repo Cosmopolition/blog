@@ -54,10 +54,13 @@
 {{- /* AdSense。
      根域只放加载脚本，不放任何广告单元 —— 广告只挂游戏子域（D2）。
      脚本存在的意义是让站点审核能检测到广告代码。
-     data-cfasync="false" 必须有：Cloudflare Rocket Loader 会让 AdSense 不展示。 */ -}}
+     data-cfasync="false" 必须有：Cloudflare Rocket Loader 会让 AdSense 不展示。
+     ⚠️ onerror 兜底：国内访客连不上 googlesyndication，脚本加载失败时
+        广告位永远拿不到 data-ad-status ⇒ 会一直留一个空框。
+        加载失败就给 <html> 挂一个 class，由 CSS 把所有广告位隐藏掉。 */ -}}
 {{- with site.Params.adsense.pubID }}
 <meta name="google-adsense-account" content="ca-pub-{{ . }}">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-{{ . }}" crossorigin="anonymous" data-cfasync="false"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-{{ . }}" crossorigin="anonymous" data-cfasync="false" onerror="document.documentElement.classList.add('ads-unavailable')"></script>
 {{- end }}
 
 {{- /* Styles */}}
