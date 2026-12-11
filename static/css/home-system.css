@@ -1626,9 +1626,7 @@
   gap: 56px;
   font-family: var(--hm-cn-sans);
 }
-@media (max-width: 768px) {
-  .home-foot { grid-template-columns: 1fr; gap: 32px; }
-}
+
 .home-foot-brand {
   font-family: var(--hm-display);
   font-size: 22px;
@@ -1688,6 +1686,36 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* —— 手机端:品牌通栏 + 三列导航(单列会把页脚撑成一整屏高)——
+   必须放在页脚基础样式之后,否则同优先级下会被基础规则盖掉 */
+@media (max-width: 768px) {
+  .home-foot {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.9fr);
+    gap: 28px 16px;
+    padding: 40px var(--hm-pad) 24px;
+  }
+  .home-foot > div:first-child { grid-column: 1 / -1; }
+  .home-foot-tagline { max-width: none; }
+  .home-foot-col h4 { margin-bottom: 4px; }
+  .home-foot-col li { padding: 0; font-size: 14px; }
+  /* 点按区从 22px 抬到约 44px;下划线跟着文字走,不跑到点击区底部 */
+  .home-foot-col a { padding: 10px 0; }
+  .home-foot-col a::after { bottom: 10px; }
+  .home-foot-end {
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 76px;
+  }
+  /* 窄屏下"Built with Hugo · 设计于 Renaissance × Rococo"不断成孤字行 */
+  .home-foot-end span { text-wrap: balance; }
+  /* 回到顶部:主页没有分页,不必再上抬 5rem;贴到右下角,给页脚文字让位 */
+  body:has(.home-scope) .top-link {
+    bottom: 16px;
+    right: 16px;
+    transform: none;
+  }
 }
 
 /* ==========================================================
