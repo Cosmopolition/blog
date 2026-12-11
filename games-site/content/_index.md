@@ -1,5 +1,5 @@
 ---
-title: "Flipfall"
+title: "Small Arcade"
 description: "A small games site. One game at a time, built properly."
 hero_headline: "A small games site."
 hero_sub: "One game at a time, built properly. No signups, no popups, nothing crowding the board."
@@ -21,7 +21,7 @@ next_note: "Pig Wash is the first game here. The second one starts when this one
 
 ## What this is
 
-Flipfall is a small games site run by one person. It is not a portal with a
+Small Arcade is a games site run by one person. It is not a portal with a
 hundred thumbnails on the front page. There is one game on it, and it gets
 attention until it is actually good.
 

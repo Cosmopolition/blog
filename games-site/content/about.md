@@ -3,7 +3,7 @@ title: "About"
 description: "Who runs this, and how to reach them."
 ---
 
-Flipfall is built and run by one person — MingXin Wang, a product engineer
+Small Arcade is built and run by one person — MingXin Wang, a product engineer
 based in Hangzhou. It is a side project, not a company.
 
 The site exists because building a game properly is more interesting than

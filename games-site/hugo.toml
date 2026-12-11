@@ -1,7 +1,7 @@
 baseURL = 'https://games.mingxinwang.com'
 languageCode = 'en-us'
 defaultContentLanguage = 'en'
-title = 'Flipfall'
+title = 'Small Arcade'
 theme = []
 
 # 游戏站没有 tag/category —— 关掉，避免生成一堆薄归档页
