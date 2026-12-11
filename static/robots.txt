@@ -12,6 +12,11 @@ Allow: /
 User-agent: mediapartners-google
 Allow: /
 
+# Google-Display-Ads-Bot 是「验证新站 / 检测广告代码」用的 bot，
+# 与上面三个不是同一个。漏放它 ⇒ 站点一直卡在「正在准备 / Requires review」。
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
 # 内容使用声明（Content Signals）：允许被搜索、被 AI 引用，不允许用于模型训练
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 

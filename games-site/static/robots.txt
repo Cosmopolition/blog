@@ -13,4 +13,8 @@ Allow: /
 User-agent: mediapartners-google
 Allow: /
 
+# 验证新站 / 检测广告代码用的 bot，与上面两个不是同一个
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
 Sitemap: https://games.mingxinwang.com/sitemap.xml
