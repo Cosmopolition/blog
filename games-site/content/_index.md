@@ -1,8 +1,8 @@
 ---
 title: "Small Arcade"
-description: "A small games site. One game at a time, built properly."
+description: "A small games site. Two games, one at a time, built properly."
 hero_headline: "A small games site."
-hero_sub: "One game at a time, built properly. No signups, no popups, nothing crowding the board."
+hero_sub: "Two games, one at a time, built properly. No signups, no popups, nothing crowding the board."
 hero_points:
   - "Plays in the browser. No install, no account."
   - "Portrait, one thumb, 30 to 90 seconds a round."
@@ -16,14 +16,14 @@ steps:
     body: "Rounds run 30 to 90 seconds and one thumb is enough. Rounds stack without a loading screen between them."
   - title: "Stop when you want"
     body: "There is no timer pushing you, no energy bar, no daily reward to collect. You close the tab when you are done."
-next_note: "Pig Wash is the first game here. The second one starts when this one has earned the time it took."
+next_note: "Pig Wash and Roll a Snowman are the two games here. A third one starts when the second has earned the time it took."
 ---
 
 ## What this is
 
 Small Arcade is a games site run by one person. It is not a portal with a
-hundred thumbnails on the front page. There is one game on it, and it gets
-attention until it is actually good.
+hundred thumbnails on the front page. There are two games on it, and each one
+gets attention until it is actually good.
 
 Most browser game sites work the other way around. They publish a large
 catalogue of near-identical games, each one a reskin of the last, and rely on
@@ -32,7 +32,7 @@ playable and practically forgettable. It also produces sites that search engines
 have learned to discount, because a hundred pages that say the same thing in
 the same voice are not a hundred pages of content.
 
-So the rule here is narrow: one game, built properly, before the second one
+So the rule here is narrow: a game gets built properly before the next one
 starts. A new game appears when the previous one has earned the time it took.
 
 ## Why portrait
