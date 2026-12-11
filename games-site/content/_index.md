@@ -9,6 +9,10 @@ hero_points:
   - "Ads sit below the page, never next to the game."
 featured_slug: "pig-wash"
 featured_title: "Pig Wash"
+# 舞台上放的是 featured 那一个；另一个游戏只给一行小入口，不占首屏高度。
+also:
+  - title: "Roll a Snowman"
+    slug: "roll-a-snowman"
 steps:
   - title: "Open the page"
     body: "The game is right there. No splash screen, no download, no account wall in front of it."

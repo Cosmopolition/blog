@@ -9,6 +9,9 @@
       <li>{{ . }}</li>
       {{- end }}
     </ul>
+    {{- with .Params.also }}
+    <p class="hero-also">Also here: {{ range $i, $g := . }}{{ if $i }}, {{ end }}<a class="link-arrow" href="/games/{{ $g.slug }}/">{{ $g.title }}</a>{{ end }}</p>
+    {{- end }}
   </div>
   <div class="hero-stage">
     {{- partial "stage.html" (dict "slug" .Params.featured_slug "title" .Params.featured_title "eager" true "src" .Params.featured_src) -}}

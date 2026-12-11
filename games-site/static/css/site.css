@@ -122,6 +122,12 @@ a { color: inherit; }
   width: 9px; height: 9px; border-radius: 2px; background: var(--line-strong);
 }
 
+/* 第二个游戏的小入口：一行，不抢舞台。
+   宽屏在左栏三条承诺下面；窄屏 hero-copy 被摊平，用 order 排到舞台之后、
+   三条承诺之前 —— 舞台高度是按首屏算的，这里一个像素都不许挤它。 */
+.hero-also { margin-top: 22px; font-size: var(--t-small); color: var(--ink-3); }
+@media (max-width: 899px) { .hero-also { order: 2; margin-top: 0; } }
+
 /* ── 舞台：竖屏，宽度由视口高度反推 ─────────────────────── */
 /* --stage-chrome = 舞台上方已经占掉的高度（页头 + 标题区）。
    舞台高度 = 视口 - chrome，所以舞台底部永远落在首屏之内，四周留有可滚动区。
