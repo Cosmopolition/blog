@@ -1,0 +1,23 @@
+{{- /* sitemap 覆盖（覆盖 Hugo 内置模板）。
+     只做一件事：跳过单篇 term 页（tag / category）。
+     这些页在 head.html 里已经是 noindex —— sitemap 里不该再列它们，
+     sitemap 应当只包含可索引的 URL。
+
+     ⚠️ 判定条件必须与 layouts/_partials/head.html 里的完全一致：
+        term 页 + 只有 1 篇文章 → 排除。
+     两边条件一旦跑偏，就会出现「noindex 的页仍在 sitemap 里」或反之。 */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{- range .Pages }}
+  {{- if not .Params.private }}
+    {{- if not (and (eq .Kind "term") (eq (len .Pages) 1)) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML (.Lastmod.Format "2006-01-02T15:04:05-07:00") }}</lastmod>
+    {{- end }}
+  </url>
+    {{- end }}
+  {{- end }}
+{{- end }}
+</urlset>

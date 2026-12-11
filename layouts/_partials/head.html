@@ -6,7 +6,17 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-{{- if hugo.IsProduction | or (eq site.Params.env "production") | and (ne .Params.robotsNoIndex true) }}
+{{- /* 单篇 term 页（tag / category）：noindex + follow。
+     term 页下面只有 1 篇文章时，它就是全站最薄的一批页面 ——
+     sitemap 里 57 个 tag 页占了全部 93 个 URL 的 61%，大半是这种单篇页，
+     全部进索引会让整站看起来像一堆空壳，触发 AdSense 的 low-value content 判定。
+     follow 要留着：爬虫仍会跟着页面里的链接走，只是不收录这一页本身。
+     2026-12-11 为 AdSense 审核加的。
+     ⚠️ 判定条件必须与 layouts/sitemap.xml 里的完全一致（term 页 + 1 篇 → 排除）。 */ -}}
+{{- $thinTerm := and (eq .Kind "term") (eq (len .Pages) 1) }}
+{{- if $thinTerm }}
+<meta name="robots" content="noindex, follow">
+{{- else if hugo.IsProduction | or (eq site.Params.env "production") | and (ne .Params.robotsNoIndex true) }}
 <meta name="robots" content="index, follow">
 {{- else }}
 <meta name="robots" content="noindex, nofollow">
