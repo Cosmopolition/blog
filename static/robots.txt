@@ -1,6 +1,17 @@
 User-agent: *
 Allow: /
 
+# Google 广告爬虫：抓 ads.txt 与广告代码用。必须放行。
+# 显式写出来还多一层作用 —— 上面通配组里的 Disallow: /*?* 不会作用到这几条。
+User-agent: adsbot-google
+Allow: /
+
+User-agent: adsbot-google-mobile
+Allow: /
+
+User-agent: mediapartners-google
+Allow: /
+
 # 内容使用声明（Content Signals）：允许被搜索、被 AI 引用，不允许用于模型训练
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 
