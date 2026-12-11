@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Two games. One at a time."
+description: "Three games. One at a time."
 ---
 
-Two games are published. A third one starts when the second has earned the time
+Three games are published. A fourth one starts when the third has earned the time
 it took.
 
 A game goes on this list only after it clears three checks: it can be finished
