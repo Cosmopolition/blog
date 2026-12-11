@@ -1,0 +1,37 @@
+{{- define "main" -}}
+<section class="page">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{- with .Description }}
+    <p class="page-deck">{{ . }}</p>
+    {{- end }}
+  </header>
+
+  {{- $pages := .RegularPages }}
+  {{- if $pages }}
+  <ul class="entries">
+    {{- range $pages }}
+    <li class="entry">
+      <a class="entry-link" href="{{ .RelPermalink }}">
+        <span class="entry-title">{{ .Title }}</span>
+        {{- with .Params.tagline }}
+        <span class="entry-tag">{{ . }}</span>
+        {{- end }}
+        {{- if eq .Params.status "draft" }}
+        <span class="entry-status">In progress</span>
+        {{- end }}
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+  {{- else }}
+  <p class="empty">Nothing here yet.</p>
+  {{- end }}
+
+  {{- with .Content }}
+  <div class="prose">
+    {{ . }}
+  </div>
+  {{- end }}
+</section>
+{{- end -}}

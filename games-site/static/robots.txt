@@ -1,0 +1,16 @@
+# games.mingxinwang.com
+# 放行 Google 搜索与 AdSense 广告爬虫。
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: adsbot-google
+Allow: /
+
+User-agent: mediapartners-google
+Allow: /
+
+Sitemap: https://games.mingxinwang.com/sitemap.xml

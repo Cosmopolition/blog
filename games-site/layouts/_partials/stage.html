@@ -1,0 +1,20 @@
+{{- /* 游戏舞台。
+     竖屏游戏在宽屏上保持竖直，不拉伸 —— 舞台宽度由视口高度反推，
+     保证四周永远留有可滚动的页面区域（iframe 吞掉滚动是移动端常见坑）。
+     .src 可覆盖本体路径：游戏还没做出来时指向占位舞台，
+     不要让一个 404 错误页出现在页面上。 */ -}}
+{{- $slug := .slug -}}
+{{- $title := .title -}}
+{{- $eager := .eager | default false -}}
+{{- $src := .src | default (printf "/play/%s/" $slug) -}}
+<div class="stage">
+  <div class="stage-frame">
+    <iframe class="stage-iframe"
+            src="{{ $src }}"
+            title="{{ $title }}"
+            {{ if $eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
+            allow="fullscreen; gamepad"
+            scrolling="no"></iframe>
+  </div>
+  <p class="stage-note">Portrait game — it stays upright on a wide screen instead of stretching.</p>
+</div>

@@ -1,0 +1,33 @@
+baseURL = 'https://games.mingxinwang.com'
+languageCode = 'en-us'
+defaultContentLanguage = 'en'
+title = 'Flipfall'
+theme = []
+
+# 游戏站没有 tag/category —— 关掉，避免生成一堆薄归档页
+disableKinds = ['taxonomy', 'term']
+
+# robots.txt 由 static/ 手工维护（要显式放行广告爬虫）
+enableRobotsTXT = false
+
+[params]
+  description = 'A small games site. One game at a time, built properly.'
+  # AdSense 发布商 ID。留空 = 全站不输出任何广告代码（上线前状态）。
+  adsense_pubID = ''
+  # 广告单元 slot ID（拿到 publisher ID 后再填）
+  adsense_slot_home = ''
+  adsense_slot_game = ''
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+
+[outputs]
+  home = ['HTML', 'SITEMAP']
+  page = ['HTML']
+  section = ['HTML']
+
+[sitemap]
+  changefreq = 'weekly'
+  priority = 0.5
+  filename = 'sitemap.xml'

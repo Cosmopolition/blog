@@ -1,0 +1,6 @@
+{{- /* AdSense 加载器。
+     data-cfasync="false" 必须有：Cloudflare Rocket Loader 会让 AdSense 不展示。
+     发布商 ID 留空时整段不输出 —— 上线前站点不含任何广告脚本。 */ -}}
+{{- with site.Params.adsense_pubID }}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-{{ . }}" crossorigin="anonymous" data-cfasync="false"></script>
+{{- end }}

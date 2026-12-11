@@ -1,0 +1,19 @@
+{{- /* 广告位。
+     规则（来自 _plans/game-adsense/03-architecture.md §6）：
+     - 只出现在目录页 / 游戏说明正文下方
+     - 永远不在游戏本体内，永远不贴着舞台
+     - 发布商 ID 或 slot 留空时整块不输出 —— 上线前页面上没有广告 */ -}}
+{{- $pub := site.Params.adsense_pubID -}}
+{{- $slot := .slot -}}
+{{- if and $pub $slot -}}
+<aside class="adslot" aria-label="Advertisement">
+  <p class="adslot-label">Advertisement</p>
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-{{ $pub }}"
+       data-ad-slot="{{ $slot }}"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>
+{{- end -}}

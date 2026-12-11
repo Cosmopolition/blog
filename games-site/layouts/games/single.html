@@ -1,0 +1,65 @@
+{{- define "main" -}}
+<article class="game">
+  {{- /* 标题区压到一行：舞台要尽量靠近视口顶部，首屏就该能看见完整棋盘。
+       副标题挪到舞台下面，不占首屏高度。 */ -}}
+  <header class="game-head">
+    <a class="back" href="/games/">All games</a>
+    <h1 class="game-title">{{ .Title }}</h1>
+  </header>
+
+  {{- partial "stage.html" (dict "slug" .Params.slug "title" .Title "eager" true "src" .Params.stage_src) -}}
+
+  {{- with .Params.tagline }}
+  <p class="game-tag">{{ . }}</p>
+  {{- end }}
+
+  {{- with .Params.steps }}
+  <section class="band band--tight">
+    <h2 class="band-title">How to play</h2>
+    <ol class="steps">
+      {{- range . }}
+      <li class="step">
+        <h3 class="step-title">{{ .title }}</h3>
+        <p class="step-body">{{ .body }}</p>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+
+  <section class="band prose">
+    {{ .Content }}
+  </section>
+
+  {{- with .Params.tips }}
+  <section class="band band--tight">
+    <h2 class="band-title">Tips</h2>
+    <ul class="tips">
+      {{- range . }}
+      <li>{{ . }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- /* 广告位在正文与内链之间 —— 距离舞台至少两屏，且不贴操作区 */ -}}
+  {{- partial "adslot.html" (dict "slot" site.Params.adsense_slot_game) -}}
+
+  {{- $others := where (where site.RegularPages "Type" "games") "Permalink" "!=" .Permalink }}
+  {{- with first 3 $others }}
+  <section class="band band--tight">
+    <h2 class="band-title">More games</h2>
+    <ul class="entries">
+      {{- range . }}
+      <li class="entry">
+        <a class="entry-link" href="{{ .RelPermalink }}">
+          <span class="entry-title">{{ .Title }}</span>
+          {{- with .Params.tagline }}<span class="entry-tag">{{ . }}</span>{{- end }}
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</article>
+{{- end -}}

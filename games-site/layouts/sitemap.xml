@@ -1,0 +1,19 @@
+{{- /* 自定义 sitemap。
+     Hugo 内置模板用 .Pages，不含首页 —— 这里改用 site.Pages 并排除草稿。
+     /play/<slug>/ 是静态文件不是 page，天然不会进来。游戏本体已放开索引，
+     但要主动提交得手工往这里加一行（每加一个游戏加一行）。 */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{{- range site.Pages }}
+{{- if not .Draft }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- with .Lastmod }}
+    <lastmod>{{ safeHTML (.Format "2006-01-02T15:04:05-07:00") }}</lastmod>
+    {{- end }}
+    <changefreq>{{ if .IsHome }}daily{{ else }}weekly{{ end }}</changefreq>
+    <priority>{{ if .IsHome }}1.0{{ else if eq .Section "games" }}0.8{{ else }}0.4{{ end }}</priority>
+  </url>
+{{- end }}
+{{- end }}
+</urlset>

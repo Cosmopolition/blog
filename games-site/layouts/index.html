@@ -1,0 +1,44 @@
+{{- define "main" -}}
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="hero-title">{{ .Params.hero_headline }}</h1>
+    <p class="hero-sub">{{ .Params.hero_sub }}</p>
+    <ul class="hero-points">
+      {{- range .Params.hero_points }}
+      <li>{{ . }}</li>
+      {{- end }}
+    </ul>
+  </div>
+  <div class="hero-stage">
+    {{- partial "stage.html" (dict "slug" .Params.featured_slug "title" .Params.featured_title "eager" true "src" .Params.featured_src) -}}
+  </div>
+</section>
+
+{{- with .Params.steps }}
+<section class="band">
+  <h2 class="band-title">How it works</h2>
+  <ol class="steps">
+    {{- range . }}
+    <li class="step">
+      <h3 class="step-title">{{ .title }}</h3>
+      <p class="step-body">{{ .body }}</p>
+    </li>
+    {{- end }}
+  </ol>
+</section>
+{{- end }}
+
+{{- partial "adslot.html" (dict "slot" site.Params.adsense_slot_home) -}}
+
+<section class="band prose">
+  {{ .Content }}
+</section>
+
+<section class="band band--tight">
+  <h2 class="band-title">What comes next</h2>
+  <p class="band-lead">{{ .Params.next_note }}</p>
+  <p><a class="link-arrow" href="/games/">See the game list</a></p>
+</section>
+
+{{- end -}}

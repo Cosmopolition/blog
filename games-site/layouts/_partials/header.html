@@ -1,0 +1,11 @@
+<header class="site-head">
+  <a class="mark" href="/">
+    <span class="mark-tile" aria-hidden="true"></span>
+    <span class="mark-name">{{ site.Title }}</span>
+  </a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/games/"{{ if eq .Section "games" }} aria-current="page"{{ end }}>Games</a>
+    <a href="/about/"{{ if eq .RelPermalink "/about/" }} aria-current="page"{{ end }}>About</a>
+    <a href="/contact/"{{ if eq .RelPermalink "/contact/" }} aria-current="page"{{ end }}>Contact</a>
+  </nav>
+</header>

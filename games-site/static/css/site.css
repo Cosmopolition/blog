@@ -1,0 +1,261 @@
+/* Flipfall — games.mingxinwang.com
+   页面保持安静，让棋盘成为页面上唯一有颜色的东西。
+   骨架原则：手机竖屏优先；舞台永远四周留白（iframe 吞滚动是移动端常见坑）。 */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --surface: #F3F5F8;
+  --raised: #FFFFFF;
+  --ink: #10151C;
+  --ink-2: #4A5465;
+  --ink-3: #5F6A7A;
+  --body: #232B36;
+  --line: #DFE4EB;
+  --line-strong: #C8D0DC;
+  --stage: #0E131A;
+  --accent: #D9361C;      /* 白字对比度 4.67:1 */
+  --focus: #1B6EF3;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --gutter: 20px;
+  --max: 1080px;
+  --r: 12px;
+  --r-lg: 20px;
+
+  --t-display: clamp(2.125rem, 1.6rem + 2.6vw, 3.5rem);
+  --t-h2: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);
+  --t-h3: 1.0625rem;
+  --t-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --t-small: 0.8125rem;
+}
+
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.022em; font-weight: 750; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 10;
+  background: var(--ink); color: #fff;
+  padding: 10px 14px; border-radius: 0 0 var(--r) 0;
+  font-size: var(--t-small); text-decoration: none;
+}
+.skip:focus { left: 0; }
+
+/* ── 页头：不吸顶。竖屏游戏的舞台需要每一行高度。 ───────────── */
+.site-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: var(--max); margin: 0 auto;
+  padding: 18px var(--gutter) 8px;
+}
+
+.mark {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-weight: 750; letter-spacing: -0.02em; font-size: 1.0625rem;
+  text-decoration: none;
+}
+.mark-tile { display: block; width: 13px; height: 13px; border-radius: 3px; background: var(--accent); }
+
+.site-nav { display: flex; gap: 18px; font-size: var(--t-small); font-weight: 550; }
+.site-nav a { padding: 6px 0; color: var(--ink-2); text-decoration: none; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -1.5px 0 var(--accent); }
+
+/* ── 主体 ───────────────────────────────────────────────── */
+#main { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter) 56px; }
+
+/* ── 首屏 ───────────────────────────────────────────────── */
+.hero { display: grid; gap: 28px; padding: 20px 0 44px; }
+/* 窄屏首页上方多一截副标题（会折成三行），舞台要相应让出高度，否则底边被首屏切掉 */
+@media (max-width: 899px) { .hero .stage { --stage-chrome: 262px; } }
+
+/* 窄屏：把左栏摊平成 hero 的直接子项，三条承诺用 order 排到舞台之后 ——
+   手机打开先看见标题和棋盘，不被三行小字挤下去。 */
+@media (max-width: 899px) {
+  .hero-copy { display: contents; }
+  /* 摊平后段落自带的 margin 会和 grid gap 叠加，窄屏统一交给 gap 管 */
+  .hero .hero-sub { margin-top: 0; }
+  .hero .hero-points { order: 3; margin-top: 0; }
+}
+
+/* 宽屏：左栏整体在舞台高度内垂直居中，不挤在顶部、下面空一大块 */
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 56px; align-items: center;
+    padding: 40px 0 72px;
+  }
+  .hero-stage { position: sticky; top: 24px; }
+}
+
+.hero-title { font-size: var(--t-display); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+
+.hero-sub {
+  margin-top: 18px; max-width: 34ch;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.hero-points { margin-top: 26px; display: grid; gap: 10px; max-width: 42ch; }
+.hero-points li { position: relative; padding-left: 22px; font-size: var(--t-small); color: var(--ink-2); }
+.hero-points li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 9px; height: 9px; border-radius: 2px; background: var(--line-strong);
+}
+
+/* ── 舞台：竖屏，宽度由视口高度反推 ─────────────────────── */
+/* --stage-chrome = 舞台上方已经占掉的高度（页头 + 标题区）。
+   舞台高度 = 视口 - chrome，所以舞台底部永远落在首屏之内，四周留有可滚动区。
+   不同页面 chrome 不同，在页面作用域里覆盖这一个变量即可，别改公式。 */
+.stage { display: grid; gap: 10px; --stage-chrome: 140px; }
+
+.stage-frame {
+  width: max(260px, min(100%, calc((100vh - var(--stage-chrome)) * 9 / 16)));
+  width: max(260px, min(100%, calc((100dvh - var(--stage-chrome)) * 9 / 16)));
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  background: var(--stage);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 24px 48px -28px rgba(16, 21, 28, .45), 0 0 0 1px rgba(16, 21, 28, .06);
+}
+
+.stage-iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--stage); }
+
+.stage-note { font-size: var(--t-small); color: var(--ink-3); text-align: center; }
+@media (max-width: 899px) { .stage-note { display: none; } }
+
+/* ── 分区 ───────────────────────────────────────────────── */
+.band { padding: 40px 0; border-top: 1px solid var(--line); }
+.band--tight { padding: 32px 0; }
+.band-title { font-size: var(--t-h2); letter-spacing: -0.025em; }
+.band-lead { margin-top: 12px; max-width: 58ch; color: var(--ink-2); }
+
+.steps { margin-top: 24px; display: grid; gap: 20px; counter-reset: step; }
+@media (min-width: 720px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+
+.step { counter-increment: step; }
+.step::before {
+  content: counter(step);
+  display: block; width: 28px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--line-strong);
+  font-size: var(--t-small); font-weight: 700; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.step-title { margin-top: 12px; font-size: var(--t-h3); }
+.step-body { margin-top: 6px; font-size: var(--t-small); line-height: 1.55; color: var(--ink-2); }
+
+/* ── 正文 ───────────────────────────────────────────────── */
+.prose { max-width: 68ch; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2.2em; font-size: var(--t-h2); letter-spacing: -0.025em; }
+.prose h3 { margin-top: 1.8em; font-size: var(--t-h3); }
+.prose p { color: var(--body); }
+.prose a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 0.5em; }
+.prose strong { font-weight: 700; }
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+  background: var(--raised); border: 1px solid var(--line);
+  border-radius: 5px; padding: 1px 5px;
+}
+
+/* ── 普通页 ─────────────────────────────────────────────── */
+.page { padding: 28px 0 8px; }
+.page-head { padding-bottom: 28px; }
+.page-title { font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem); letter-spacing: -0.03em; }
+.page-deck { margin-top: 12px; max-width: 60ch; font-size: 1.0625rem; color: var(--ink-2); }
+.page .prose { margin-top: 28px; }
+
+/* ── 游戏列表 ───────────────────────────────────────────── */
+.entries { margin-top: 24px; border-top: 1px solid var(--line); }
+.entry { border-bottom: 1px solid var(--line); }
+.entry-link { display: grid; gap: 4px; padding: 18px 0; text-decoration: none; }
+.entry-link:hover .entry-title { color: var(--accent); }
+.entry-title { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.015em; }
+.entry-tag { font-size: var(--t-small); color: var(--ink-2); }
+.entry-status { font-size: var(--t-small); color: var(--ink-3); }
+
+.empty { margin-top: 24px; color: var(--ink-3); }
+
+/* ── 游戏页 ─────────────────────────────────────────────── */
+/* 标题区只有一行：面包屑与 H1 并排，窄屏自然换行。副标题在舞台下面。 */
+.game { padding: 20px 0 8px; }
+.game .stage { --stage-chrome: 232px; }
+/* 游戏页不重复解释「竖屏不拉伸」：舞台下面那句就是游戏自己的简介 */
+.game .stage-note { display: none; }
+
+.back { display: inline-block; padding: 6px 0; font-size: var(--t-small); color: var(--ink-2); text-decoration: none; }
+.back:hover { color: var(--ink); }
+
+.game-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px;
+  padding: 4px 0 20px;
+}
+.game-title { font-size: clamp(1.625rem, 1.4rem + 1.2vw, 2.25rem); letter-spacing: -0.03em; }
+
+.game-tag {
+  margin-top: 14px; max-width: 58ch;
+  font-size: 1.0625rem; color: var(--ink-2);
+}
+
+.tips { margin-top: 18px; display: grid; gap: 12px; max-width: 62ch; }
+.tips li { position: relative; padding-left: 22px; color: var(--body); }
+.tips li::before {
+  content: ""; position: absolute; left: 0; top: 0.6em;
+  width: 9px; height: 9px; border-radius: 2px; background: var(--accent);
+}
+
+/* ── 广告位：只在正文下方，标注清楚，无填充时不留空框 ─────── */
+.adslot {
+  margin: 40px 0; padding: 16px; min-height: 124px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--r);
+}
+.adslot-label { margin-bottom: 8px; font-size: 12px; color: var(--ink-3); }
+ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+
+.link-arrow { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.link-arrow:hover { color: var(--accent); }
+
+/* ── 页脚 ───────────────────────────────────────────────── */
+.site-foot { margin-top: 56px; border-top: 1px solid var(--line); }
+.foot-inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: 32px var(--gutter) 48px;
+  display: grid; gap: 16px;
+}
+.foot-line { font-size: var(--t-small); color: var(--ink-2); }
+.foot-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--t-small); }
+.foot-nav a { color: var(--ink-2); text-decoration: none; }
+.foot-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.foot-note { font-size: var(--t-small); color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,15 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ if .IsHome }}{{ site.Title }} — {{ site.Params.description }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="theme-color" content="#F3F5F8">
+
+{{- /* AdSense 站点验证。发布商 ID 留空时这一行不输出。 */ -}}
+{{- with site.Params.adsense_pubID }}
+<meta name="google-adsense-account" content="ca-pub-{{ . }}">
+{{- end }}
+
+<link rel="stylesheet" href="/css/site.css">
+
+{{- partial "adsense.html" . -}}
