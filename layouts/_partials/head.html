@@ -41,6 +41,15 @@
 <meta name="naver-site-verification" content="{{ site.Params.analytics.naver.SiteVerificationTag }}">
 {{- end }}
 
+{{- /* AdSense。
+     根域只放加载脚本，不放任何广告单元 —— 广告只挂游戏子域（D2）。
+     脚本存在的意义是让站点审核能检测到广告代码。
+     data-cfasync="false" 必须有：Cloudflare Rocket Loader 会让 AdSense 不展示。 */ -}}
+{{- with site.Params.adsense.pubID }}
+<meta name="google-adsense-account" content="ca-pub-{{ . }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-{{ . }}" crossorigin="anonymous" data-cfasync="false"></script>
+{{- end }}
+
 {{- /* Styles */}}
 
 {{- /* includes */}}

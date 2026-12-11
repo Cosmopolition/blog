@@ -1,6 +1,6 @@
 # ads.txt — games.mingxinwang.com
 #
-# 拿到 AdSense 发布商 ID 之后，把下面这行的 # 去掉并替换成真实 ID。
-# 在此之前保持注释状态：一条无效的发布商记录会让整站广告请求被判「未经授权」。
-#
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 与根域 mingxinwang.com 用同一个发布商 ID，两处内容一致。
+# 拿到新 ID 或换账号时，两处一起改。
+
+google.com, pub-1530598345227729, DIRECT, f08c47fec0942fa0

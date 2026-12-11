@@ -13,7 +13,7 @@ enableRobotsTXT = false
 [params]
   description = 'A small games site. One game at a time, built properly.'
   # AdSense 发布商 ID。留空 = 全站不输出任何广告代码（上线前状态）。
-  adsense_pubID = ''
+  adsense_pubID = '1530598345227729'
   # 广告单元 slot ID（拿到 publisher ID 后再填）
   adsense_slot_home = ''
   adsense_slot_game = ''
