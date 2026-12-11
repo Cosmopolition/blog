@@ -129,8 +129,10 @@ a { color: inherit; }
 .stage { display: grid; gap: 10px; --stage-chrome: 140px; }
 
 .stage-frame {
-  width: max(260px, min(100%, calc((100vh - var(--stage-chrome)) * 9 / 16)));
-  width: max(260px, min(100%, calc((100dvh - var(--stage-chrome)) * 9 / 16)));
+  position: relative;
+  /* 下限 220px：原先 260px 会在矮屏手机上把舞台顶得比可用高度还高（375×667 会被切掉约 27px） */
+  width: max(220px, min(100%, calc((100vh - var(--stage-chrome)) * 9 / 16)));
+  width: max(220px, min(100%, calc((100dvh - var(--stage-chrome)) * 9 / 16)));
   aspect-ratio: 9 / 16;
   margin-inline: auto;
   background: var(--stage);
@@ -141,6 +143,36 @@ a { color: inherit; }
 
 .stage-iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--stage); }
 
+/* 全屏按钮：压在舞台右上角 —— 游戏本体的工具栏靠左，右上角是空的，不挡操作 */
+.stage-fs {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 36px; height: 36px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 10px;
+  background: rgba(14, 19, 26, .55); color: #E7ECF3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage-fs:hover { background: rgba(14, 19, 26, .78); }
+.stage-fs:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.stage-fs svg { width: 18px; height: 18px; fill: currentColor; }
+.stage-fs .fs-exit { display: none; }
+.stage-fs[aria-pressed="true"] .fs-enter { display: none; }
+.stage-fs[aria-pressed="true"] .fs-exit { display: block; }
+
+/* 沉浸层：iPhone Safari 没有元素级全屏，退到固定定位占满视口。
+   不用在 <html>/<body> 上做固定定位 —— 那没有意义，退出时也还原不干净。 */
+.stage-frame.is-immersive {
+  position: fixed; inset: 0; z-index: 9999;
+  width: auto; height: auto; aspect-ratio: auto;
+  margin: 0; border-radius: 0;
+}
+.stage-frame:fullscreen {
+  width: 100vw; height: 100vh; aspect-ratio: auto;
+  margin: 0; border-radius: 0;
+}
+html.stage-locked, html.stage-locked body { overflow: hidden; }
+
 .stage-note { font-size: var(--t-small); color: var(--ink-3); text-align: center; }
 @media (max-width: 899px) { .stage-note { display: none; } }
 
@@ -149,6 +181,21 @@ a { color: inherit; }
 .band--tight { padding: 32px 0; }
 .band-title { font-size: var(--t-h2); letter-spacing: -0.025em; }
 .band-lead { margin-top: 12px; max-width: 58ch; color: var(--ink-2); }
+
+/* ── 折叠区（How to play / Tips）──────────────────────────
+   收起的内容仍在 DOM 里，爬虫照常能读到；只是默认不占首屏。 */
+.fold { border-top: 1px solid var(--line); padding: 24px 0; }
+.fold-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  cursor: pointer; list-style: none;
+}
+.fold-head::-webkit-details-marker { display: none; }
+.fold-head::after {
+  content: "+"; flex: none;
+  font-size: 1.25rem; line-height: 1; color: var(--ink-3);
+}
+.fold[open] .fold-head::after { content: "–"; }
+.fold-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
 .steps { margin-top: 24px; display: grid; gap: 20px; counter-reset: step; }
 @media (min-width: 720px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }

@@ -53,9 +53,11 @@
   </script>
   {{- end }}
 
+  {{- /* How to play / Tips 默认收起：详情页首屏只留游戏，
+       玩法与提示点开才看。正文（.prose）保持可见 —— 审核看的是那一段。 */ -}}
   {{- with .Params.steps }}
-  <section class="band band--tight">
-    <h2 class="band-title">How to play</h2>
+  <details class="fold">
+    <summary class="fold-head"><span class="band-title">How to play</span></summary>
     <ol class="steps">
       {{- range . }}
       <li class="step">
@@ -64,7 +66,7 @@
       </li>
       {{- end }}
     </ol>
-  </section>
+  </details>
   {{- end }}
 
   <section class="band prose">
@@ -72,14 +74,14 @@
   </section>
 
   {{- with .Params.tips }}
-  <section class="band band--tight">
-    <h2 class="band-title">Tips</h2>
+  <details class="fold">
+    <summary class="fold-head"><span class="band-title">Tips</span></summary>
     <ul class="tips">
       {{- range . }}
       <li>{{ . }}</li>
       {{- end }}
     </ul>
-  </section>
+  </details>
   {{- end }}
 
   {{- /* 广告位在正文与内链之间 —— 距离舞台至少两屏，且不贴操作区 */ -}}

@@ -2,19 +2,113 @@
      竖屏游戏在宽屏上保持竖直，不拉伸 —— 舞台宽度由视口高度反推，
      保证四周永远留有可滚动的页面区域（iframe 吞掉滚动是移动端常见坑）。
      .src 可覆盖本体路径：游戏还没做出来时指向占位舞台，
-     不要让一个 404 错误页出现在页面上。 */ -}}
+     不要让一个 404 错误页出现在页面上。
+
+     全屏按钮挂在舞台框上（不是 iframe 里）：
+     · 原生全屏只对「父页面里的元素」可用，iframe 内请求全屏要靠 allow="fullscreen"，
+       而且 iPhone 的 Safari 根本没有元素级全屏（只有 <video> 能全屏）。
+     · 所以这里两条路：有 API 走 requestFullscreen()，没有（或被拒）就退到
+       .is-immersive 固定定位层占满视口 —— 结果对玩家是一样的「游戏占满屏幕」。
+     · 一局洗完（postMessage game-done）自动退出全屏：结算广告在父页面，
+       玩家一直待在全屏里广告就永远不出现。 */ -}}
 {{- $slug := .slug -}}
 {{- $title := .title -}}
 {{- $eager := .eager | default false -}}
 {{- $src := .src | default (printf "/play/%s/" $slug) -}}
 <div class="stage">
-  <div class="stage-frame">
+  <div class="stage-frame" data-stage>
     <iframe class="stage-iframe"
             src="{{ $src }}"
             title="{{ $title }}"
             {{ if $eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
             allow="fullscreen; gamepad"
             scrolling="no"></iframe>
+    <button class="stage-fs" type="button" aria-pressed="false" aria-label="Enter full screen" title="Full screen">
+      <svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+      <svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+    </button>
   </div>
   <p class="stage-note">Portrait game — it stays upright on a wide screen instead of stretching.</p>
 </div>
+<script>
+(function () {
+  var frames = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
+  if (!frames.length) return;
+
+  function btn(fr) { return fr.querySelector('.stage-fs'); }
+
+  /* 「是不是全屏」有两种来源：原生 fullscreenElement，或沉浸层 class */
+  function isOn(fr) {
+    return document.fullscreenElement === fr || fr.classList.contains('is-immersive');
+  }
+
+  function paint(fr) {
+    var b = btn(fr);
+    if (!b) return;
+    var on = isOn(fr);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+    b.title = on ? 'Exit full screen' : 'Full screen';
+  }
+
+  function enterImmersive(fr) {
+    fr.classList.add('is-immersive');
+    document.documentElement.classList.add('stage-locked');
+    paint(fr);
+  }
+
+  function exit(fr) {
+    if (document.fullscreenElement === fr) { document.exitFullscreen(); return; }  /* fullscreenchange 里重画 */
+    if (!fr.classList.contains('is-immersive')) return;
+    fr.classList.remove('is-immersive');
+    document.documentElement.classList.remove('stage-locked');
+    paint(fr);
+  }
+
+  frames.forEach(function (fr) {
+    var b = btn(fr);
+    if (!b) return;
+    b.addEventListener('click', function () {
+      if (isOn(fr)) { exit(fr); return; }
+      /* 三道闸，缺一个都不能让按钮「看起来没反应」：
+         1) 没有元素级全屏 API（iPhone Safari）→ 沉浸层
+         2) 没有用户手势（合成点击 / 被策略拦下）→ 沉浸层，原生本来也会拒
+         3) 有 API 有手势，但 Promise 悬空不结算 → 700ms 后退到沉浸层 */
+      var hasApi = typeof fr.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
+      var hasGesture = !navigator.userActivation || navigator.userActivation.isActive;
+      if (!hasApi || !hasGesture) { enterImmersive(fr); return; }
+
+      var settled = false;
+      var p = fr.requestFullscreen();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          settled = true;
+          /* 原生成功时把沉浸层撤掉，别两套状态叠着 */
+          fr.classList.remove('is-immersive');
+          document.documentElement.classList.remove('stage-locked');
+          paint(fr);
+        }).catch(function () { if (!settled) enterImmersive(fr); });
+      }
+      setTimeout(function () {
+        if (!settled && !isOn(fr)) enterImmersive(fr);
+      }, 700);
+    });
+  });
+
+  /* Esc / 系统手势退出原生全屏时，按钮要跟着变回「进入」 */
+  document.addEventListener('fullscreenchange', function () { frames.forEach(paint); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    frames.forEach(function (fr) { if (fr.classList.contains('is-immersive')) exit(fr); });
+  });
+
+  /* 一局洗完自动退出全屏，让结算广告露出来 */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    var d = e.data;
+    if (!d || d.type !== 'game-done') return;
+    frames.forEach(function (fr) { if (isOn(fr)) exit(fr); });
+  });
+})();
+</script>

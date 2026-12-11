@@ -31,6 +31,18 @@
   .tool[aria-pressed="true"]{background:#1B232E;border-color:#3A4658;color:#fff}
   .tool[aria-pressed="true"] svg{color:#D9361C}
 
+  /* 被父页面嵌进舞台时，右上角有全屏按钮，工具栏右侧让出它的位置 */
+  .embedded .tools{padding-right:56px}
+
+  /* 窄舞台（嵌进详情页时最窄 220px）：横排三个按钮放不下，第三个会被切掉。
+     改成图标在上、词在下，词缩到 11px，三个都点得到。 */
+  @media (max-width:340px){
+    .tools{gap:6px;padding:8px 8px 6px}
+    .embedded .tools{padding-right:52px}
+    .tool{flex-direction:column;gap:2px;padding:6px 2px;min-height:52px;font-size:11px;letter-spacing:0}
+    .tool svg{width:18px;height:18px}
+  }
+
   .status{flex:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;
     width:100%;max-width:540px;padding:2px 16px 10px;font-size:12px;color:#6B7789;font-variant-numeric:tabular-nums}
 
@@ -89,6 +101,9 @@
 <script>
 (() => {
 'use strict';
+
+/* 被父页面嵌进舞台时给全屏按钮让位（见 CSS .embedded .tools） */
+if (window.parent !== window) document.documentElement.classList.add('embedded');
 
 /* 三组猪，每组两张图：脏图盖在上面可擦除，擦掉的地方露出底下的干净图。
    每组内部共用同一份轮廓（alpha IoU 1.0000），擦除不会出现错位边。
