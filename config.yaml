@@ -71,6 +71,10 @@ params:
   showtoc: true
   tocopen: false
 
+  # 页脚链接（PaperMod 渲染在「Powered by Hugo & PaperMod」之前，全站生效）
+  footer:
+    text: '[隐私政策](/privacy/) · [联系我](/contact/) · [游戏站](https://games.mingxinwang.com/)'
+
 # 菜单配置
 menu:
   main:

@@ -1622,7 +1622,7 @@
   padding: 56px var(--hm-pad) 40px;
   border-top: 1px solid rgba(74, 62, 44, 0.18);
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 56px;
   font-family: var(--hm-cn-sans);
 }

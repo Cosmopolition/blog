@@ -14,7 +14,7 @@
     <!-- 头部:fee 章标 / 标题 / 元数据 -->
     <header class="bl-post-head">
       <div class="bl-post-folio">
-        <span class="folio-mark">Essay</span>
+        <span class="folio-mark">{{ if eq .Layout "page" }}Page{{ else }}Essay{{ end }}</span>
         <span class="folio-sep">·</span>
         <time>{{ .Date.Format "2006.01.02" }}</time>
         {{- if .ReadingTime }}
@@ -68,7 +68,7 @@
   </article>
 
   <!-- 评论:Giscus 用 cream paper card 包装 -->
-  {{- if site.Params.comments }}
+  {{- if and site.Params.comments (ne .Layout "page") }}
   <section class="bl-post-comments">
     <header class="bl-post-comments-head">
       <span class="comments-mark">§</span>
