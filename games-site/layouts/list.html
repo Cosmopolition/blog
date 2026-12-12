@@ -13,7 +13,12 @@
     {{- range $pages }}
     <li class="entry">
       <a class="entry-link" href="{{ .RelPermalink }}">
-        <span class="entry-title">{{ .Title }}</span>
+        <span class="entry-head">
+          <span class="entry-title">{{ .Title }}</span>
+          {{- with .Params.verb }}
+          <span class="entry-type">{{ . }}</span>
+          {{- end }}
+        </span>
         {{- with .Params.tagline }}
         <span class="entry-tag">{{ . }}</span>
         {{- end }}

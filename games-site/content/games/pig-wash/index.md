@@ -2,6 +2,7 @@
 title: "Pig Wash"
 description: "Scrub the mud, the paint and the jam off three pigs. No countdown, no score, nothing to lose — a quiet browser game for one thumb."
 slug: "pig-wash"
+verb: "Scrub"
 tagline: "No countdown. No score. No way to lose. Just get the mess off."
 steps:
   - title: "Pick a tool"

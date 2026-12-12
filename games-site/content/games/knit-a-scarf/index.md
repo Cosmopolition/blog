@@ -2,6 +2,7 @@
 title: "Knit a Scarf"
 description: "Knit a scarf row by row: swipe across the stitches, change yarn when the pattern asks, and watch the fabric grow. No timer, no score, nothing to unravel — a quiet knitting game for one thumb."
 slug: "knit-a-scarf"
+verb: "Knit"
 tagline: "No timer. No score. Swipe a row, change yarn, watch it grow."
 steps:
   - title: "Swipe the row"

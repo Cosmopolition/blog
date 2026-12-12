@@ -247,7 +247,13 @@ html.stage-locked, html.stage-locked body { overflow: hidden; }
 .entry { border-bottom: 1px solid var(--line); }
 .entry-link { display: grid; gap: 4px; padding: 18px 0; text-decoration: none; }
 .entry-link:hover .entry-title { color: var(--accent); }
+.entry-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .entry-title { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.015em; }
+/* 类型标签：分类信息，不是操作按钮 —— 保持灰色，不给 hover 变化，别和链接本身抢注意力 */
+.entry-type {
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--ink-3); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 9px;
+}
 .entry-tag { font-size: var(--t-small); color: var(--ink-2); }
 .entry-status { font-size: var(--t-small); color: var(--ink-3); }
 

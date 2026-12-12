@@ -2,6 +2,7 @@
 title: "Ice Fishing"
 description: "Sit at a hole in the ice and wait for the bobber to go under. Nine species across three depths, each with its own way of biting. No timer, no score, nothing to lose."
 slug: "ice-fishing"
+verb: "Fish"
 tagline: "No timer. No score. Wait for the bobber, then pull."
 steps:
   - title: "Drop the line"

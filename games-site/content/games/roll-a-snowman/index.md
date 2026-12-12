@@ -2,6 +2,7 @@
 title: "Roll a Snowman"
 description: "Roll a snowball across a snowy field until it is big enough to stand up, roll a second one for the head, then dress it. No timer, no score, nothing to lose — a quiet winter game for one thumb."
 slug: "roll-a-snowman"
+verb: "Roll"
 tagline: "No timer. No score. Roll it, stand it up, dress it."
 steps:
   - title: "Roll the ball"
