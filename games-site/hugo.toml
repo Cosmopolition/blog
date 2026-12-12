@@ -11,7 +11,7 @@ disableKinds = ['taxonomy', 'term']
 enableRobotsTXT = false
 
 [params]
-  description = 'A small games site. Four games, one at a time, built properly.'
+  description = 'A small games site. Five games, one at a time, built properly.'
   # AdSense 发布商 ID。留空 = 全站不输出任何广告代码（上线前状态）。
   adsense_pubID = '1530598345227729'
   # 广告单元 slot ID（拿到 publisher ID 后再填）

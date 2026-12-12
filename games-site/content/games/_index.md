@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Four games. One at a time."
+description: "Five games. One at a time."
 ---
 
-Four games are published. A fifth one starts when the fourth has earned the time
+Five games are published. A sixth one starts when the fifth has earned the time
 it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -17,6 +17,7 @@ Every game here is a different verb, and the label on the card is that verb.
 **Scrub** means you wipe something away until it is clean. **Roll** means you
 push something and it grows. **Knit** means you follow a pattern, one row at a
 time. **Fish** means you wait for a single signal and decide when to act.
+**Cut** means you make a mark in a folded sheet and let the fold repeat it.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
