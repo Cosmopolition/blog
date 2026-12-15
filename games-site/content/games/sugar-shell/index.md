@@ -14,7 +14,7 @@ steps:
 tips:
   - "The gun cuts by character, so six Chinese characters come out as six single-character shells. A longer line comes out in chunks."
   - "A chain is six shells fired no more than a second and a half apart. Firing slowly still gets you candy — the chain only doubles it."
-  - "Party shells do not read what you wrote. They are confetti, stars and hearts, and they exist for the days you do not want to say anything."
+  - "Sprinkle doesn't read what you wrote. It fires glitter, stars and hearts, and it exists for the days you'd rather not say anything."
   - "The jar is the only thing this game keeps. It lives in your own browser, counts every round, and never resets on its own."
   - "Four guns, four drinks: Mint Soda, Berry Cream, Lemon Soda and Night Sky Mix. The gun is scenery — nothing about it changes the game."
   - "The round ends when the sixth shell is fired. There is no timer and nothing to lose if you stop halfway."
@@ -33,7 +33,7 @@ zh:
   tips:
     - "枪是按字拆的。六个字会变成六发单字，长一些的句子会被切成小段。"
     - "连击是每发间隔不超过一秒半。慢慢打也照样有糖，连击只是让糖变双倍。"
-    - "礼花弹不看内容，只有彩屑、星星和爱心——留给那些什么都不想说的日子。"
+    - "撒糖不看内容，只有亮片、星星和爱心——留给那些什么都不想说的日子。"
     - "糖罐是这个游戏唯一留下的东西。它存在你自己的浏览器里，打完一轮记一次，不会自己清零。"
     - "四把枪，四杯饮料：薄荷汽水、草莓奶盖、柠檬苏打、星夜特调。换枪只是换个背景，手感一模一样。"
     - "第六发打完，这一轮就结束。没有计时，也没有输赢，中途停下不算什么。"
@@ -58,7 +58,7 @@ zh:
 
     ### 不想说话的那一页
 
-    装弹面板有两页。一页是情绪弹，写什么打什么；另一页是礼花弹，彩屑、星星和爱心，什么都不问。
+    装弹面板有两页。一页是小作文，写什么打什么；另一页是撒糖，亮片、星星和爱心，什么都不问。
 
     那些什么都不想说的日子，就装一梭子甜的，把空气打热闹一点，然后收工。
 
@@ -81,7 +81,7 @@ annoying and spit it out.
 
 The six shells in the drum are six different colours, like the shelves of a
 sweet shop. The jar in the corner bumps when a round ends and drops one
-candy in, in the colour of the words you just fired.
+candy in, coloured like the words you just fired.
 
 ## Candy is the score
 
@@ -93,9 +93,9 @@ does not reward speed, it only records that you finished.
 
 ## The tab for days you cannot talk
 
-Loading has two tabs. One is for mood shells, where you write something and
-shoot that. The other is party shells — confetti, stars and hearts — and it
-asks nothing at all.
+Loading has two tabs. One is Rant, where you write something and shoot it.
+The other is Sprinkle — glitter, stars and hearts — and it asks nothing at
+all.
 
 For the days when you would rather not say anything, load a round of
 something sweet, make the air a little louder, and call it a day.

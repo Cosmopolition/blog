@@ -167,11 +167,8 @@
   <script>
   (function () {
     var KEY = 'sugar_shell_lang';
-    var saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
-    /* 第一次来：按浏览器语言猜；中文浏览器先看中文，别的先看英文 */
-    var guess = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
-    var lang = (saved === 'zh' || saved === 'en') ? saved : guess;
+    /* 语言已经在 <head> 里定好并写进 <html data-lang>，这里只读结果 */
+    var lang = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
     var titleEl = document.querySelector('.game-title');
 
     function paint() {
@@ -184,7 +181,7 @@
       }
       if (titleEl) {
         var t = titleEl.getAttribute('data-title-' + lang);
-        if (t) document.title = t + ' · ' + '{{ site.Title }}';
+        if (t) document.title = t + ' · {{ site.Title }}';
       }
     }
 

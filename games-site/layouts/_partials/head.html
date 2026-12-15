@@ -5,6 +5,24 @@
 <link rel="canonical" href="{{ .Permalink }}">
 <meta name="theme-color" content="#F3F5F8">
 
+{{- /* 有中文副本的页面：语言在画第一帧之前定下来（读该页自己的选择，
+       没有就跟着浏览器语言走），避免先闪一下另一种语言。
+       键和游戏本体、页面上的切换按钮共用同一个。 */ -}}
+{{- if .Params.bilingual }}
+<script>
+(function () {
+  var KEY = 'sugar_shell_lang';
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var lang = (saved === 'zh' || saved === 'en') ? saved : (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+  var root = document.documentElement;
+  root.setAttribute('data-lang', lang);
+  root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+  if (lang === 'zh') document.title = {{ printf "%s · %s" .Params.zh.title site.Title | jsonify }};
+})();
+</script>
+{{- end }}
+
 {{- /* AdSense 站点验证。发布商 ID 留空时这一行不输出。 */ -}}
 {{- with site.Params.adsense_pubID }}
 <meta name="google-adsense-account" content="ca-pub-{{ . }}">
