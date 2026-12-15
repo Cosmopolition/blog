@@ -18,7 +18,7 @@ tips:
   - "A wrong tray is not a mistake. It knocks softly and hands the piece straight back, nothing is counted against you, and you can try the other three."
   - "Tapping works as well as dragging. Tap a piece to pick it up and tap a tray to sort it; on a keyboard, the arrow keys choose a piece and the keys 1 to 4 place it."
   - "Every tray climbs its own scale. The four pieces in one tray play four rising notes and the finished tray plays a chord, which is the loudest, happiest part of the game."
-  - "Free sort never runs out. If today's box is done and you still want to tidy something, Free sort opens a random box from one of six themes."
+  - "Free sort never runs out. If today's box is done and you still want to tidy something, Free sort opens a random box from one of eleven themes."
   - "Keep the sound on. Most of the satisfying feeling comes from the wooden click and the little tune a tray plays when its last slot snaps shut."
 ---
 
@@ -27,8 +27,9 @@ tips:
 Daily Sort is a free daily sorting puzzle and organizing game you can finish
 with one thumb. Each day a new box arrives with sixteen mixed pieces inside —
 everyday things from a sewing tin, a hardware drawer, a stationery tray, a
-fruit crate, a junk drawer or a laundry basket — and four empty trays waiting
-for them.
+fruit crate, a junk drawer, a laundry basket, a retro tech drawer, a first-aid
+tin, a kitchen drawer, a makeup bag or a Christmas box — and four empty trays
+waiting for them.
 
 Nothing is timed on screen and there is no way to lose. Your time is recorded
 only for your own result card. A piece dropped on the wrong tray is handed
@@ -49,10 +50,10 @@ tray is full it gives a small bounce and its counter turns to 4/4. When the
 sixteenth piece lands, the box is done: a SORTED stamp lands on the result
 card, paper confetti falls, and the share line is ready to copy.
 
-## Six boxes keep turning up
+## Eleven boxes keep turning up
 
-The daily box rotates between six themes, and the pieces inside are drawn fresh
-from each theme's own set:
+The daily box rotates between eleven themes, and the pieces inside are drawn
+fresh from each theme's own set:
 
 - **Sewing Tin** — buttons, thread spools, pins, fabric patches
 - **Hardware Drawer** — nuts, bolts, washers, nails
@@ -60,6 +61,11 @@ from each theme's own set:
 - **Fruit Crate** — apples, oranges, pears, bananas
 - **Junk Drawer** — keys, coins, batteries, rubber bands
 - **Laundry Day** — socks, shirts, towels, caps
+- **Retro Tech Drawer** — cassettes, floppy disks, game cartridges, controllers
+- **First-Aid Tin** — bandages, pills, cotton swabs, thermometers
+- **Kitchen Drawer** — spoons, forks, knives, whisks
+- **Makeup Bag** — lipsticks, brushes, compacts, nail polish
+- **Christmas Box** — ornaments, bells, pinecones, candy canes
 
 The daily puzzle uses the date as its seed, so everyone who opens the page on
 the same day gets the same box. The pieces are scattered differently on every
@@ -73,8 +79,8 @@ browser's local storage. It counts the current run of days; missing a day does
 not take anything away from you. A countdown in the footer tells you when the
 next box arrives.
 
-If you want to keep going, press Free sort for a random box from the same six
-themes. Free boxes never touch the daily streak. Everything the game stores —
+If you want to keep going, press Free sort for a random box from the same
+eleven themes. Free boxes never touch the daily streak. Everything the game stores —
 completed dates, your best time and the sound setting — stays in your own
 browser. There is no account and no server call.
 

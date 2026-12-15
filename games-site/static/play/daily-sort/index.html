@@ -481,6 +481,139 @@ html.in-frame .top-right{margin-right:46px}
              '<path d="M12 39 C12 24 23 13 35 13 C47 13 53 25 53 39 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
              '<circle cx="35" cy="12.5" r="3" fill="' + INK + '"/>' +
              '<path d="M35 14 V38" stroke="#000" stroke-opacity=".14" stroke-width="2"/>';
+    },
+    cassette: function (c, v) {
+      return '<rect x="6" y="14" width="52" height="36" rx="5" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="13" y="19" width="38" height="9" rx="2" fill="#FFFDF8" fill-opacity=".85" ' + strokeAttr(2.2) + '/>' +
+             '<circle cx="21" cy="40" r="6.5" fill="#FFFDF8" ' + strokeAttr(2.5) + '/>' +
+             '<circle cx="43" cy="40" r="6.5" fill="#FFFDF8" ' + strokeAttr(2.5) + '/>' +
+             '<circle cx="21" cy="40" r="2" fill="' + INK + '" opacity=".5"/><circle cx="43" cy="40" r="2" fill="' + INK + '" opacity=".5"/>';
+    },
+    floppy: function (c, v) {
+      return '<path d="M10 8 H44 L54 18 V56 H10 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="19" y="8" width="22" height="15" fill="#D9DEE4" ' + strokeAttr(2.4) + '/>' +
+             '<rect x="27" y="10" width="7" height="11" fill="#6B727C"/>' +
+             '<rect x="16" y="32" width="32" height="18" rx="2" fill="#FFFDF8" fill-opacity=".88" ' + strokeAttr(2.2) + '/>' +
+             '<path d="M21 38 H43 M21 43 H36" stroke="' + INK + '" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>';
+    },
+    cartridge: function (c, v) {
+      return '<rect x="14" y="8" width="36" height="48" rx="4" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M19 15 H45 M19 19 H45" stroke="' + INK + '" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>' +
+             '<rect x="20" y="27" width="24" height="20" rx="2" fill="#FFFDF8" fill-opacity=".85" ' + strokeAttr(2.2) + '/>' +
+             '<path d="M24 33 H40 M24 38 H36" stroke="' + INK + '" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>' +
+             '<path d="M22 50 H42" stroke="#C9A45C" stroke-width="3" stroke-linecap="round"/>';
+    },
+    gamepad: function (c, v) {
+      return '<path d="M18 20 H46 C54 20 58 28 58 38 C58 48 54 52 48 52 C44 52 42 48 40 44 H24 C22 48 20 52 16 52 C10 52 6 48 6 38 C6 28 10 20 18 20 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M20 30 V38 M16 34 H24" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round"/>' +
+             '<circle cx="43" cy="31" r="2.9" fill="' + INK + '" opacity=".72"/><circle cx="48" cy="36" r="2.9" fill="' + INK + '" opacity=".72"/>';
+    },
+    bandage: function (c, v) {
+      return '<g transform="rotate(-35 32 32)">' +
+             '<rect x="6" y="24" width="52" height="16" rx="8" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="24" y="26" width="16" height="12" rx="2" fill="#FFFDF8" fill-opacity=".92" ' + strokeAttr(2) + '/>' +
+             '<circle cx="28" cy="30" r="1.15" fill="' + INK + '" opacity=".45"/><circle cx="32" cy="30" r="1.15" fill="' + INK + '" opacity=".45"/><circle cx="36" cy="30" r="1.15" fill="' + INK + '" opacity=".45"/>' +
+             '<circle cx="28" cy="34" r="1.15" fill="' + INK + '" opacity=".45"/><circle cx="32" cy="34" r="1.15" fill="' + INK + '" opacity=".45"/><circle cx="36" cy="34" r="1.15" fill="' + INK + '" opacity=".45"/></g>';
+    },
+    pills: function (c, v) {
+      return '<g transform="rotate(-35 32 32)">' +
+             '<rect x="8" y="22" width="48" height="20" rx="10" fill="#FFFDF8" ' + strokeAttr() + '/>' +
+             '<path d="M32 22 H46 A10 10 0 0 1 46 42 H32 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M25 27 C23.5 30 23.5 34 25 37" fill="none" stroke="' + INK + '" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/></g>';
+    },
+    swab: function (c, v) {
+      return '<g transform="rotate(38 32 32)">' +
+             '<rect x="28.5" y="16" width="7" height="32" rx="3.5" fill="' + c + '" ' + strokeAttr(2.6) + '/>' +
+             '<ellipse cx="32" cy="13" rx="9" ry="7.5" fill="#FFFDF8" ' + strokeAttr() + '/>' +
+             '<ellipse cx="32" cy="51" rx="9" ry="7.5" fill="#FFFDF8" ' + strokeAttr() + '/></g>';
+    },
+    thermometer: function (c, v) {
+      return '<g transform="rotate(25 32 32)">' +
+             '<rect x="27" y="8" width="10" height="40" rx="5" fill="#FFFDF8" ' + strokeAttr() + '/>' +
+             '<path d="M32 18 V48" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>' +
+             '<circle cx="32" cy="50" r="9" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M38 15 H42 M38 21 H42 M38 27 H42" stroke="' + INK + '" stroke-opacity=".32" stroke-width="2.2" stroke-linecap="round"/></g>';
+    },
+    spoon: function (c, v) {
+      return '<g transform="rotate(35 32 32)">' +
+             '<ellipse cx="32" cy="16" rx="11" ry="13" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="28.5" y="27" width="7" height="29" rx="3.5" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M25.5 16 C26.5 11 29 8.5 32 7.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/></g>';
+    },
+    fork: function (c, v) {
+      return '<g transform="rotate(35 32 32)">' +
+             '<rect x="21" y="5" width="6" height="22" rx="3" fill="' + c + '" ' + strokeAttr(2.6) + '/>' +
+             '<rect x="29" y="5" width="6" height="22" rx="3" fill="' + c + '" ' + strokeAttr(2.6) + '/>' +
+             '<rect x="37" y="5" width="6" height="22" rx="3" fill="' + c + '" ' + strokeAttr(2.6) + '/>' +
+             '<path d="M21 23 C21 29 26 32 32 32 C38 32 43 29 43 23 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="28.5" y="32" width="7" height="24" rx="3.5" fill="' + c + '" ' + strokeAttr() + '/></g>';
+    },
+    knife: function (c, v) {
+      return '<g transform="rotate(35 32 32)">' +
+             '<path d="M27 5 H37 C40 14 40 25 36 33 H28 C24 25 24 14 27 5 Z" fill="#DFE4E8" ' + strokeAttr() + '/>' +
+             '<path d="M28 33 H36 V52 C36 55 28 55 28 52 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M31 10 V29" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.2" stroke-linecap="round"/></g>';
+    },
+    whisk: function (c, v) {
+      var l1 = 'M32 8 C43 12 43 28 32 32 C21 28 21 12 32 8 Z';
+      var l2 = 'M32 8 C37 12 37 28 32 32 C27 28 27 12 32 8 Z';
+      return '<g transform="rotate(35 32 32)">' +
+             '<path d="' + l1 + '" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linejoin="round"/>' +
+             '<path d="' + l1 + '" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+             '<path d="' + l2 + '" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+             '<path d="' + l2 + '" fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round"/>' +
+             '<path d="M32 32 V54" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/>' +
+             '<path d="M32 32 V54" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/></g>';
+    },
+    lipstick: function (c, v) {
+      return '<rect x="22" y="35" width="20" height="21" rx="3" fill="#47423C" ' + strokeAttr() + '/>' +
+             '<rect x="25" y="27" width="14" height="9" fill="#D9B86A" ' + strokeAttr() + '/>' +
+             '<path d="M27 27 V13 C27 9 31 7 35 9 L37 13 V27 Z" fill="' + c + '" ' + strokeAttr() + '/>';
+    },
+    brush: function (c, v) {
+      return '<g transform="rotate(30 32 32)">' +
+             '<rect x="28" y="31" width="8" height="25" rx="4" fill="#C99B6A" ' + strokeAttr() + '/>' +
+             '<rect x="26.5" y="24" width="11" height="8" rx="2" fill="#D9B86A" ' + strokeAttr(2.6) + '/>' +
+             '<path d="M25.5 24 C24 16 26 8 32 6 C38 8 40 16 38.5 24 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M30 12 L29 21 M34 12 L33 21" fill="none" stroke="' + INK + '" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/></g>';
+    },
+    compact: function (c, v) {
+      return '<circle cx="32" cy="33" r="22" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<circle cx="32" cy="33" r="14.5" fill="#FFFDF8" fill-opacity=".85" ' + strokeAttr(2.2) + '/>' +
+             '<circle cx="32" cy="33" r="4.5" fill="#000" fill-opacity=".08"/>' +
+             '<path d="M21 25 C25 19 31 17 37 18" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>' +
+             '<rect x="25" y="6.5" width="14" height="4" rx="2" fill="#C9A45C" ' + strokeAttr(2.2) + '/>';
+    },
+    nailpolish: function (c, v) {
+      return '<rect x="20" y="30" width="24" height="26" rx="6" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="27" y="10" width="10" height="20" rx="3" fill="#47423C" ' + strokeAttr() + '/>' +
+             '<rect x="24" y="38" width="16" height="10" rx="3" fill="#FFFDF8" fill-opacity=".85" ' + strokeAttr(2.2) + '/>' +
+             '<path d="M28 13 H36" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>';
+    },
+    ornament: function (c, v) {
+      return '<circle cx="32" cy="6.5" r="3" fill="none" stroke="' + INK + '" stroke-width="2.6"/>' +
+             '<rect x="27" y="10" width="10" height="8" rx="2.5" fill="#D9B86A" ' + strokeAttr() + '/>' +
+             '<circle cx="32" cy="36" r="20" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M14 32 C22 38 42 38 50 32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>' +
+             '<path d="M20 23 C23 20 26 19 29 18.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/>';
+    },
+    bell: function (c, v) {
+      return '<circle cx="32" cy="7" r="4" fill="none" stroke="' + INK + '" stroke-width="2.6"/>' +
+             '<path d="M14 46 C18 42 20 36 20 28 C20 18 26 10 32 10 C38 10 44 18 44 28 C44 36 46 42 50 46 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<rect x="12" y="46" width="40" height="6" rx="3" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<circle cx="32" cy="55.5" r="4.5" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M24 25 C25 20 28 17 31 16" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>';
+    },
+    pinecone: function (c, v) {
+      return '<path d="M32 8 C42 12 48 24 46 38 C44 50 38 56 32 56 C26 56 20 50 18 38 C16 24 22 12 32 8 Z" fill="' + c + '" ' + strokeAttr() + '/>' +
+             '<path d="M22 23 Q32 29 42 23 M18.5 33 Q32 40 45.5 33 M20 44 Q32 51 44 44" fill="none" stroke="' + INK + '" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>' +
+             '<path d="M32 11 C32 7 34 5 37 4" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>';
+    },
+    candycane: function (c, v) {
+      var d = 'M24 56 V24 C24 13 39 13 39 24';
+      return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="12" stroke-linecap="round"/>' +
+             '<path d="' + d + '" fill="none" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round"/>' +
+             '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>';
     }
   };
 
@@ -528,6 +661,36 @@ html.in-frame .top-right{margin-right:46px}
       { name: 'Shirts', icon: 'shirt', colors: ['#D96C5F', '#5C8DB5', '#E2B23F', '#7FA98B', '#9C7EB8', '#E8A24E'] },
       { name: 'Towels', icon: 'towel', colors: ['#E7A7B0', '#A7C7E7', '#F2D48A', '#B8E0C8', '#C7B6E6', '#F0EDE4'] },
       { name: 'Caps', icon: 'cap', colors: ['#D96C5F', '#5C8DB5', '#E2B23F', '#7FA98B', '#9C7EB8', '#E8A24E'] }
+    ]},
+    { id: 'retro', name: 'Retro Tech Drawer', cats: [
+      { name: 'Cassettes', icon: 'cassette', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#E6D7B8'] },
+      { name: 'Floppies', icon: 'floppy', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#4D4A45'] },
+      { name: 'Cartridges', icon: 'cartridge', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#C96A4A'] },
+      { name: 'Controllers', icon: 'gamepad', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#C96A4A'] }
+    ]},
+    { id: 'firstaid', name: 'First-Aid Tin', cats: [
+      { name: 'Bandages', icon: 'bandage', colors: ['#F2A7B5', '#E8C99B', '#A7C7E7', '#B8E0C8', '#F2D48A', '#C7B6E6'] },
+      { name: 'Pills', icon: 'pills', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#E28E4C'] },
+      { name: 'Swabs', icon: 'swab', colors: ['#E8C99B', '#F2A7B5', '#A7C7E7', '#B8E0C8', '#F2D48A', '#C7B6E6'] },
+      { name: 'Thermometers', icon: 'thermometer', colors: ['#E2725B', '#6C8EBF', '#E3B448', '#7FA98B', '#A8799C', '#E28E4C'] }
+    ]},
+    { id: 'kitchen', name: 'Kitchen Drawer', cats: [
+      { name: 'Spoons', icon: 'spoon', colors: ['#AAB2BB', '#C9A45C', '#C7845A', '#7F8894', '#D9B358', '#B9C0C7'] },
+      { name: 'Forks', icon: 'fork', colors: ['#AAB2BB', '#C9A45C', '#C7845A', '#7F8894', '#D9B358', '#B9C0C7'] },
+      { name: 'Knives', icon: 'knife', colors: ['#D96C5F', '#5C8DB5', '#E2B23F', '#7FA98B', '#9C7EB8', '#E8A24E'] },
+      { name: 'Whisks', icon: 'whisk', colors: ['#AAB2BB', '#C9A45C', '#C7845A', '#7F8894', '#D9B358', '#B9C0C7'] }
+    ]},
+    { id: 'makeup', name: 'Makeup Bag', cats: [
+      { name: 'Lipsticks', icon: 'lipstick', colors: ['#D9584E', '#E2725B', '#C7527A', '#B5485A', '#E07A3F', '#A8566E'] },
+      { name: 'Brushes', icon: 'brush', colors: ['#D96C5F', '#E2B23F', '#5C8DB5', '#7FA98B', '#9C7EB8', '#E28E4C'] },
+      { name: 'Compacts', icon: 'compact', colors: ['#C9A45C', '#E7A7B0', '#A7C7E7', '#D9B358', '#C7B6E6', '#F0EDE4'] },
+      { name: 'Nail polish', icon: 'nailpolish', colors: ['#D9584E', '#E2725B', '#C7527A', '#E3B448', '#7FA98B', '#7D9CC0'] }
+    ]},
+    { id: 'christmas', name: 'Christmas Box', cats: [
+      { name: 'Ornaments', icon: 'ornament', colors: ['#D9584E', '#D9B358', '#7FA98B', '#C7527A', '#7D9CC0', '#E08A4C'] },
+      { name: 'Bells', icon: 'bell', colors: ['#D9B358', '#E0BC66', '#C9A45C', '#D8A23F', '#E3B448', '#CE9A55'] },
+      { name: 'Pinecones', icon: 'pinecone', colors: ['#A97C50', '#8E6A45', '#C49A5A', '#B08A55', '#9C7A4E', '#8A5A3C'] },
+      { name: 'Candy canes', icon: 'candycane', colors: ['#D9584E', '#E2725B', '#7FA98B', '#C7527A', '#7D9CC0', '#E3B448'] }
     ]}
   ];
 
@@ -598,9 +761,11 @@ html.in-frame .top-right{margin-right:46px}
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
-  function buildBox(seed) {
+  function buildBox(seed, legacySix) {
     var rng = mulberry32(seed);
-    var themeIndex = Math.floor(rng() * THEMES.length);
+    /* Box #1 was published on 2026-12-16 with the original six themes; keep that day's box stable. */
+    var themeCount = legacySix ? 6 : THEMES.length;
+    var themeIndex = Math.floor(rng() * themeCount);
     var theme = THEMES[themeIndex];
     var items = [];
     theme.cats.forEach(function (cat, ci) {
@@ -1054,7 +1219,7 @@ html.in-frame .top-right{margin-right:46px}
     S.dateStr = todayStr();
     S.dayNum = dayNumFor(S.dateStr);
     S.seed = mode === 'daily' ? hashStr('daily-sort:' + S.dateStr) : ((Math.random() * 0xffffffff) >>> 0);
-    var box = buildBox(S.seed);
+    var box = buildBox(S.seed, mode === 'daily' && S.dateStr <= '2026-12-16');
     S.theme = box.theme;
     S.themeIndex = box.themeIndex;
     S.items = box.items;
