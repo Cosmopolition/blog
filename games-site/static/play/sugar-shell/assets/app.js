@@ -6,7 +6,24 @@ const app = $('#app'), stage = $('#stage'), gunWrap = $('#gunWrap'), drumHot = $
 const canvas = $('#fx'), ctx = canvas.getContext('2d');
 const sheet = $('#sheet'), mask = $('#mask'), moodText = $('#moodText');
 const toast = $('#toast'), hintBubble = $('#hintBubble'), triggerHot = $('#triggerHot');
-const gunImg = $('#gunImg'), muzzleDot = $('#muzzleDot');
+const gunImg = $('#gunImg'), muzzleDot = $('#muzzleDot'), drumRing = $('#drumRing');
+/* 弹巢六格小点：位置按 px 摆在圆周上（容器是弹仓的椭圆外框，按百分比摆再旋转会走成椭圆） */
+const ringDots = [];
+for(let i=0;i<6;i++){ const d=document.createElement('span'); if(i===0) d.className='on'; drumRing.appendChild(d); ringDots.push(d); }
+function layoutDrumRing(){
+  const w = drumRing.offsetWidth, h = drumRing.offsetHeight;
+  if(!w || !h) return;
+  const r = Math.min(w, h) * 0.35;
+  ringDots.forEach((d,i)=>{
+    const a = (i*60 - 90) * Math.PI/180;
+    d.style.transform = 'translate(' + (Math.cos(a)*r).toFixed(1) + 'px,' + (Math.sin(a)*r).toFixed(1) + 'px)';
+  });
+}
+function stepDrum(n){
+  S.drumStep = n;
+  drumRing.style.transform = 'rotate(' + (n*60) + 'deg)';
+}
+gunImg.addEventListener('load', ()=>layoutDrumRing());
 /* 在站内详情页的 iframe 里：右上角有站点的全屏按钮，顶栏要给它让位 */
 if (window.self !== window.top) document.documentElement.classList.add('in-frame');
 
@@ -25,6 +42,7 @@ const STR = {
     heroTitle:'把烦心事<br><em>打成糖。</em>',
     heroSub:'写一句话，装进糖壳枪，<br>点扳机，一炮一炮打出去。',
     hintLoad:'点弹仓，装 6 发', hintFire:'点扳机，一发一发打',
+    hintSeat:'点弹仓，一发一发装',
     ammoLabel:'弹仓',
     loadBtn:'装弹', loadSub:'写点糟心事，装 6 发',
     fireBtn:'开打！', fireSub:'点扳机，一发一发打',
@@ -37,12 +55,12 @@ const STR = {
     fwLead:'不想写字的时候，就直接撒一把甜的。',
     fwConfetti:'亮片', fwStar:'星星', fwHeart:'爱心',
     clearFw:'全选', loadFw:'装进弹仓 · 6 发', fwFoot:'不挑心情，撒完就走',
-    loading:'装弹中…',
+    loading:'装弹中…', seatLeft:'点弹仓，还剩 {n} 发',
     skinTitle:'选一把枪',
     resTitle:'收工！', resSub:'炮弹打出去了，糖留给你。',
     resJarPre:'今天攒了', resJarPost:'颗糖',
-    resAgain:'再打一梭', resClose:'收工，明天见',
-    resMetaEmpty:'下一梭，连起来更甜', resMeta:'最高连击 ×{c} · 甜度 {n}',
+    resAgain:'再打一梭', resClose:'明天见',
+    resMetaEmpty:'下一梭连着打，更甜', resMeta:'最高连击 ×{c} · 甜度 {n}',
     combo:'连击 <b>×{n}</b>',
     skins:{ mint:'薄荷汽水', berry:'草莓奶盖', lemon:'柠檬苏打', galaxy:'星夜特调' },
     suggest:[
@@ -64,24 +82,25 @@ const STR = {
     heroTitle:'Beat the noise<br><em>into candy.</em>',
     heroSub:'Write one sentence, load it into the candy gun,<br>then fire it, one shell at a time.',
     hintLoad:'Tap the drum, load 6', hintFire:'Tap the trigger and fire',
+    hintSeat:'Tap the drum, one by one',
     ammoLabel:'AMMO',
     loadBtn:'Load', loadSub:'Write it down, load 6',
     fireBtn:'Fire!', fireSub:'Tap the trigger, one at a time',
     toastTitle:'All six fired', toastAgain:'Another round', toastDone:'Done',
     toastOne:'· Jar +1 · Sweetness {n}', toastFull:'· Full chain! Jar +2 · Sweetness {n}',
     tabFw:'Sprinkle', tabEm:'Rant',
-    moodPh:"What's been choking you today? (6 shells)",
-    clear:'Clear', loadEm:'Load the drum · 6',
-    suggLead:'Too lazy to write? Tap one to copy', shuffle:'Shuffle',
+    moodPh:"What's been weighing on you today? (6 shells)",
+    clear:'Clear', loadEm:'Load 6 shells',
+    suggLead:'Too lazy to write? Tap one to use it', shuffle:'Shuffle',
     fwLead:"When you don't feel like writing, just sprinkle something sweet.",
     fwConfetti:'Glitter', fwStar:'Stars', fwHeart:'Hearts',
-    clearFw:'All on', loadFw:'Load the drum · 6', fwFoot:'No mood needed — sprinkle and go',
-    loading:'Loading…',
+    clearFw:'All on', loadFw:'Load 6 shells', fwFoot:'No mood needed — sprinkle and go',
+    loading:'Loading…', seatLeft:'Tap the drum, {n} to go',
     skinTitle:'Pick a gun',
     resTitle:'Done!', resSub:'The shells are out. The candy stays with you.',
     resJarPre:"You've saved", resJarPost:'candies today',
-    resAgain:'Another round', resClose:'Done, see you tomorrow',
-    resMetaEmpty:'Chain them next round for extra sweet', resMeta:'Best combo ×{c} · Sweetness {n}',
+    resAgain:'Another round', resClose:'See you tomorrow',
+    resMetaEmpty:'Chain all six next round for a sweeter jar', resMeta:'Best combo ×{c} · Sweetness {n}',
     combo:'Combo <b>×{n}</b>',
     skins:{ mint:'Mint Soda', berry:'Berry Cream', lemon:'Lemon Soda', galaxy:'Night Sky Mix' },
     suggest:[
@@ -103,9 +122,10 @@ function fmt(str, o){
 
 const S = {
   candies: +(lsGet('ty_candies', 0) || 0),
-  shots: 0, busy: false, opened: false, sound: true,
-  kind: 'emotion', chunks: [], fw: { confetti: true, star: true, heart: true },
+  shots: 0, busy: false, opened: false, sound: lsGet('ty_sound','1') !== '0',
+  kind: 'emotion', chunks: [], colors: null, fw: { confetti: true, star: true, heart: true },
   armed: false, armedLock: false, shotIdx: 0,
+  loading: false, loadCount: 0, drumStep: 0, seatTap: false,
   combo: 0, comboMax: 0, score: 0, lastTap: 0, hintOn: false, hintArmed: false,
   suggIdx: 0, roundStart: 0
 };
@@ -117,6 +137,7 @@ function fitCanvas(){
   canvas.width = Math.round(r.width * DPR); canvas.height = Math.round(r.height * DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   S.stageW = r.width; S.stageH = r.height;
+  layoutDrumRing();
 }
 fitCanvas(); window.addEventListener('resize', fitCanvas);
 
@@ -168,6 +189,74 @@ function burstBeam(){
   const m = muzzle();
   particles.push({ t:'beam', x:m.x-2, y:m.y, len: 220 + Math.random()*60, ttl: 140, life:0 });
 }
+/* ---------- 枪感粒子：装填、抛糖壳、枪口烟 ---------- */
+function drumCenter(){
+  const sr = stage.getBoundingClientRect(), dr = drumHot.getBoundingClientRect();
+  return { x: dr.left + dr.width/2 - sr.left, y: dr.top + dr.height/2 - sr.top };
+}
+function spawnSeatShell(color){
+  const d = drumCenter();
+  const side = Math.random() < .5 ? -1 : 1;
+  const r = Math.min(drumHot.offsetWidth, drumHot.offsetHeight) * 0.5;
+  particles.push({
+    t:'seat', color: color || '#FF8FB3',
+    x0: d.x + side * (r * 0.9 + 10 + Math.random()*8), y0: d.y + r * 0.7 + 14,
+    x1: d.x, y1: d.y,
+    rot: (Math.random() - .5) * 1.6, r: 6.5,
+    ttl: 170, life: 0
+  });
+  kick();
+}
+function burstCasing(color, i){
+  const d = drumCenter();
+  const side = (i % 2 ? 1 : -1) * (Math.random() < .75 ? 1 : -1);
+  particles.push({
+    t:'casing', color: color || '#FF8FB3',
+    x: d.x + side*6, y: d.y - 2,
+    vx: side * (70 + Math.random()*95),
+    vy: -(160 + Math.random()*140),
+    size: 6.4 + Math.random()*1.6,
+    rot: Math.random()*6.28, vr: (Math.random() < .5 ? -1 : 1) * (7 + Math.random()*7),
+    ttl: 1900 + Math.random()*400, life: 0, bounced: false
+  });
+  kick();
+}
+function burstSmoke(){
+  const m = muzzle();
+  const up = app.classList.contains('mode-up');
+  for(let k=0;k<3;k++){
+    particles.push({
+      t:'smoke', x: m.x + (Math.random()*10-5), y: m.y + (Math.random()*8-4),
+      vx: up ? (Math.random()*26-13) : (-22 - Math.random()*30),
+      vy: -28 - Math.random()*30,
+      r: 6 + Math.random()*4, grow: 24 + Math.random()*16,
+      ttl: 650 + Math.random()*400, life: 0
+    });
+  }
+  kick();
+}
+function drawPill(c, w, h){
+  const r = h/2;
+  c.beginPath();
+  c.moveTo(-w/2 + r, -r);
+  c.lineTo(w/2 - r, -r);
+  c.arc(w/2 - r, 0, r, -Math.PI/2, Math.PI/2);
+  c.lineTo(-w/2 + r, r);
+  c.arc(-w/2 + r, 0, r, Math.PI/2, Math.PI*1.5);
+  c.closePath();
+}
+function drawShellAt(x, y, rot, color, s, alpha){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color || '#FF8FB3';
+  drawPill(ctx, s*1.5, s*0.9);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.beginPath(); ctx.ellipse(-s*0.18, -s*0.2, s*0.34, s*0.14, 0, 0, 6.3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)';
+  ctx.fillRect(-s*0.75 + 1, -s*0.28, 1.6, s*0.56);
+  ctx.restore();
+}
 function addStar(x,y,r,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const rr = i%2? r*0.45 : r; const a = rot + i*Math.PI/5 - Math.PI/2; ctx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr);} ctx.closePath(); }
 function addHeart(x,y,s,rot){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0,s*0.35); ctx.bezierCurveTo(-s*0.8,-s*0.3,-s*0.5,-s*0.95,0,-s*0.4); ctx.bezierCurveTo(s*0.5,-s*0.95,s*0.8,-s*0.3,0,s*0.35); ctx.fill(); ctx.restore(); }
 
@@ -184,6 +273,37 @@ function tick(){
       ctx.strokeStyle = g; ctx.lineWidth = 3.2; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(p.x-p.len, p.y); ctx.lineTo(p.x, p.y); ctx.stroke();
       ctx.globalAlpha = 1; continue;
+    }
+    if(p.t==='seat'){
+      const e = 1 - Math.pow(1-k, 2.2);
+      const x = p.x0 + (p.x1-p.x0)*e, y = p.y0 + (p.y1-p.y0)*e;
+      const sc = 1 - 0.45*e;
+      drawShellAt(x, y, p.rot + e*2.6, p.color, p.r * sc, k < .8 ? 1 : (1-k)/.2);
+      continue;
+    }
+    if(p.t==='smoke'){
+      p.x += p.vx*0.016; p.y += p.vy*0.016; p.vx *= 0.986; p.vy *= 0.986;
+      const rr = p.r + k*p.grow;
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rr);
+      g.addColorStop(0,'rgba(255,253,246,.85)'); g.addColorStop(.55,'rgba(248,236,218,.42)'); g.addColorStop(1,'rgba(248,236,218,0)');
+      ctx.globalAlpha = Math.min(1, k/.18) * (1-k);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.3); ctx.fill();
+      continue;
+    }
+    if(p.t==='casing'){
+      p.vy += 600 * 0.016;
+      p.x += p.vx * 0.016; p.y += p.vy * 0.016;
+      const floor = S.stageH - 9;
+      if(p.y > floor && p.vy > 0){
+        p.y = floor;
+        if(!p.bounced){ p.bounced = true; p.vy = -p.vy * 0.4; p.vx *= 0.68; p.vr *= 0.7; playTink(); }
+        else { p.vy = 0; p.vx *= 0.86; p.vr *= 0.8; }
+      }
+      if(p.x < 7){ p.x = 7; p.vx = Math.abs(p.vx)*0.4; }
+      else if(p.x > S.stageW - 7){ p.x = S.stageW - 7; p.vx = -Math.abs(p.vx)*0.4; }
+      p.rot += p.vr * 0.016;
+      drawShellAt(p.x, p.y, p.rot, p.color, p.size, k < .76 ? 1 : Math.max(0, 1-(k-.76)/.24));
+      continue;
     }
     p.vy += (p.t==='glyph'? 46 : 240) * 0.016;
     p.vx *= 0.972; p.vy *= 0.972;
@@ -229,8 +349,61 @@ function playShot(i){
   const s = c.createOscillator(), sg = c.createGain();
   s.type='triangle'; s.frequency.setValueAtTime(1700 + i*120, t+0.02); sg.gain.setValueAtTime(0.05, t+0.02); sg.gain.exponentialRampToValueAtTime(0.001, t+0.12);
   s.connect(sg).connect(c.destination); s.start(t+0.02); s.stop(t+0.13);
+  /* 低频 thump：每发下面垫一层，越打越有分量 */
+  const sub = c.createOscillator(), subg = c.createGain();
+  sub.type='sine'; sub.frequency.setValueAtTime(112 - i*4, t); sub.frequency.exponentialRampToValueAtTime(46, t+0.16);
+  subg.gain.setValueAtTime(0.3, t); subg.gain.exponentialRampToValueAtTime(0.001, t+0.19);
+  sub.connect(subg).connect(c.destination); sub.start(t); sub.stop(t+0.2);
 }
 function playTick(f=900, vol=0.08){ if(!S.sound) return; const c = ac(); if(!c) return; const t=c.currentTime; const o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.06); }
+/* 逐发装填：一声棘轮咔哒，音高随发数往上走 */
+function playSeat(k){
+  if(!S.sound) return; const c = ac(); if(!c) return; const t = c.currentTime;
+  const n = c.createBufferSource(); n.buffer = noiseBuf(c, 0.05);
+  const f = c.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 1900 + k*160; f.Q.value = 3.5;
+  const ng = c.createGain(); ng.gain.setValueAtTime(0.22, t); ng.gain.exponentialRampToValueAtTime(0.001, t+0.045);
+  n.connect(f).connect(ng).connect(c.destination); n.start(t);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type='square'; o.frequency.setValueAtTime(360 + k*34, t); o.frequency.exponentialRampToValueAtTime(190 + k*16, t+0.05);
+  og.gain.setValueAtTime(0.07, t); og.gain.exponentialRampToValueAtTime(0.001, t+0.06);
+  o.connect(og).connect(c.destination); o.start(t); o.stop(t+0.065);
+}
+/* 装满六发：两下高通的锁扣咔哒 + 一记低频落锁 */
+function playLock(){
+  if(!S.sound) return; const c = ac(); if(!c) return; const t = c.currentTime;
+  [0, 0.07].forEach((d, idx)=>{
+    const n = c.createBufferSource(); n.buffer = noiseBuf(c, 0.04);
+    const f = c.createBiquadFilter(); f.type='highpass'; f.frequency.value = 1400 + idx*500;
+    const g = c.createGain(); g.gain.setValueAtTime(0.18, t+d); g.gain.exponentialRampToValueAtTime(0.001, t+d+0.035);
+    n.connect(f).connect(g).connect(c.destination); n.start(t+d);
+  });
+  const o = c.createOscillator(), og = c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(190, t+0.07); o.frequency.exponentialRampToValueAtTime(85, t+0.23);
+  og.gain.setValueAtTime(0.3, t+0.07); og.gain.exponentialRampToValueAtTime(0.001, t+0.28);
+  o.connect(og).connect(c.destination); o.start(t+0.07); o.stop(t+0.29);
+}
+/* 空仓干拨 */
+function playDry(){
+  if(!S.sound) return; const c = ac(); if(!c) return; const t = c.currentTime;
+  const n = c.createBufferSource(); n.buffer = noiseBuf(c, 0.05);
+  const f = c.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 1300; f.Q.value = 2.2;
+  const g = c.createGain(); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.04);
+  n.connect(f).connect(g).connect(c.destination); n.start(t);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type='triangle'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(140, t+0.05);
+  og.gain.setValueAtTime(0.08, t); og.gain.exponentialRampToValueAtTime(0.001, t+0.06);
+  o.connect(og).connect(c.destination); o.start(t); o.stop(t+0.07);
+}
+/* 糖壳落地的一声脆响 */
+function playTink(){
+  if(!S.sound) return; const c = ac(); if(!c) return; const t = c.currentTime;
+  [0, 0.045].forEach((d, idx)=>{
+    const o = c.createOscillator(), g = c.createGain();
+    o.type='triangle'; o.frequency.value = 2600 + Math.random()*900 - idx*300;
+    g.gain.setValueAtTime(0.035, t+d); g.gain.exponentialRampToValueAtTime(0.001, t+d+0.09);
+    o.connect(g).connect(c.destination); o.start(t+d); o.stop(t+d+0.1);
+  });
+}
 function playChime(){ if(!S.sound) return; const c=ac(); if(!c) return; const t=c.currentTime; [784, 1046].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.001,t+i*0.09); g.gain.linearRampToValueAtTime(0.09,t+i*0.09+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.3); o.connect(g).connect(c.destination); o.start(t+i*0.09); o.stop(t+i*0.09+0.32); }); }
 
 /* ---------- UI building ---------- */
@@ -301,13 +474,42 @@ $$('.fw-opt').forEach(b => b.onclick = ()=>{ const k=b.dataset.fw; const cnt=Obj
 $('#clearFwBtn').onclick = ()=>{ S.fw={confetti:true,star:true,heart:true}; $$('.fw-opt').forEach(b=>b.classList.add('on')); playTick(760,.06); };
 
 /* sheet */
+function haptic(p){
+  try {
+    if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p);
+  } catch(e){}
+}
+let muzzleTimer = null;
+function flashMuzzle(){
+  muzzleDot.classList.remove('fire'); void muzzleDot.offsetWidth; muzzleDot.classList.add('fire');
+  clearTimeout(muzzleTimer);
+  muzzleTimer = setTimeout(()=>muzzleDot.classList.remove('fire'), 260);
+}
+/* 主按钮与提示气泡的文案都由状态决定（装填中 / 已上膛 / 待装弹），中英切换时也走这里 */
+function paintLoadState(){
+  const label = $('#loadLabel'), sub = $('#loadSub'), btn = $('#loadBtn');
+  if(S.loading){
+    label.textContent = t('loading');
+    sub.textContent = fmt(t('seatLeft'), { n: 6 - S.loadCount });
+  } else if(S.armed){
+    label.textContent = t('fireBtn');
+    sub.textContent = t('fireSub');
+  } else {
+    label.textContent = t('loadBtn');
+    sub.textContent = t('loadSub');
+  }
+  btn.disabled = S.busy;
+}
 function showHint(on, armed=false){
   S.hintOn = on; S.hintArmed = armed;
   hintBubble.classList.toggle('show', on);
-  hintBubble.classList.toggle('armed', on && armed);
-  hintBubble.textContent = (on && armed) ? t('hintFire') : t('hintLoad');
-  drumHot.classList.toggle('hint', on && !armed);
-  triggerHot.classList.toggle('hint', on && armed);
+  /* 收起时保留当前位置与文案，让气泡原地淡出（否则会瞬移到装弹位置、变成另一句话） */
+  if(on){
+    hintBubble.classList.toggle('armed', armed && !S.loading);
+    hintBubble.textContent = S.loading ? t('hintSeat') : (armed ? t('hintFire') : t('hintLoad'));
+  }
+  drumHot.classList.toggle('hint', on && (!armed || S.loading));
+  triggerHot.classList.toggle('hint', on && armed && !S.loading);
 }
 function openSheet(){
   if(S.busy) return;
@@ -316,8 +518,27 @@ function openSheet(){
   setTimeout(()=>{ if(S.tab==='em' && window.innerWidth>700 && false) moodText.focus(); }, 420);
 }
 function closeSheet(){ sheet.classList.remove('open'); mask.classList.remove('show'); }
-drumHot.onclick = ()=>{ if(S.busy) return; if(S.armed) disarm(); openSheet(); };
-triggerHot.addEventListener('pointerdown', (e)=>{ e.preventDefault(); fireTap(); });
+/* 装填中：点弹仓/枪身/扳机/弹仓格都等于装一发；点过之后紧跟的 click 要吞掉，别误开面板 */
+document.addEventListener('pointerdown', ()=>{ S.seatTap = false; }, true);
+drumHot.addEventListener('pointerdown', (e)=>{
+  if(!S.loading) return;
+  e.preventDefault();
+  S.seatTap = true;
+  seatShell();
+});
+drumHot.onclick = ()=>{
+  if(S.seatTap){ S.seatTap = false; return; }
+  if(S.loading){ seatShell(); return; }
+  if(S.busy) return;
+  if(S.armed) disarm();
+  openSheet();
+};
+triggerHot.addEventListener('pointerdown', (e)=>{
+  e.preventDefault();
+  if(S.loading){ seatShell(); return; }
+  fireTap();
+});
+cellsEl.addEventListener('click', ()=>{ if(S.loading) seatShell(); });
 $('#loadBtn').onclick = ()=>{ if(S.armed) fireTap(); else openSheet(); };
 $('#sheetClose').onclick = closeSheet;
 $('#skinBtn').onclick = openSkin; $('#skinClose').onclick = closeSkin;
@@ -338,30 +559,6 @@ function makeChunks(raw, n=6){
   }
   return out;
 }
-function flyBullets(chunks, colors, fromEl, done){
-  const sr = stage.getBoundingClientRect();
-  const dr = drumHot.getBoundingClientRect();
-  const fr = fromEl.getBoundingClientRect();
-  const tx = dr.left + dr.width/2 - sr.left, ty = dr.top + dr.height/2 - sr.top;
-  const sx = fr.left + fr.width/2 - app.getBoundingClientRect().left, sy = fr.top + fr.height/2 - app.getBoundingClientRect().top;
-  const ar = app.getBoundingClientRect();
-  // convert target to app coords: stage is inset 14 left, 62 top within app
-  let finished = 0;
-  chunks.forEach((ch, i) => {
-    const f = document.createElement('div'); f.className='flyer';
-    f.textContent = Array.from(ch)[0]; f.style.background = colors[i%colors.length];
-    app.appendChild(f);
-    const tx2 = ar.left ? (dr.left + dr.width/2 - ar.left) : tx + 14;
-    const ty2 = dr.top + dr.height/2 - ar.top;
-    const midx = (sx+tx2)/2 + (i%2? 34:-28), midy = Math.min(sy,ty2) - 70 - i*8;
-    const a = f.animate([
-      { transform:'translate('+(sx-11)+'px,'+(sy-11)+'px) scale(.6)', opacity:0 },
-      { transform:'translate('+(midx-11)+'px,'+(midy-11)+'px) scale(1.15)', opacity:1, offset:.45 },
-      { transform:'translate('+(tx2-9)+'px,'+(ty2-9)+'px) scale(.45)', opacity:.15 }
-    ], { duration: 460, delay: i*70, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both' });
-    a.onfinish = ()=>{ f.remove(); finished++; if(finished===chunks.length) done && done(); };
-  });
-}
 function startLoad(kind){
   if(S.busy) return;
   let chunks, colors;
@@ -376,7 +573,8 @@ function startLoad(kind){
     chunks = Array.from({length:6}, ()=> '✦');
     colors = ['#FFD35C','#FF8FB3','#8FE3C6','#BFAFEC','#FFB258','#63BDF2'];
   }
-  S.busy = true; S.kind = kind; S.chunks = chunks;
+  S.busy = true; S.kind = kind; S.chunks = chunks; S.colors = colors;
+  S.loading = false; S.loadCount = 0;
   $('#toast').classList.remove('show');
   const btn = kind==='emotion' ? $('#loadEmBtn') : $('#loadFwBtn');
   const key = btn.getAttribute('data-i18n');
@@ -384,26 +582,66 @@ function startLoad(kind){
   renderAmmo(0);
   playTick(1200,.07);
   setTimeout(()=>{
-    const fromEl = btn;
     closeSheet();
     setTimeout(()=>{
-      flyBullets(chunks, colors, fromEl, ()=>{
-        btn.textContent = t(key); btn.disabled = false;
-        for(let i=0;i<6;i++) setTimeout(()=>{ renderAmmo(i+1); playTick(700+i*90,.06); }, i*70);
-        setTimeout(()=> armGun(), 520);
-      });
-    }, 220);
-  }, 420);
+      btn.textContent = t(key); btn.disabled = false;
+      beginSeating();
+    }, 240);
+  }, 220);
+}
+function beginSeating(){
+  S.loading = true; S.loadCount = 0; S.busy = true; S.armed = false;
+  app.classList.remove('armed');
+  app.classList.add('loading');
+  drumRing.style.transition = 'none';
+  drumRing.style.transform = 'rotate(0deg)';
+  S.drumStep = 0;
+  void drumRing.offsetWidth;
+  drumRing.style.transition = '';
+  renderAmmo(0);
+  paintLoadState();
+  showHint(true, false);
+  playTick(1320,.07);
+}
+/* 一次点击装一发：逐发填充由玩家自己点，不再一口气自动装满 */
+function seatShell(){
+  if(!S.loading || S.loadCount >= 6) return;
+  const k = S.loadCount++;
+  const color = (S.colors && S.colors[k]) || PALETTE[k % PALETTE.length];
+  renderAmmo(S.loadCount);
+  const cell = $$('#ammoCells .cell')[k];
+  if(cell){ cell.classList.add('pop'); setTimeout(()=>cell.classList.remove('pop'), 260); }
+  gunImg.classList.remove('seat'); void gunImg.offsetWidth; gunImg.classList.add('seat');
+  drumHot.classList.remove('seatTap'); void drumHot.offsetWidth; drumHot.classList.add('seatTap');
+  setTimeout(()=>drumHot.classList.remove('seatTap'), 240);
+  spawnSeatShell(color);
+  stepDrum(++S.drumStep);
+  playSeat(k);
+  haptic(8);
+  if(S.loadCount >= 6){
+    /* 六发齐了：锁扣一声，停顿一下再上膛；这 260ms 里 S.loading 仍为 true，多余点击进不来 */
+    showHint(false);
+    gunImg.classList.remove('lock'); void gunImg.offsetWidth; gunImg.classList.add('lock');
+    playLock();
+    haptic(16);
+    S.lockTimer = setTimeout(armGun, 260);
+  } else {
+    paintLoadState();
+  }
 }
 $('#loadEmBtn').onclick = ()=> startLoad('emotion');
 $('#loadFwBtn').onclick = ()=> startLoad('fw');
 
-function fireOne(i){
+function fireOne(i, big){
   const cell = $$('#ammoCells .cell')[i];
   if(cell) cell.className = 'cell';
   $('#ammoCount').textContent = (5-i) + '/6';
   gunWrap.classList.remove('recoil','big'); void gunWrap.offsetWidth; gunWrap.classList.add('recoil');
-  if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(14);
+  if(big) gunWrap.classList.add('big');
+  flashMuzzle();
+  burstCasing((S.colors && S.colors[i]) || PALETTE[i % PALETTE.length], i);
+  stepDrum(++S.drumStep);
+  haptic(14);
   playShot(i);
   burstBeam();
   if(S.kind==='emotion'){
@@ -420,41 +658,56 @@ function fireOne(i){
   S.shots++;
 }
 function armGun(){
-  S.busy = false; S.armed = true; S.shotIdx = 0;
+  S.busy = false; S.armed = true; S.loading = false; S.shotIdx = 0;
   S.combo = 0; S.comboMax = 0; S.score = 0; S.lastTap = 0;
   S.roundStart = Date.now();
+  app.classList.remove('loading'); app.classList.add('armed');
   $('#comboChip').classList.remove('show');
-  $('#loadBtn').disabled = false;
   $('#toast').classList.remove('show');
-  $('#loadLabel').textContent = t('fireBtn');
-  $('#loadSub').textContent = t('fireSub');
+  paintLoadState();
   showHint(true, true);
-  playTick(1250,.07);
+  playTick(1250,.05);
 }
 function disarm(){
-  S.armed = false; S.shotIdx = 0;
+  S.armed = false; S.loading = false; S.shotIdx = 0;
+  app.classList.remove('armed','loading');
   showHint(false); renderAmmo(0);
-  $('#loadLabel').textContent = t('loadBtn');
-  $('#loadSub').textContent = t('loadSub');
+  paintLoadState();
+}
+/* 空仓干拨：没上膛时点扳机只给一声空响 + 提示，不消耗子弹 */
+function dryFire(){
+  S.armedLock = true; setTimeout(()=>{ S.armedLock = false; }, 160);
+  gunImg.classList.remove('dry'); void gunImg.offsetWidth; gunImg.classList.add('dry');
+  playDry();
+  haptic(6);
+  if(!hintBubble.classList.contains('show')) showHint(true, false);
+  hintBubble.classList.remove('nudge'); void hintBubble.offsetWidth; hintBubble.classList.add('nudge');
+  setTimeout(()=>hintBubble.classList.remove('nudge'), 340);
 }
 function fireTap(){
-  if(!S.armed || S.armedLock) return;
-  S.armedLock = true; setTimeout(()=>{ S.armedLock = false; }, 110);
-  fireOne(S.shotIdx);
+  if(S.loading || S.busy || S.armedLock) return;
+  if(!S.armed){ dryFire(); return; }
+  S.armedLock = true; setTimeout(()=>{ S.armedLock = false; }, 180);
   const now = performance.now();
   S.combo = (now - S.lastTap < 1500) ? S.combo + 1 : 1;
   S.lastTap = now;
   if(S.combo > S.comboMax) S.comboMax = S.combo;
   S.score += 10 + (S.combo - 1) * 2;
+  const big = S.combo >= 3 || S.shotIdx === 5;
+  const last = S.shotIdx === 5;
+  fireOne(S.shotIdx, big);
+  if(last) burstSmoke();
   if(S.combo >= 2) showCombo(S.combo);
   S.shotIdx++;
   if(S.shotIdx >= 6){
     S.armed = false; S.busy = true; showHint(false);
-    setTimeout(endVolley, 950);
+    app.classList.remove('armed');
+    S.volleyTimer = setTimeout(endVolley, 950);
   }
 }
 function endVolley(){
-  S.busy = false; S.armed = false;
+  S.busy = false; S.armed = false; S.loading = false;
+  app.classList.remove('armed','loading');
   /* 一局打完 → 父页面在舞台下方挂结算广告（广告不能放进 iframe） */
   try {
     if (window.parent && window.parent !== window)
@@ -465,12 +718,11 @@ function endVolley(){
   renderJar();
   const jp = $('#jarPill'); jp.classList.remove('bump'); void jp.offsetWidth; jp.classList.add('bump');
   playChime();
+  haptic(fullCombo ? [16,28,16] : 12);
   $('#toastEm').textContent = fmt(fullCombo ? t('toastFull') : t('toastOne'), { n: S.score });
   toast.classList.add('show');
   renderAmmo(0);
-  $('#loadLabel').textContent = t('loadBtn');
-  $('#loadSub').textContent = t('loadSub');
-  $('#loadBtn').disabled = false;
+  paintLoadState();
 }
 
 /* result */
@@ -490,6 +742,7 @@ $('#resClose').onclick = ()=>{ $('#result').classList.remove('show'); showHint(t
 /* sound toggle */
 $('#soundBtn').onclick = ()=>{
   S.sound = !S.sound;
+  lsSet('ty_sound', S.sound ? '1' : '0');
   $('#sndWave').style.opacity = S.sound ? 1 : .18;
   if(S.sound) playTick(1000,.06);
 };
@@ -554,9 +807,8 @@ function applyI18n(){
   $$('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
   $$('[data-i18n-alt]').forEach(el => { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
   $('#langLabel').textContent = (LANG === 'zh') ? 'EN' : '中';
-  /* 按钮当前状态决定文案：已上膛是「开打！」，没上膛是「装弹」 */
-  $('#loadLabel').textContent = S.armed ? t('fireBtn') : t('loadBtn');
-  $('#loadSub').textContent = S.armed ? t('fireSub') : t('loadSub');
+  /* 按钮当前状态决定文案：装填中 / 已上膛「开打！」/ 没上膛「装弹」 */
+  paintLoadState();
   renderChips();
   buildSkinGrid(); applySkin(skinIdx, false);
   showHint(S.hintOn, S.hintArmed);
@@ -587,5 +839,6 @@ window.addEventListener('message', (e)=>{
 
 /* init */
 applyI18n();
+$('#sndWave').style.opacity = S.sound ? 1 : .18;
 renderJar(); renderAmmo(0); showHint(true); setTab('em'); setMode();
 window.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeSheet(); } });

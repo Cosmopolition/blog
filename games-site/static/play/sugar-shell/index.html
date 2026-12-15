@@ -160,7 +160,32 @@ html[lang="en"] #brandSub{display:none}
 .flyer{position:absolute;z-index:60;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:'KuaiLe';font-size:13px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none;will-change:transform,opacity}
 
 /* ---------- v2: modes / skins / game ---------- */
-#muzzleDot{position:absolute;left:0;top:21.5%;width:8px;height:8px;opacity:0;pointer-events:none}
+#muzzleDot{position:absolute;left:0;top:21.5%;width:8px;height:8px;pointer-events:none;z-index:5}
+#muzzleDot::before{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle,#FFFDF2 0 14%,#FFE27A 26%,rgba(255,150,80,.8) 48%,rgba(255,120,90,0) 72%);transform:scale(.2);opacity:0}
+#muzzleDot::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;border:2px solid rgba(255,225,160,.9);transform:scale(.3);opacity:0}
+#muzzleDot.fire::before{animation:muzzleCore .16s ease-out}
+#muzzleDot.fire::after{animation:muzzleRing .24s ease-out}
+@keyframes muzzleCore{0%{opacity:1;transform:scale(.35)}55%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes muzzleRing{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(2.1)}}
+/* 弹巢步进：6 格小点，一格高亮；装一发 / 打一发都转 60° */
+#drumRing{position:absolute;left:45.5%;top:7.5%;width:31%;height:37%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .2s,transform .16s cubic-bezier(.25,.9,.35,1.1);transform:rotate(0deg)}
+#app.armed #drumRing,#app.loading #drumRing{opacity:.62}
+#drumRing span{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,251,240,.95);box-shadow:0 0 0 1.2px rgba(60,45,30,.5),0 1px 2px rgba(40,30,20,.4)}
+#drumRing span.on{background:#FFAE25;box-shadow:0 0 0 1.5px rgba(60,45,30,.65),0 0 7px 2px rgba(255,170,60,.95)}
+/* 枪身小动作：都放在 img 上，别碰 gunWrap 的定位 transform */
+#gunImg.seat{animation:seatNudge .16s cubic-bezier(.2,.8,.3,1)}
+@keyframes seatNudge{35%{transform:translateY(2.5px) scale(.985)}100%{transform:none}}
+#gunImg.lock{animation:lockSnap .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lockSnap{35%{transform:scale(1.04)}100%{transform:none}}
+#gunImg.dry{animation:dryShake .16s}
+@keyframes dryShake{25%{transform:translateX(-2px) rotate(-.6deg)}60%{transform:translateX(2px) rotate(.5deg)}100%{transform:none}}
+/* 装弹时点弹仓的脉冲 + 弹仓圆点点亮 */
+#drumHot.seatTap{animation:drumTapA .22s ease}
+@keyframes drumTapA{0%{transform:scale(1)}35%{transform:scale(.94);box-shadow:0 0 0 8px rgba(242,155,75,.25)}100%{transform:scale(1)}}
+.cell.pop{animation:cellPop .24s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cellPop{0%{transform:scale(.55)}60%{transform:scale(1.22)}100%{transform:scale(1.06)}}
+#hintBubble.nudge{animation:hintNudge .32s ease}
+@keyframes hintNudge{40%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%)}}
 #heroCopy{display:none}
 #comboChip{position:absolute;left:18px;top:92px;z-index:8;background:#FFE9A8;border:2px solid #3E3832;border-radius:14px;padding:6px 12px;font-family:'KuaiLe';font-size:16px;color:#3E3832;box-shadow:0 3px 0 #3E3832;transform:rotate(-5deg) scale(.6);opacity:0;pointer-events:none;transition:.18s cubic-bezier(.2,1.6,.4,1)}
 #comboChip.show{opacity:1;transform:rotate(-5deg) scale(1)}
@@ -333,6 +358,7 @@ html.in-frame #topbar{padding-right:46px}
       <span id="muzzleDot"></span>
       <button id="drumHot" data-i18n-aria="drumAria"></button>
       <button id="triggerHot" data-i18n-aria="trigAria"></button>
+      <div id="drumRing" aria-hidden="true"></div>
     </div>
     <div id="ammoBar">
       <span class="lab" data-i18n="ammoLabel"></span>
