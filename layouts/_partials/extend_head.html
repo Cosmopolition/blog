@@ -13,8 +13,9 @@
 <!-- PaperMod 主题覆盖(全站) -->
 <link rel="stylesheet" href="/css/paper-mod-overrides.css">
 
-<!-- 主页视觉系统(全站,主页专属) -->
-<link rel="stylesheet" href="/css/home-system.css">
+<!-- 主页视觉系统(全站,主页专属)。带内容哈希:改了 CSS 浏览器不会继续用缓存的旧版本 -->
+{{- $homeCssHash := md5 (readFile "static/css/home-system.css") }}
+<link rel="stylesheet" href="/css/home-system.css?v={{ $homeCssHash }}">
 
 <!-- 博客视觉系统(全站) -->
 <link rel="stylesheet" href="/css/blog-system.css">
