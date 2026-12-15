@@ -4,13 +4,35 @@
        副标题挪到舞台下面，不占首屏高度。 */ -}}
   <header class="game-head">
     <a class="back" href="/games/">All games</a>
-    <h1 class="game-title">{{ .Title }}</h1>
+    <h1 class="game-title"
+        {{- with .Params.zh.title }} data-title-en="{{ $.Title }}" data-title-zh="{{ . }}"{{ end }}>
+      {{- if .Params.bilingual -}}
+        <span class="lang-block" data-lang-block="en">{{ .Title }}</span><span class="lang-block" data-lang-block="zh">{{ .Params.zh.title }}</span>
+      {{- else -}}
+        {{ .Title }}
+      {{- end -}}
+    </h1>
+
+    {{- /* 只有这一个游戏有中文副本，所以切换控件只在这一页出现。
+         游戏本体顶栏里也有一个，两边共用 localStorage 里的同一个键。 */ -}}
+    {{- if .Params.bilingual }}
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+    </div>
+    {{- end }}
   </header>
 
   {{- partial "stage.html" (dict "slug" .Params.slug "title" .Title "eager" true "src" .Params.stage_src) -}}
 
   {{- with .Params.tagline }}
-  <p class="game-tag">{{ . }}</p>
+  <p class="game-tag">
+    {{- if $.Params.bilingual -}}
+      <span class="lang-block" data-lang-block="en">{{ . }}</span><span class="lang-block" data-lang-block="zh">{{ $.Params.zh.tagline }}</span>
+    {{- else -}}
+      {{ . }}
+    {{- end -}}
+  </p>
   {{- end }}
 
   {{- /* 结算广告位：一局洗完后出现在舞台下方。
@@ -57,28 +79,60 @@
        玩法与提示点开才看。正文（.prose）保持可见 —— 审核看的是那一段。 */ -}}
   {{- with .Params.steps }}
   <details class="fold">
-    <summary class="fold-head"><span class="band-title">How to play</span></summary>
+    <summary class="fold-head"><span class="band-title">
+      {{- if $.Params.bilingual -}}
+        <span class="lang-block" data-lang-block="en">How to play</span><span class="lang-block" data-lang-block="zh">怎么玩</span>
+      {{- else -}}
+        How to play
+      {{- end -}}
+    </span></summary>
     <ol class="steps">
       {{- range . }}
-      <li class="step">
+      <li class="step" data-lang-block="en">
         <h3 class="step-title">{{ .title }}</h3>
         <p class="step-body">{{ .body }}</p>
       </li>
+      {{- end }}
+      {{- if $.Params.bilingual }}
+      {{- range $.Params.zh.steps }}
+      <li class="step" data-lang-block="zh">
+        <h3 class="step-title">{{ .title }}</h3>
+        <p class="step-body">{{ .body }}</p>
+      </li>
+      {{- end }}
       {{- end }}
     </ol>
   </details>
   {{- end }}
 
   <section class="band prose">
-    {{ .Content }}
+    <div class="lang-block" data-lang-block="en">
+      {{ .Content }}
+    </div>
+    {{- with .Params.zh.body }}
+    <div class="lang-block" data-lang-block="zh">
+      {{ . | markdownify }}
+    </div>
+    {{- end }}
   </section>
 
   {{- with .Params.tips }}
   <details class="fold">
-    <summary class="fold-head"><span class="band-title">Tips</span></summary>
+    <summary class="fold-head"><span class="band-title">
+      {{- if $.Params.bilingual -}}
+        <span class="lang-block" data-lang-block="en">Tips</span><span class="lang-block" data-lang-block="zh">几个提示</span>
+      {{- else -}}
+        Tips
+      {{- end -}}
+    </span></summary>
     <ul class="tips">
       {{- range . }}
-      <li>{{ . }}</li>
+      <li data-lang-block="en">{{ . }}</li>
+      {{- end }}
+      {{- if $.Params.bilingual }}
+      {{- range $.Params.zh.tips }}
+      <li data-lang-block="zh">{{ . }}</li>
+      {{- end }}
       {{- end }}
     </ul>
   </details>
@@ -107,6 +161,63 @@
       {{- end }}
     </ul>
   </section>
+  {{- end }}
+
+  {{- if .Params.bilingual }}
+  <script>
+  (function () {
+    var KEY = 'sugar_shell_lang';
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    /* 第一次来：按浏览器语言猜；中文浏览器先看中文，别的先看英文 */
+    var guess = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+    var lang = (saved === 'zh' || saved === 'en') ? saved : guess;
+    var titleEl = document.querySelector('.game-title');
+
+    function paint() {
+      var root = document.documentElement;
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var buttons = document.querySelectorAll('.lang-switch button');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+      }
+      if (titleEl) {
+        var t = titleEl.getAttribute('data-title-' + lang);
+        if (t) document.title = t + ' · ' + '{{ site.Title }}';
+      }
+    }
+
+    function set(next, tellGame) {
+      if (next !== 'zh' && next !== 'en') return;
+      lang = next;
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+      paint();
+      /* 页面上的切换要同步给 iframe 里的游戏本体 */
+      if (tellGame) {
+        var frame = document.querySelector('.stage-iframe');
+        if (frame && frame.contentWindow) {
+          try { frame.contentWindow.postMessage({ type: 'sugar-shell-lang', lang: lang }, window.location.origin); } catch (e) {}
+        }
+      }
+    }
+
+    var buttons = document.querySelectorAll('.lang-switch button');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { set(this.getAttribute('data-lang'), true); });
+    }
+
+    /* 游戏本体里切换语言时，页面这边跟着换 */
+    window.addEventListener('message', function (e) {
+      if (e.origin !== window.location.origin) return;
+      var d = e.data;
+      if (!d || d.type !== 'sugar-shell-lang') return;
+      if (d.lang !== lang) set(d.lang, false);
+    });
+
+    paint();
+  })();
+  </script>
   {{- end }}
 </article>
 {{- end -}}

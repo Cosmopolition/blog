@@ -287,6 +287,30 @@ html.stage-locked, html.stage-locked body { overflow: hidden; }
   width: 9px; height: 9px; border-radius: 2px; background: var(--accent);
 }
 
+/* ── 本页中英切换：只给有中文副本的那一个游戏页用 ──────────────
+   两份文案都写在 HTML 里，切换不请求网络，也就不会闪一下空白。
+   默认英文；中文那份靠 <html data-lang> 切出来。 */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px;
+  margin-left: auto; padding: 3px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 999px;
+}
+.lang-switch button {
+  border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: var(--t-small); line-height: 1; padding: 8px 13px;
+  border-radius: 999px; color: var(--ink-3);
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] {
+  background: var(--surface); color: var(--ink); font-weight: 650;
+}
+
+[data-lang-block="zh"] { display: none; }
+html[data-lang="zh"] [data-lang-block="zh"] { display: block; }
+html[data-lang="zh"] [data-lang-block="en"] { display: none; }
+/* 两份正文并排放在 .prose 里，别让藏起来的那份再顶一次上边距 */
+.prose > .lang-block[data-lang-block] { margin-top: 0; }
+
 /* ── 广告位：只在正文下方，标注清楚，无填充时不留空框 ─────── */
 .adslot {
   margin: 40px 0; padding: 16px; min-height: 124px;

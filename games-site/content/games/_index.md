@@ -1,10 +1,10 @@
 ---
 title: "Games"
-description: "Five games. One at a time."
+description: "Six games. One at a time."
 ---
 
-Five games are published. A sixth one starts when the fifth has earned the time
-it took.
+Six games are published. A seventh one starts when the sixth has earned the
+time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
 on a phone with one thumb, it has something in it that other games in its genre
@@ -18,6 +18,7 @@ Every game here is a different verb, and the label on the card is that verb.
 push something and it grows. **Knit** means you follow a pattern, one row at a
 time. **Fish** means you wait for a single signal and decide when to act.
 **Cut** means you make a mark in a folded sheet and let the fold repeat it.
+**Shoot** means you load something into a gun and fire it away.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
