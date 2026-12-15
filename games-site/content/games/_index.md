@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Six games. One at a time."
+description: "Seven games. One at a time."
 ---
 
-Six games are published. A seventh one starts when the sixth has earned the
+Seven games are published. An eighth one starts when the seventh has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -19,6 +19,7 @@ push something and it grows. **Knit** means you follow a pattern, one row at a
 time. **Fish** means you wait for a single signal and decide when to act.
 **Cut** means you make a mark in a folded sheet and let the fold repeat it.
 **Shoot** means you load something into a gun and fire it away.
+**Sort** means you put mixed pieces back where they belong, one at a time.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
