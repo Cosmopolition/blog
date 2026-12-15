@@ -20,7 +20,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 
 /* top bar */
 #topbar{position:absolute;left:0;right:0;top:0;height:62px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
-.brand{display:flex;align-items:center;gap:8px;font-family:'KuaiLe';font-size:21px;letter-spacing:.5px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'KuaiLe';font-size:21px;letter-spacing:.5px;flex:1 1 auto;min-width:0;overflow:hidden}
+.brand span{white-space:nowrap}
+/* 英文品牌名比中文长一截，窄舞台里缩一点，别把右边那排按钮挤出屏幕 */
+@media (max-width:380px){html[lang="en"] .brand{font-size:16px;letter-spacing:0}}
+@media (max-width:320px){html[lang="en"] .brand{font-size:14px;letter-spacing:0}.brand{font-size:18px}}
 .brand i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--pink) 14% 60%,#F06A98 100%);box-shadow:0 2px 0 rgba(63,56,50,.15)}
 .brand small{font-family:-apple-system,sans-serif;font-size:9px;letter-spacing:1.4px;color:var(--muted);margin-left:1px;transform:translateY(3px)}
 .top-right{display:flex;align-items:center;gap:8px}
@@ -169,6 +173,15 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 @keyframes imgPop{40%{transform:scale(.94) rotate(-2deg)}70%{transform:scale(1.04)}100%{transform:none}}
 .r-meta{font-size:12px;color:#9A8D80;margin:-8px 0 14px}
 @media (max-width:400px){.brand small{display:none}.top-right{gap:6px}.icon-btn{width:32px;height:32px}}
+/* 再窄的舞台（矮屏手机，舞台宽度会掉到 260px 上下）：按钮让位，品牌只留那颗糖点 */
+@media (max-width:285px){
+  .top-right{gap:4px}
+  .icon-btn{width:28px;height:28px;border-radius:9px}
+  #langBtn{min-width:28px;padding:0 6px;font-size:11px}
+  .jar-pill{height:28px;padding:0 8px 0 6px}
+  .jar-pill svg{width:13px;height:16px}
+  .brand span{display:none}
+}
 /* wide (desktop web) */
 #app.wide{max-width:1120px;height:720px;max-height:none}
 #app.wide #heroCopy{display:block;position:absolute;left:64px;top:150px;z-index:2;pointer-events:none}
