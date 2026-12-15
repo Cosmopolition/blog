@@ -6,6 +6,11 @@
 {{- /* —— 取最近 3 期 Qurious —— */ -}}
 {{- $qurIssues := first 3 (where site.RegularPages "Section" "qurious") -}}
 
+{{- /* —— 书架作品：data/works.yaml —— */ -}}
+{{- $works := site.Data.works -}}
+{{- $topWorks := where $works "shelf" "top" -}}
+{{- $gameWorks := where $works "shelf" "bottom" -}}
+
 <main class="home-scope">
 
   <!-- Candle light overlay (mouse-following) -->
@@ -59,7 +64,7 @@
 
         <div class="shelf-meta">
           <span class="shelf-eyebrow">作品集</span>
-          <span class="shelf-total"><em>{{ sub (len (where site.RegularPages "Section" "in" (slice "qurious" "posts"))) 0 }}</em> works</span>
+          <span class="shelf-total"><em>{{ len $works }}</em> works</span>
         </div>
 
         <div class="bookcase">
@@ -72,61 +77,27 @@
               <!-- 左书立 -->
               <div class="bookend bookend-l"></div>
 
-              <!-- 书 1: 梦影 -->
-              <a href="https://apps.apple.com/cn/app/%E6%A2%A6%E5%BD%B1-ai-%E8%A7%A3%E6%A2%A6%E6%97%A5%E8%AE%B0/id6757799220" target="_blank" rel="noopener" class="bk bk-1">
+              <!-- 立着的书 = data/works.yaml 里 shelf: top 的作品 -->
+              {{- range $w := $topWorks }}
+              {{- $hasLink := ne $w.link "" }}
+              {{- $latin := and $hasLink (or (hasPrefix $w.link "http") (hasPrefix $w.link "/")) }}
+              {{- if $hasLink }}
+              <a href="{{ $w.link }}"{{ if $latin }} target="_blank" rel="noopener"{{ end }} class="bk w-{{ $w.id }}" aria-label="{{ $w.title }}{{ with $w.en }} {{ . }}{{ end }}">
+              {{- else }}
+              <div class="bk w-{{ $w.id }} bk-soon" tabindex="0" aria-label="{{ $w.title }}（{{ $w.status }}）">
+              {{- end }}
                 <div class="bk-spine">
-                  <span class="bk-title">梦影<em>·Dreamur</em></span>
+                  <span class="bk-title">{{ $w.spine }}{{ with $w.spine_en }}<em>·{{ . }}</em>{{ end }}</span>
                 </div>
                 <div class="bk-popup">
-                  <h4>梦影 <em>Dreamur</em></h4>
-                  <div class="role">AI 解梦 · 潜意识</div>
-                  <span class="live">App Store · 已上线</span>
-                  <p>端侧 AI 把梦境变成一幅大阿卡纳塔罗牌 —— 集齐 22 张，绘制你的潜意识地图。</p>
-                  <div class="go">在 App Store 打开</div>
+                  <h4>{{ $w.title }}{{ with $w.en }} <em>{{ . }}</em>{{ end }}</h4>
+                  <div class="role">{{ $w.role }}</div>
+                  <span class="{{ if eq $w.kind "soon" }}soon{{ else }}live{{ end }}">{{ $w.status }}</span>
+                  <p>{{ $w.desc }}</p>
+                  <div class="go{{ if not $hasLink }} no-arrow{{ end }}">{{ $w.go }}</div>
                 </div>
-              </a>
-
-              <!-- 书 2: 感刻 -->
-              <a href="https://apps.apple.com/cn/app/%E6%84%9F%E5%88%BB-%E6%84%9F%E5%AE%98%E5%88%9B%E4%BD%9C-%E7%9C%8B%E8%A7%81%E8%87%AA%E5%B7%B1/id6756660625" target="_blank" rel="noopener" class="bk bk-2">
-                <div class="bk-spine">
-                  <span class="bk-title">感刻</span>
-                </div>
-                <div class="bk-popup">
-                  <h4>感刻 <em>AIVO Awaken</em></h4>
-                  <div class="role">感官创作 · 看见自己</div>
-                  <span class="live">App Store · 已上线</span>
-                  <p>在信息过载的时代，重新连接身体感知 —— 创造一个「慢下来」的空间。</p>
-                  <div class="go">在 App Store 打开</div>
-                </div>
-              </a>
-
-              <!-- 书 3: 为啥 -->
-              <a href="https://apps.apple.com/cn/app/%E4%B8%BA%E5%95%A5/id6767553566" target="_blank" rel="noopener" class="bk bk-3">
-                <div class="bk-spine">
-                  <span class="bk-title">为啥</span>
-                </div>
-                <div class="bk-popup">
-                  <h4>为啥 <em>Weisha</em></h4>
-                  <div class="role">深度思考 · 找回提问能力</div>
-                  <span class="live">App Store · 已上线</span>
-                  <p>用四种场景训练打破惯性，AI 以七种视角追问 —— 全本地存储，不上传、不联网。</p>
-                  <div class="go">在 App Store 打开</div>
-                </div>
-              </a>
-
-              <!-- 书 4: 语生 -->
-              <a href="https://apps.apple.com/cn/app/%E8%AF%AD%E7%94%9F-ai-%E8%AF%AD%E9%9F%B3%E6%97%A5%E8%AE%B0/id6759279951" target="_blank" rel="noopener" class="bk bk-4">
-                <div class="bk-spine">
-                  <span class="bk-title">语生</span>
-                </div>
-                <div class="bk-popup">
-                  <h4>语生 <em>Amurmur</em></h4>
-                  <div class="role">语音记录 · 个人知识库</div>
-                  <span class="live">App Store · 已上线</span>
-                  <p>说完就分类，AI 把碎片想法变成可理解、可回顾、可执行的个人知识库。</p>
-                  <div class="go">在 App Store 打开</div>
-                </div>
-              </a>
+              {{- if $hasLink }}</a>{{ else }}</div>{{ end }}
+              {{- end }}
 
               <!-- 3 本横叠 = Qurious 1-3 期 -->
               <div class="books-stack">
@@ -167,6 +138,22 @@
               <a href="/tags/%E6%97%85%E8%A1%8C/" class="nbk nbk-4">
                 <div class="nbk-cover"><span class="nbk-label">旅行</span></div>
               </a>
+
+              <!-- 小开本 = data/works.yaml 里 shelf: bottom 的小游戏 -->
+              {{- range $i, $g := $gameWorks }}
+              <a href="{{ $g.link }}" target="_blank" rel="noopener" class="bk bk-game w-{{ $g.id }}{{ if eq $i 0 }} bk-game-first{{ end }}" aria-label="{{ $g.title }}">
+                <div class="bk-spine">
+                  <span class="bk-title">{{ $g.spine }}</span>
+                </div>
+                <div class="bk-popup">
+                  <h4>{{ $g.title }}</h4>
+                  <div class="role">{{ $g.role }}</div>
+                  <span class="live">{{ $g.status }}</span>
+                  <p>{{ $g.desc }}</p>
+                  <div class="go">{{ $g.go }}</div>
+                </div>
+              </a>
+              {{- end }}
 
               <!-- 叠放的信纸 -->
               <div class="letter-stack">

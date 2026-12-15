@@ -1,0 +1,182 @@
+# 首页书架 · 作品数据（唯一真源）
+# - shelf: top = 上层立书（App / 开源 / 小程序 / 实验），bottom = 下层小册（网页小游戏）
+# - kind: live = 可点击进入的线上作品（绿色状态点）；soon = 还没公开/上线（灰色）
+# - 每本书的宽度 / 高度 / 颜色写在 static/css/home-system.css 的 .w-<id> 里
+# 新增作品：在这里加一条 + CSS 里补一条 .w-<id>
+
+# ── 上层：立着的书 ──────────────────────────────
+- id: dream
+  shelf: top
+  spine: 梦影
+  spine_en: Dreamur
+  title: 梦影
+  en: Dreamur
+  link: "https://apps.apple.com/cn/app/%E6%A2%A6%E5%BD%B1-ai-%E8%A7%A3%E6%A2%A6%E6%97%A5%E8%AE%B0/id6757799220"
+  kind: live
+  status: "App Store · 已上线"
+  role: "AI 解梦 · 潜意识"
+  desc: "端侧 AI 把梦境变成一幅大阿卡纳塔罗牌 —— 集齐 22 张，绘制你的潜意识地图。"
+  go: "在 App Store 打开"
+
+- id: awaken
+  shelf: top
+  spine: 感刻
+  title: 感刻
+  en: AIVO Awaken
+  link: "https://apps.apple.com/cn/app/%E6%84%9F%E5%88%BB-%E6%84%9F%E5%AE%98%E5%88%9B%E4%BD%9C-%E7%9C%8B%E8%A7%81%E8%87%AA%E5%B7%B1/id6756660625"
+  kind: live
+  status: "App Store · 已上线"
+  role: "感官创作 · 看见自己"
+  desc: "在信息过载的时代，重新连接身体感知 —— 创造一个「慢下来」的空间。"
+  go: "在 App Store 打开"
+
+- id: ask
+  shelf: top
+  spine: 为啥
+  title: 为啥
+  en: Weisha
+  link: "https://apps.apple.com/cn/app/%E4%B8%BA%E5%95%A5/id6767553566"
+  kind: live
+  status: "App Store · 已上线"
+  role: "深度思考 · 找回提问能力"
+  desc: "用四种场景训练打破惯性，AI 以七种视角追问 —— 全本地存储，不上传、不联网。"
+  go: "在 App Store 打开"
+
+- id: amurmur
+  shelf: top
+  spine: 语生
+  title: 语生
+  en: Amurmur
+  link: "https://apps.apple.com/cn/app/%E8%AF%AD%E7%94%9F-ai-%E8%AF%AD%E9%9F%B3%E6%97%A5%E8%AE%B0/id6759279951"
+  kind: live
+  status: "App Store · 已上线"
+  role: "语音记录 · 个人知识库"
+  desc: "说完就分类，AI 把碎片想法变成可理解、可回顾、可执行的个人知识库。"
+  go: "在 App Store 打开"
+
+- id: onperson
+  shelf: top
+  spine: 没落下
+  title: 没落下
+  en: On Person
+  link: "https://apps.apple.com/cn/app/id6833516186"
+  kind: live
+  status: "App Store · 已上线"
+  role: "智能防丢 · 手表提醒"
+  desc: "只看 Apple Watch 和 iPhone 之间那条蓝牙链路。两者一分开，手表就震一下、响一声。不用 GPS，也不联网。"
+  go: "在 App Store 打开"
+
+- id: lifecanvas
+  shelf: top
+  spine: 人生画布
+  title: 人生画布
+  en: Life Canvas
+  link: "https://github.com/Cosmopolition/life-canvas-open"
+  kind: live
+  status: "GitHub · 开源"
+  role: "开源项目 · 人生地图"
+  desc: "把目标、阶段与想法放在同一张无限画布上，用九种带规则的关系连起来，再按时间回看。本地优先，默认加密，无账号、无服务器。"
+  go: "在 GitHub 查看"
+
+- id: photojournal
+  shelf: top
+  spine: 日子成页
+  title: 日子成页照片手记
+  en: Photo Note
+  link: "#小程序://照片手记/ExUxH01uDt8dMam"
+  kind: live
+  status: "微信小程序 · 已上线"
+  role: "照片排版 · 本地笺集"
+  desc: "选一张照片，写一句话，换一种纸色和字体，排成一页卡片，导出 1080×1440 的高清 PNG。照片和文字只留在自己手机里。微信内打开，或搜索「日子成页照片手记」。"
+  go: "在微信中打开"
+
+- id: lifehand
+  shelf: top
+  spine: 人生在手
+  title: 人生在手
+  en: "Life, In Your Hand"
+  link: "https://modelscope.cn/studios/LLMWWW/life_game"
+  kind: live
+  status: "网页 · 可玩"
+  role: "策略卡牌 · 十三轮博弈"
+  desc: "一副 52 张牌，三个人打十三轮。相同点数全部作废，最大的那张赢下底池；对面两个策略 Agent 会记住你的出牌与表态。"
+  go: "打开牌局"
+
+- id: inspirebox
+  shelf: top
+  spine: 异想盒
+  title: 异想盒
+  en: InspireBox
+  link: ""
+  kind: soon
+  status: "开发中 · 未公开"
+  role: "合作项目 · 多端开发中"
+  desc: "和伙伴一起做的多端应用，iOS、Android 与鸿蒙同步推进。盒子里的东西还没到揭晓的时候，就先把它放在这儿。"
+  go: "即将上线"
+
+# ── 下层：小游戏（Small Arcade） ─────────────────
+- id: snowman
+  shelf: bottom
+  spine: Snowman
+  title: "Roll a Snowman"
+  link: "https://games.mingxinwang.com/games/roll-a-snowman/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 堆雪人"
+  desc: "拖着雪球在雪地里滚大，立起来当身子，再滚一个小的当头，最后把十件配饰摆上去。没有计时，没有分数。"
+  go: "打开小游戏"
+
+- id: scarf
+  shelf: bottom
+  spine: Scarf
+  title: "Knit a Scarf"
+  link: "https://games.mingxinwang.com/games/knit-a-scarf/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 织围巾"
+  desc: "一行一行横刷过去，按图样换毛线，把围巾慢慢织长。二十七行织完，流苏垂下来，再换下一张图样。"
+  go: "打开小游戏"
+
+- id: icefish
+  shelf: bottom
+  spine: Ice Fish
+  title: "Ice Fishing"
+  link: "https://games.mingxinwang.com/games/ice-fishing/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 冰钓"
+  desc: "在冰面上放下鱼线，等浮漂整个沉下去再拉。九种鱼、三个水深，各有各的咬钩方式。没有计时，也没有分数。"
+  go: "打开小游戏"
+
+- id: snowflake
+  shelf: bottom
+  spine: Snowflake
+  title: "Paper Snowflake"
+  link: "https://games.mingxinwang.com/games/paper-snowflake/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 剪雪花"
+  desc: "把一张方纸折三次，用手指在三角形上随意剪，再展开成一朵雪花。三张纸一轮，没有计时，也没有分数。"
+  go: "打开小游戏"
+
+- id: pigwash
+  shelf: bottom
+  spine: Pig Wash
+  title: "Pig Wash"
+  link: "https://games.mingxinwang.com/games/pig-wash/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 洗小猪"
+  desc: "用喷壶、海绵或刷子，把三只小猪身上的泥巴、颜料和果酱刷干净。没有倒计时，也没有分数，怎么都不会输。"
+  go: "打开小游戏"
+
+- id: sugarshell
+  shelf: bottom
+  spine: Sugar Shell
+  title: "Sugar Shell"
+  link: "https://games.mingxinwang.com/games/sugar-shell/"
+  kind: live
+  status: "网页 · 可玩"
+  role: "网页小游戏 · 糖衣炮弹"
+  desc: "写下一件烦心事，装进糖壳枪，一次六发打出去。字变成了糖，糖罐替你记着数。"
+  go: "打开小游戏"

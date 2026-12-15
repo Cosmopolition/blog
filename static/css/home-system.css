@@ -577,12 +577,18 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.bk:nth-child(1) { animation-delay: 1.00s; transform: rotate(-1deg); }
-.bk:nth-child(2) { animation-delay: 1.08s; transform: rotate(0.5deg); }
-.bk:nth-child(3) { animation-delay: 1.16s; transform: rotate(-0.5deg); }
-.bk:nth-child(4) { animation-delay: 1.24s; transform: rotate(1deg); }
-.bk:nth-child(5) { animation-delay: 1.32s; transform: rotate(-0.8deg); }
-.bk:nth-child(6) { animation-delay: 1.40s; transform: rotate(0.3deg); }
+.bk:nth-child(1) { animation-delay: 1.00s; }
+.bk:nth-child(2) { animation-delay: 1.08s; }
+.bk:nth-child(3) { animation-delay: 1.16s; }
+.bk:nth-child(4) { animation-delay: 1.24s; }
+.bk:nth-child(5) { animation-delay: 1.32s; }
+.bk:nth-child(6) { animation-delay: 1.40s; }
+.bk:nth-child(7) { animation-delay: 1.48s; }
+.bk:nth-child(8) { animation-delay: 1.56s; }
+.bk:nth-child(9) { animation-delay: 1.64s; }
+.bk:nth-child(10) { animation-delay: 1.72s; }
+.bk:nth-child(11) { animation-delay: 1.80s; }
+.bk:nth-child(12) { animation-delay: 1.88s; }
 
 .bk:hover {
   transform: translateY(-14px) rotate(0deg) scale(1.03) !important;
@@ -641,22 +647,49 @@
   opacity: 0.85;
 }
 
-/* 每本书的颜色 + 宽度 + 高度 */
-.bk-1 { width: 38px; height: 172px; }
-.bk-1 .bk-spine { background: linear-gradient(90deg, #2d4a2e 0%, #3d5e3f 50%, #2d4a2e 100%); }
-.bk-1 .bk-title { font-family: var(--hm-cn-serif); font-size: 13px; }
+/* 每本书的颜色 + 宽度 + 高度（id 对应 data/works.yaml 的 id） */
+.bk + .bk { margin-left: 2px; }
+.bk {
+  width: 30px;
+  height: 166px;
+}
 
-.bk-2 { width: 30px; height: 168px; margin-left: 2px; }
-.bk-2 .bk-spine { background: linear-gradient(90deg, #4a2618 0%, #6b3a2d 50%, #4a2618 100%); }
-.bk-2 .bk-title { font-size: 11px; }
+.w-dream { width: 38px; height: 172px; }
+.w-dream .bk-spine { background: linear-gradient(90deg, #2d4a2e 0%, #3d5e3f 50%, #2d4a2e 100%); }
+.w-dream .bk-title { font-family: var(--hm-cn-serif); font-size: 13px; }
 
-.bk-3 { width: 44px; height: 176px; margin-left: 2px; }
-.bk-3 .bk-spine { background: linear-gradient(90deg, #1e1a15 0%, #2e2820 50%, #1e1a15 100%); }
-.bk-3 .bk-title { font-size: 13px; }
+.w-awaken { width: 30px; height: 168px; }
+.w-awaken .bk-spine { background: linear-gradient(90deg, #4a2618 0%, #6b3a2d 50%, #4a2618 100%); }
+.w-awaken .bk-title { font-size: 11px; }
 
-.bk-4 { width: 34px; height: 164px; margin-left: 2px; }
-.bk-4 .bk-spine { background: linear-gradient(90deg, #6a4a20 0%, #8a6a3a 50%, #6a4a20 100%); }
-.bk-4 .bk-title { font-size: 11px; color: #2a1a0a; text-shadow: none; font-weight: 600; }
+.w-ask { width: 44px; height: 176px; }
+.w-ask .bk-spine { background: linear-gradient(90deg, #1e1a15 0%, #2e2820 50%, #1e1a15 100%); }
+.w-ask .bk-title { font-size: 13px; }
+
+.w-amurmur { width: 34px; height: 164px; }
+.w-amurmur .bk-spine { background: linear-gradient(90deg, #6a4a20 0%, #8a6a3a 50%, #6a4a20 100%); }
+.w-amurmur .bk-title { font-size: 11px; color: #2a1a0a; text-shadow: none; font-weight: 600; }
+
+.w-onperson { width: 30px; height: 170px; }
+.w-onperson .bk-spine { background: linear-gradient(90deg, #223a50 0%, #34557a 50%, #223a50 100%); }
+.w-onperson .bk-title { font-size: 12px; }
+
+.w-lifecanvas { width: 34px; height: 172px; }
+.w-lifecanvas .bk-spine { background: linear-gradient(90deg, #bfae92 0%, #d6c7ab 50%, #bfae92 100%); }
+.w-lifecanvas .bk-title { font-size: 12px; color: #33261a; text-shadow: none; font-weight: 600; }
+
+.w-photojournal { width: 32px; height: 162px; }
+.w-photojournal .bk-spine { background: linear-gradient(90deg, #63383e 0%, #8a555c 50%, #63383e 100%); }
+.w-photojournal .bk-title { font-size: 11px; }
+
+.w-lifehand { width: 32px; height: 174px; }
+.w-lifehand .bk-spine { background: linear-gradient(90deg, #173b35 0%, #245349 50%, #173b35 100%); }
+.w-lifehand .bk-title { font-size: 11px; }
+
+.w-inspirebox { width: 28px; height: 166px; }
+.w-inspirebox .bk-spine { background: linear-gradient(90deg, #443e68 0%, #5f588a 50%, #443e68 100%); }
+.w-inspirebox .bk-title { font-size: 11px; }
+.bk-soon { cursor: default; }
 
 /* ==========================================================
    Bookend · 黄铜书立
@@ -861,6 +894,8 @@
 .shelf-level-2 .shelf-row {
   height: 130px;
   padding-top: 12px;
+  /* 高于上层木板的 z-index:2：否则小游戏浮层向上弹出时会被上层木板盖住 */
+  z-index: 5;
 }
 
 /* 4 个笔记本 */
@@ -945,6 +980,43 @@
 
 .nbk-4 { width: 22px; height: 88px; }
 .nbk-4 .nbk-cover { background: linear-gradient(180deg, #6a4a20 0%, #5a3e18 100%); }
+
+/* 小开本 = 网页小游戏（Small Arcade 六款） */
+.bk-game {
+  width: 24px;
+  height: 96px;
+}
+.bk-game .bk-spine { padding: 7px 0 6px; }
+.bk-game .bk-title {
+  font-family: var(--hm-serif);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+.bk-game-first { margin-left: 14px; }
+
+.w-snowman { width: 24px; height: 96px; }
+.w-snowman .bk-spine { background: linear-gradient(90deg, #3f5d75 0%, #567a94 50%, #3f5d75 100%); }
+.w-snowman .bk-title { font-size: 8.5px; }
+
+.w-scarf { width: 24px; height: 100px; }
+.w-scarf .bk-spine { background: linear-gradient(90deg, #6f3833 0%, #9c554c 50%, #6f3833 100%); }
+.w-scarf .bk-title { font-size: 8.5px; }
+
+.w-icefish { width: 22px; height: 90px; }
+.w-icefish .bk-spine { background: linear-gradient(90deg, #2f4f5e 0%, #456b7c 50%, #2f4f5e 100%); }
+.w-icefish .bk-title { font-size: 8px; }
+
+.w-snowflake { width: 22px; height: 94px; }
+.w-snowflake .bk-spine { background: linear-gradient(90deg, #b9c8d2 0%, #d7e2e8 50%, #b9c8d2 100%); }
+.w-snowflake .bk-title { font-size: 8px; color: #263845; text-shadow: none; font-weight: 600; }
+
+.w-pigwash { width: 26px; height: 92px; }
+.w-pigwash .bk-spine { background: linear-gradient(90deg, #8a5560 0%, #ab6f7a 50%, #8a5560 100%); }
+.w-pigwash .bk-title { font-size: 8.5px; }
+
+.w-sugarshell { width: 24px; height: 98px; }
+.w-sugarshell .bk-spine { background: linear-gradient(90deg, #a8321e 0%, #c9482c 50%, #a8321e 100%); }
+.w-sugarshell .bk-title { font-size: 8px; }
 
 /* ==========================================================
    下层摆件:墨水瓶/羽毛笔/信纸/相框/相机/咖啡杯/植物
@@ -1276,11 +1348,13 @@
   z-index: 100;
   pointer-events: none;
 }
-.bk:hover .bk-popup {
+.bk:hover .bk-popup,
+.bk:focus-visible .bk-popup {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(-6px);
 }
+.bk:focus-visible { outline: 2px solid var(--hm-accent); outline-offset: 4px; border-radius: 2px; }
 .bk-popup::after {
   content: '';
   position: absolute;
@@ -1358,6 +1432,25 @@
   box-shadow: 0 0 5px rgba(74, 222, 128, 0.6);
   animation: hmLivePulse 1.6s ease-in-out infinite;
 }
+/* 还在开发中 / 未公开：灰点，不闪 */
+.bk-popup .soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--hm-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #8a7a5a;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.bk-popup .soon::before {
+  content: '';
+  width: 5px; height: 5px;
+  background: #a09070;
+  border-radius: 50%;
+}
+.bk-popup .go.no-arrow::after { content: none; }
 @keyframes hmLivePulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.85); }
@@ -1721,6 +1814,14 @@
 /* ==========================================================
    响应式
    ========================================================== */
+/* 桌面窄书架（961–1120px）：作品要全摆下，先收起几件纯摆件 */
+@media (min-width: 961px) and (max-width: 1120px) {
+  .shelf-section .knick,
+  .shelf-section .letter-stack,
+  .shelf-section .coffee-cup,
+  .shelf-section .plant-sm { display: none; }
+}
+
 @media (max-width: 768px) {
   .home-wrap { padding: 24px 20px 60px; }
   .manuscript { padding: 32px 24px; }
