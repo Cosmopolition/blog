@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Eight games. One at a time."
+description: "Nine games. One at a time."
 ---
 
-Eight games are published. A ninth one starts when the eighth has earned the
+Nine games are published. A tenth one starts when the ninth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -21,6 +21,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Shoot** means you load something into a gun and fire it away.
 **Sort** means you put mixed pieces back where they belong, one at a time.
 **Remember** means you watch a pattern of lights and play it back from memory.
+**Switch** means you sort by one rule until the plate flips and the other rule takes over.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.

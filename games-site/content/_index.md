@@ -1,8 +1,8 @@
 ---
 title: "Small Arcade"
-description: "A small games site. Eight games, one at a time, built properly."
+description: "A small games site. Nine games, one at a time, built properly."
 hero_headline: "A small games site."
-hero_sub: "Eight games, one at a time, built properly. No signups, no popups, nothing crowding the board."
+hero_sub: "Nine games, one at a time, built properly. No signups, no popups, nothing crowding the board."
 hero_points:
   - "Plays in the browser. No install, no account."
   - "Portrait, one thumb, 30 to 90 seconds a round."
@@ -25,6 +25,8 @@ also:
     slug: "daily-sort"
   - title: "Memory Lights"
     slug: "memory-lights"
+  - title: "Rule Shift"
+    slug: "rule-shift"
 steps:
   - title: "Open the page"
     body: "The game is right there. No splash screen, no download, no account wall in front of it."
@@ -32,13 +34,13 @@ steps:
     body: "Rounds run 30 to 90 seconds and one thumb is enough. Rounds stack without a loading screen between them."
   - title: "Stop when you want"
     body: "There is no timer pushing you, no energy bar, no daily reward to collect. You close the tab when you are done."
-next_note: "Pig Wash, Roll a Snowman, Knit a Scarf, Ice Fishing, Paper Snowflake, Sugar Shell, Daily Sort and Memory Lights are the eight games here. A ninth one starts when the eighth has earned the time it took."
+next_note: "Pig Wash, Roll a Snowman, Knit a Scarf, Ice Fishing, Paper Snowflake, Sugar Shell, Daily Sort, Memory Lights and Rule Shift are the nine games here. A tenth one starts when the ninth has earned the time it took."
 ---
 
 ## What this is
 
 Small Arcade is a games site run by one person. It is not a portal with a
-hundred thumbnails on the front page. There are eight games on it, and each one
+hundred thumbnails on the front page. There are nine games on it, and each one
 gets attention until it is actually good.
 
 Most browser game sites work the other way around. They publish a large
