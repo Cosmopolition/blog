@@ -1,5 +1,8 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
+# URL 路径（必填）：英文小写字母、数字、连字符，如 "2026-summary"
+# 不写 slug 且文件名是中文时，分享链接会被百分号编码
+slug: ""
 date: {{ .Date }}
 draft: true
 tags: []

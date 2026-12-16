@@ -1,5 +1,7 @@
 ---
 title: "为什么 Auday 能火：一个已经有人做过的品类，如何被收割第二次"
+slug: "why-auday-is-hot"
+aliases: ["/posts/独立应用-auday-2026.10.15/"]
 date: 2026-10-15
 tags: ["独立开发", "产品分析", "iOS", "App Store", "AI 录音"]
 categories: ["随笔"]

@@ -19,6 +19,8 @@ hugo server -D
 hugo new posts/my-article.md
 ```
 
+> ⚠️ 每篇文章的 front matter 都要填英文 `slug`（小写字母、数字、连字符），例如 `slug: "2026-summary"`，否则中文文件名会让分享链接变成一长串百分号编码。改已发布文章的 URL 时，把旧路径写进 `aliases` 保留跳转。提交前运行 `node scripts/check-post-slugs.js` 检查。详见 [docs/文章URL规范.md](./docs/文章URL规范.md)。
+
 ### 构建静态文件
 
 ```bash
