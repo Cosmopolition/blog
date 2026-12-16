@@ -12,7 +12,7 @@
   </div>
 
   {{- with .Params.bands }}
-  <div class="bands" id="bands" role="group" aria-label="Which facts to practice">
+  <div class="bands" id="bands" role="group" aria-label="{{ $.Params.bands_aria | default "Which facts to practice" }}">
     {{- range . }}
     <button type="button" class="band" data-band="{{ .id }}" aria-pressed="false">{{ .label }}</button>
     {{- end }}
@@ -20,12 +20,31 @@
   {{- end }}
 
   <div class="stagewrap" id="game">
-    <div class="stage" id="stage" data-state="ready">
+    <div class="stage{{ if .Params.clock }} stage--clock{{ end }}" id="stage" data-state="ready">
       <div class="play">
         <div class="stage-top">
           <div class="blocks" id="blocks" aria-hidden="true"></div>
           <div class="qcount"><span class="qword">Question </span><span id="qNow">1</span> of 10</div>
         </div>
+        {{- if .Params.clock }}
+        <div class="clockwrap">
+          <svg class="clock" id="clock" viewBox="0 0 240 240" role="img" aria-label="An analog clock to read">
+            <circle cx="120" cy="126" r="110" fill="#D9C8A6"/>
+            <circle cx="120" cy="118" r="110" fill="#FFF6E3"/>
+            <g id="clockTicks"></g>
+            <g id="clockNums"></g>
+            <g id="hands">
+              <line id="hourHand" x1="120" y1="118" x2="120" y2="72" stroke="#17204A" stroke-width="11" stroke-linecap="round"/>
+              <line id="minuteHand" x1="120" y1="118" x2="120" y2="40" stroke="#FF7A59" stroke-width="6.5" stroke-linecap="round"/>
+              <circle cx="120" cy="118" r="7.5" fill="#17204A"/>
+              <circle cx="120" cy="118" r="3" fill="#FFC53D"/>
+            </g>
+          </svg>
+        </div>
+        <div class="timer" id="timer" aria-hidden="true"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></div>
+        <div class="choices" id="choices" role="group" aria-label="Choose the time shown on the clock"></div>
+        <p class="feedback" id="feedback" aria-live="polite">Read the clock. Tap the matching time.</p>
+        {{- else }}
         <div class="eq" id="eq">
           <span id="eqA">7</span><span class="op">{{ $op }}</span><span id="eqB">8</span><span class="op">=</span><span class="ans empty" id="eqAns">?</span>
         </div>
@@ -45,6 +64,7 @@
           <button type="button" data-k="check" class="pad-ok">Check</button>
         </div>
         <p class="feedback" id="feedback" aria-live="polite">Tap a number to start the clock.</p>
+        {{- end }}
       </div>
       <div class="done">
         <p class="done-kicker">Round complete</p>

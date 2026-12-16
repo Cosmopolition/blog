@@ -10,9 +10,13 @@ games:
     href: "/multiplication-facts/"
     tag: "Times tables 1–12"
     body: "Ten questions a day, one minute at a time. Every fact you get right lights one tile on the 144-tile board."
+  - title: "Telling Time"
+    href: "/telling-time/"
+    tag: "Hours to five minutes"
+    body: "Ten questions a day, six seconds each. Read the analog clock and tap the matching digital time — from hours and half hours to five minutes."
 ---
 
-Ten a Day is a small practice site run by one person. Two games so far: Addition Facts and Multiplication Facts.
+Ten a Day is a small practice site run by one person. Three games so far: Addition Facts, Multiplication Facts and Telling Time.
 
 Math facts are not learned in one long sitting. They come from short, easy rounds, often — ten questions while the kettle boils. Each round here takes about a minute and ends on its own. The tiles you light are saved in this browser, so you can see what is left for next time.
 
