@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Memory Lights</title>
+<meta name="theme-color" content="#15122A">
+<style>
+:root{
+  --bg0:#241E44; --bg1:#1B1733; --bg2:#141126;
+  --ink:#F4EFFB; --mute:#9A93B5; --soft:#6F688F;
+  --cream:#FBF6EB; --cream2:#FFFDF8; --paper-ink:#2A2438; --paper-mute:#8B8273; --line:#E2D8C6;
+  --gold:#FFD36B; --gold-d:#E8A93C; --mint:#6EE7CB; --coral:#FF8E7A;
+  --top-safe:0px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#CFC8BA;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);display:flex;align-items:center;justify-content:center;
+  user-select:none;-webkit-user-select:none;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+
+#app{
+  position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;
+  background:#0E0B1B;overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+#screen{
+  position:relative;flex:none;width:430px;height:780px;
+  background:radial-gradient(120% 70% at 50% 0%, #2E2652 0%, #1D1837 46%, #141126 100%);
+  transform-origin:center center;overflow:hidden;
+}
+#screen::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.4px);
+  background-size:19px 19px;
+}
+#screen::after{
+  content:"";position:absolute;left:-60px;top:-80px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle, rgba(110,92,220,.22), transparent 68%);pointer-events:none;
+}
+
+/* ---------- top ---------- */
+#top{position:absolute;left:16px;right:16px;top:10px;height:88px;z-index:5}
+.brand-row{display:flex;align-items:center;justify-content:space-between;height:36px}
+.brand{
+  margin:0;display:flex;align-items:center;gap:9px;
+  font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+  font-size:22px;font-weight:700;letter-spacing:-.2px;line-height:1;color:#F7F2EA;
+}
+.brand-mark{width:24px;height:24px;flex:none;display:block}
+.top-right{display:flex;align-items:center;gap:7px}
+/* 站点把游戏放进 iframe 时，父页面的全屏按钮压在右上角（36px）——让开 */
+html.in-frame .top-right{margin-right:46px}
+.pill{
+  height:30px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.pill svg{width:13px;height:13px;flex:none}
+.pill-streak{color:#FFE0B0}
+.pill-best{color:#FFE3A6}
+.icon-btn{
+  width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn:active{transform:scale(.94)}
+
+.tab-row{margin-top:10px;height:34px;display:flex;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:20px;height:34px}
+.tab{
+  position:relative;height:34px;padding:0 2px;font-size:15px;font-weight:800;
+  letter-spacing:.2px;color:#8F88AE;transition:color .15s ease;
+}
+.tab.on{color:var(--gold)}
+.tab.on::after{
+  content:"";position:absolute;left:0;right:0;bottom:3px;height:2.5px;border-radius:2px;
+  background:var(--gold);box-shadow:0 0 8px rgba(255,211,107,.55);
+}
+.tab:focus-visible{outline-offset:1px}
+#modeMeta{font-size:11px;font-weight:700;color:#9A93B5;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+
+/* ---------- console ---------- */
+#console{
+  position:absolute;left:16px;top:118px;width:398px;height:482px;border-radius:28px;z-index:4;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.08), transparent 55%),
+    linear-gradient(180deg,#322A56 0%,#241E40 58%,#1B1732 100%);
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.10), inset 0 -12px 22px rgba(0,0,0,.36),
+             0 8px 0 rgba(0,0,0,.28), 0 20px 34px rgba(0,0,0,.25);
+}
+#console::before{
+  content:"";position:absolute;inset:7px;border-radius:22px;pointer-events:none;
+  border:1px solid rgba(255,255,255,.055);
+}
+#console.shake{animation:shake .34s ease}
+@keyframes shake{
+  20%{transform:translateX(-4px) rotate(-.3deg)}
+  50%{transform:translateX(4px) rotate(.3deg)}
+  80%{transform:translateX(-1.5px)}
+  100%{transform:none}
+}
+
+#statusRow{
+  position:absolute;left:24px;right:24px;top:18px;height:28px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+#statusDot{
+  width:8px;height:8px;border-radius:50%;background:#9A93B5;flex:none;
+  box-shadow:0 0 10px rgba(154,147,181,.6);transition:background .2s ease,box-shadow .2s ease;
+}
+#statusText{
+  font-size:13px;font-weight:800;letter-spacing:.55px;color:#ECE6FB;
+  text-transform:uppercase;white-space:nowrap;
+}
+
+#lights{
+  position:absolute;left:24px;top:64px;width:350px;height:350px;z-index:3;
+  display:grid;grid-template-columns:168px 168px;grid-template-rows:168px 168px;gap:14px;
+}
+.light{
+  position:relative;width:168px;height:168px;border-radius:50%;touch-action:none;
+  background:radial-gradient(circle at 38% 30%,#463D6C,#241E42 72%);
+  box-shadow:inset 0 5px 12px rgba(0,0,0,.6), inset 0 -2px 4px rgba(255,255,255,.07),
+             0 8px 0 rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.08);
+  transition:transform .1s ease;will-change:transform;
+}
+.light .bulb{
+  position:absolute;inset:13px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.14), var(--dim) 46%, rgba(8,6,18,.7) 100%);
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.48), inset 0 -2px 8px rgba(255,255,255,.05);
+  transition:background .1s ease, box-shadow .14s ease;
+}
+.light .sym{width:44px;height:44px;color:rgba(255,255,255,.22);transition:color .1s ease,transform .14s ease}
+.light.lit{transform:scale(1.035)}
+.light.lit .bulb{
+  background:radial-gradient(circle at 34% 28%, #FFFFFF 0%, var(--c1) 34%, var(--c2) 100%);
+  box-shadow:0 0 44px 9px var(--glow), 0 0 14px 3px var(--glow), inset 0 0 26px rgba(255,255,255,.5);
+}
+.light.lit .sym{color:rgba(26,18,44,.58);transform:scale(1.07)}
+.light.l0{--c1:#FFD36B;--c2:#F2A126;--glow:rgba(255,185,66,.7);--dim:#55452C}
+.light.l1{--c1:#FFA08D;--c2:#EF574C;--glow:rgba(242,104,88,.7);--dim:#55303C}
+.light.l2{--c1:#8DF5D8;--c2:#27C29B;--glow:rgba(70,214,178,.66);--dim:#234849}
+.light.l3{--c1:#B0BEFF;--c2:#6474F0;--glow:rgba(122,140,255,.72);--dim:#2B3058}
+
+#actionRow{
+  position:absolute;left:24px;right:24px;bottom:16px;height:40px;
+  display:grid;place-items:center;z-index:4;
+}
+#dots{display:flex;align-items:center;justify-content:center;gap:7px;height:40px}
+.dot{
+  width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15);
+  transition:background .15s ease, transform .15s ease, box-shadow .15s ease;flex:none;
+}
+.dot.on{background:var(--gold);box-shadow:0 0 9px rgba(245,194,91,.75);transform:scale(1.18)}
+.dotText{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--gold);font-variant-numeric:tabular-nums}
+#startBtn{
+  height:40px;padding:0 32px;border-radius:999px;
+  background:linear-gradient(180deg,#FFD97E,#F0A93B);color:#2A2038;
+  font-size:14px;font-weight:900;letter-spacing:.4px;
+  box-shadow:0 4px 0 rgba(120,70,10,.55), 0 0 24px rgba(245,180,70,.28);
+}
+#startBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(120,70,10,.55), 0 0 18px rgba(245,180,70,.22)}
+
+/* ---------- stat panel ---------- */
+#panel{
+  position:absolute;left:16px;top:614px;width:398px;height:88px;border-radius:18px;z-index:4;
+  background:linear-gradient(180deg,#FBF7EE 0%,#F1EADC 100%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 5px 0 rgba(0,0,0,.22), 0 14px 24px rgba(0,0,0,.18);
+  display:flex;align-items:center;overflow:hidden;
+}
+.stat{flex:1;text-align:center;position:relative;padding:0 4px}
+.stat + .stat::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:#DDD2BD}
+.stat b{
+  display:block;font-size:25px;font-weight:800;line-height:1.05;letter-spacing:-.3px;
+  color:var(--paper-ink);font-variant-numeric:tabular-nums;
+}
+.stat span{
+  display:block;margin-top:4px;font-size:9.5px;font-weight:800;letter-spacing:1.15px;
+  text-transform:uppercase;color:var(--paper-mute);
+}
+.stat.pulse b{animation:statPulse .55s ease}
+@keyframes statPulse{40%{transform:scale(1.22);color:#C9832B}100%{transform:none;color:var(--paper-ink)}}
+
+/* ---------- footer ---------- */
+#bottom{
+  position:absolute;left:20px;right:20px;top:718px;height:30px;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11px;font-weight:700;letter-spacing:.1px;color:#A8A1C2;
+  font-variant-numeric:tabular-nums;
+}
+#footNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#footRight{flex:none;color:#8B84A8;white-space:nowrap}
+
+/* ---------- fx ---------- */
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+/* ---------- result ---------- */
+#result{
+  position:absolute;inset:0;z-index:40;display:grid;place-items:center;
+  background:rgba(8,6,20,.64);padding:20px;
+}
+.res-card{
+  position:relative;width:336px;background:var(--cream2);border-radius:22px;
+  padding:26px 22px 20px;text-align:center;color:var(--paper-ink);
+  box-shadow:0 18px 46px rgba(0,0,0,.5), 0 0 0 1px rgba(120,100,70,.08);
+  animation:cardIn .34s cubic-bezier(.2,.9,.25,1.08);
+}
+@keyframes cardIn{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+.res-stamp{
+  position:absolute;top:-15px;right:20px;transform:rotate(7deg);
+  border:2px solid #C98A2E;color:#A5681A;background:#FFF8EA;border-radius:8px;
+  font-size:11px;font-weight:900;letter-spacing:2.6px;padding:5px 9px 5px 11px;
+  box-shadow:0 3px 8px rgba(60,45,20,.16);
+}
+#resTitle{margin:2px 0 0;font-family:Georgia,"Iowan Old Style",serif;font-size:25px;font-weight:700;letter-spacing:-.3px;color:var(--paper-ink)}
+#resSub{margin:5px 0 0;font-size:12px;color:var(--paper-mute);font-weight:600}
+.res-stats{margin:16px 0 0;display:flex;justify-content:center;gap:0}
+.res-stat{flex:1;padding:2px 4px;position:relative}
+.res-stat + .res-stat::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--line)}
+.res-stat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;color:var(--paper-ink)}
+.res-stat span{display:block;margin-top:2px;font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--paper-mute)}
+.res-share{
+  margin-top:14px;display:flex;align-items:center;gap:8px;background:#F5F0E4;
+  border:1px dashed #D6C9B2;border-radius:12px;padding:7px 8px 7px 12px;
+}
+.res-share code{
+  flex:1;text-align:left;font-size:11px;font-weight:700;color:#5A5242;line-height:1.4;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:normal;overflow-wrap:anywhere;
+}
+#copyBtn{
+  flex:none;height:28px;padding:0 11px;border-radius:8px;background:var(--paper-ink);color:#FFFDF8;
+  font-size:11px;font-weight:800;letter-spacing:.2px;
+}
+#copyBtn:active{transform:scale(.95)}
+.res-actions{margin-top:14px;display:flex;gap:8px}
+.btn{
+  height:42px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:.2px;padding:0 16px;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.btn.primary{flex:1;background:var(--paper-ink);color:#FFFDF8;box-shadow:0 3px 0 rgba(30,25,15,.25)}
+.btn.primary:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(30,25,15,.25)}
+.btn.ghost{flex:none;background:#F1EADB;color:#5A5242;border:1px solid var(--line)}
+.res-note{margin:11px 0 0;font-size:11px;color:var(--paper-mute);font-weight:600;min-height:15px;font-variant-numeric:tabular-nums}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion: reduce){
+  .light,.light .bulb,.light .sym,.dot,.tab,#statusDot{transition:none}
+  .light.lit{transform:none}
+  #console.shake{animation:none}
+  .res-card,.stat.pulse b{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen">
+    <header id="top">
+      <div class="brand-row">
+        <h1 class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#221C3C" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
+            <circle cx="8.4" cy="8.4" r="3" fill="#FFD36B"/>
+            <circle cx="15.6" cy="8.4" r="3" fill="#FF8E7A"/>
+            <circle cx="8.4" cy="15.6" r="3" fill="#6EE7CB"/>
+            <circle cx="15.6" cy="15.6" r="3" fill="#9AA8FF"/>
+          </svg>
+          Memory Lights
+        </h1>
+        <div class="top-right">
+          <span class="pill pill-streak" id="streakPill" hidden title="Day streak">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5a4 4 0 0 0 8 0c0-1.3-.5-2.5-1.3-3.4-.2 1.2-.8 2-1.6 2.5.5-2.9-.1-6.4-.5-10z" fill="#D98A4B"/><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5c0 .6.1 1.1.3 1.6C9 13 10.6 11 12 9.2c.7-.9 1-2.6.6-6.6z" fill="#E9B458"/></svg>
+            <span id="streakN">0</span>
+          </span>
+          <span class="pill pill-best" id="bestPill" hidden title="Best memory span">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="#F5C25B"/></svg>
+            <span id="bestN">0</span>
+          </span>
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Sound on" aria-pressed="true"></button>
+        </div>
+      </div>
+      <div class="tab-row">
+        <div class="tabs" role="tablist" aria-label="Game mode">
+          <button class="tab on" id="tabDaily" type="button" role="tab" aria-selected="true">Daily</button>
+          <button class="tab" id="tabPractice" type="button" role="tab" aria-selected="false">Practice</button>
+        </div>
+        <span id="modeMeta">#1</span>
+      </div>
+    </header>
+
+    <section id="console" aria-label="Light board">
+      <div id="statusRow">
+        <span id="statusDot" aria-hidden="true"></span>
+        <span id="statusText" aria-live="polite">Watch, then repeat</span>
+      </div>
+      <div id="lights" aria-label="Four lights"></div>
+      <div id="actionRow">
+        <div id="dots" class="dots" aria-hidden="true" hidden></div>
+        <button id="startBtn" type="button">Start</button>
+      </div>
+    </section>
+
+    <section id="panel" aria-label="Run stats">
+      <div class="stat" id="stat1"><b id="p1v">1/7</b><span id="p1l">pattern</span></div>
+      <div class="stat" id="stat2"><b id="p2v">3</b><span id="p2l">lights</span></div>
+      <div class="stat" id="stat3"><b id="p3v">0</b><span id="p3l">replays</span></div>
+    </section>
+
+    <footer id="bottom">
+      <span id="footNote">Same lights for everyone today</span>
+      <span id="footRight">Next daily in 00:00:00</span>
+    </footer>
+
+    <div id="result" hidden role="dialog" aria-modal="false" aria-labelledby="resTitle">
+      <div class="res-card">
+        <div class="res-stamp">SHARP</div>
+        <h2 id="resTitle">Memory Lights #1</h2>
+        <p id="resSub">Today's seven patterns are done.</p>
+        <div class="res-stats">
+          <div class="res-stat"><b id="resLongest">9</b><span>longest</span></div>
+          <div class="res-stat"><b id="resReplays">0</b><span>replays</span></div>
+          <div class="res-stat"><b id="resStreak">1</b><span>day streak</span></div>
+        </div>
+        <div class="res-share">
+          <code id="shareText">Memory Lights #1 · 9 lights · 0 replays</code>
+          <button id="copyBtn" type="button">Copy</button>
+        </div>
+        <div class="res-actions">
+          <button id="againBtn" type="button" class="btn primary">Practice →</button>
+          <button id="closeRes" type="button" class="btn ghost">Close</button>
+        </div>
+        <p class="res-note"><span id="resCountdown"></span></p>
+      </div>
+    </div>
+
+    <div id="sr" class="sr" aria-live="polite"></div>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  Constants
+   * ------------------------------------------------------------------ */
+  var W = 430, H = 780;
+  var DAY0 = Date.UTC(2026, 11, 16);          /* launch day = Memory Lights #1 */
+  var DAY_MS = 86400000;
+  var STORE_KEY = 'memory_lights_v1';
+  var DAILY_LENS = [3, 4, 5, 6, 7, 8, 9];
+  var MAX_SPAN = 30;
+  var NOTES = [293.66, 369.99, 440.00, 587.33];  /* D4 F#4 A4 D5 */
+  var FX_COLORS = ['#FFD36B', '#FF9EAE', '#8DF5D8', '#A9B8FF', '#FFFDF8'];
+
+  var LIGHTS = [
+    { name: 'Amber circle',   sym: '<circle cx="24" cy="24" r="13" fill="currentColor"/>' },
+    { name: 'Coral triangle', sym: '<path d="M24 9 L40 38 H8 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' },
+    { name: 'Mint square',    sym: '<rect x="10" y="10" width="28" height="28" rx="6" fill="currentColor"/>' },
+    { name: 'Blue diamond',   sym: '<path d="M24 7 L41 24 L24 41 L7 24 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' }
+  ];
+
+  var REDUCE = false;
+  try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* ------------------------------------------------------------------ *
+   *  Helpers
+   * ------------------------------------------------------------------ */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseYMD(s) {
+    var p = s.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function dayShift(s, delta) {
+    var d = parseYMD(s);
+    d.setDate(d.getDate() + delta);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dayNumFor(s) {
+    var d = parseYMD(s);
+    var utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.max(1, Math.round((utc - DAY0) / DAY_MS) + 1);
+  }
+  function shortDate(s) {
+    try { return parseYMD(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    catch (e) { return s; }
+  }
+  function hashStr(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function buildSeq(len, rnd) {
+    var seq = [], prev = -1, k, pick;
+    for (k = 0; k < len; k++) {
+      pick = Math.floor(rnd() * 4) % 4;
+      if (pick === prev) pick = (pick + 1 + Math.floor(rnd() * 3)) % 4;
+      seq.push(pick);
+      prev = pick;
+    }
+    return seq;
+  }
+  /* Daily: seeded by the local date so everyone gets the same seven patterns. */
+  function buildDaily(dateStr) {
+    var rnd = mulberry32(hashStr('memory-lights:' + dateStr));
+    return DAILY_LENS.map(function (len) { return buildSeq(len, rnd); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Sound (all synthesised — no audio files)
+   * ------------------------------------------------------------------ */
+  var AC = null, master = null;
+
+  function ensureAudio() {
+    if (!S.sound) return null;
+    try {
+      if (!AC) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        AC = new Ctx();
+        master = AC.createGain();
+        master.gain.value = 0.5;
+        master.connect(AC.destination);
+      }
+      if (AC.state === 'suspended') { AC.resume(); }
+      return AC;
+    } catch (e) { return null; }
+  }
+
+  function tone(freq, dur, opts) {
+    opts = opts || {};
+    var ac = ensureAudio(); if (!ac) return;
+    var t = ac.currentTime + (opts.when || 0);
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.type = opts.type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (opts.slideTo) o.frequency.exponentialRampToValueAtTime(opts.slideTo, t + dur);
+    var peak = opts.gain == null ? 0.18 : opts.gain;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+
+  function lightTone(i, hold) {
+    var f = NOTES[((i % 4) + 4) % 4];
+    var ac = ensureAudio(); if (!ac) return;
+    tone(f, hold ? 0.46 : 0.3, { type: 'sine', gain: hold ? 0.24 : 0.19 });
+    tone(f * 2, hold ? 0.2 : 0.13, { type: 'triangle', gain: 0.045 });
+    tone(f * 0.5, hold ? 0.4 : 0.24, { type: 'sine', gain: 0.055 });
+  }
+  function sBoop() {
+    tone(174.61, 0.16, { type: 'sine', gain: 0.11, slideTo: 130.81 });
+  }
+  function sPattern() {
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      tone(notes[i], 0.3, { type: 'sine', gain: 0.1, when: i * 0.055 });
+      tone(notes[i] * 2, 0.12, { type: 'sine', gain: 0.03, when: i * 0.055 });
+    }
+  }
+  function sBest() {
+    tone(783.99, 0.26, { type: 'sine', gain: 0.12, when: 0 });
+    tone(1046.5, 0.34, { type: 'sine', gain: 0.12, when: 0.1 });
+    tone(1567.98, 0.3, { type: 'sine', gain: 0.05, when: 0.2 });
+  }
+  function sFinale() {
+    var chord = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+    chord.forEach(function (f, i) {
+      tone(f, 0.9, { type: 'sine', gain: 0.12, when: i * 0.07 });
+      tone(f * 2, 0.3, { type: 'sine', gain: 0.035, when: i * 0.07 });
+    });
+    tone(130.81, 1.1, { type: 'sine', gain: 0.09 });
+    tone(1567.98, 0.5, { type: 'sine', gain: 0.045, when: 0.35 });
+  }
+  function sClick() {
+    tone(440, 0.045, { type: 'triangle', gain: 0.05, slideTo: 560 });
+  }
+
+  function vibrate(ms) {
+    try {
+      if (!navigator.vibrate) return;
+      /* skip the browser "no user gesture" intervention notice (e.g. scripted tests) */
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      navigator.vibrate(ms);
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  FX particles (celebration only; skipped under reduced motion)
+   * ------------------------------------------------------------------ */
+  var appEl = document.getElementById('app');
+  var screenEl = document.getElementById('screen');
+  var fx = document.getElementById('fx');
+  var fxCtx = fx.getContext('2d');
+  var fxBox = { left: 0, top: 0, w: 0, h: 0 };
+  var parts = [];
+  var partsRunning = false;
+
+  function fxSize() {
+    var r = appEl.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.width = Math.max(1, Math.round(r.width * dpr));
+    fx.height = Math.max(1, Math.round(r.height * dpr));
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fxBox = { left: r.left, top: r.top, w: r.width, h: r.height };
+  }
+
+  function burst(clientX, clientY, n, colors, power) {
+    if (REDUCE) return;
+    power = power || 1;
+    var x = clientX - fxBox.left, y = clientY - fxBox.top;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (0.8 + Math.random() * 2.2) * power;
+      parts.push({
+        x: x, y: y - 4,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - (0.8 + Math.random() * 1.4) * power,
+        g: 0.14 + Math.random() * 0.06,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        s: 4 + Math.random() * 4,
+        life: 28 + Math.floor(Math.random() * 20),
+        fade: 18,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        shape: Math.random() < 0.6 ? 'rect' : 'dot'
+      });
+    }
+    if (!partsRunning) { partsRunning = true; requestAnimationFrame(fxLoop); }
+  }
+
+  function fxLoop() {
+    if (!parts.length) {
+      partsRunning = false;
+      fxCtx.clearRect(0, 0, fxBox.w, fxBox.h);
+      return;
+    }
+    fxCtx.clearRect(0, 0, fxBox.w, fxBox.h);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.min(1, p.life / p.fade);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      if (p.shape === 'rect') fxCtx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66);
+      else { fxCtx.beginPath(); fxCtx.arc(0, 0, p.s / 2.4, 0, Math.PI * 2); fxCtx.fill(); }
+      fxCtx.restore();
+    }
+    requestAnimationFrame(fxLoop);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  State + DOM refs
+   * ------------------------------------------------------------------ */
+  var S = {
+    mode: 'daily',
+    phase: 'idle',        /* idle | watch | input | again | celebrate | done */
+    dateStr: '',
+    dayNum: 1,
+    dailySeqs: [],
+    patIdx: 0,
+    seq: [],
+    inputIdx: 0,
+    replays: 0,
+    started: false,
+    startTs: 0,
+    elapsed: 0,
+    span: 3,
+    sound: true,
+    store: { days: {}, best: 0 },
+    token: 0,
+    adSent: false,
+    scale: 1
+  };
+
+  var consoleEl = document.getElementById('console');
+  var elLights = document.getElementById('lights');
+  var elStatusText = document.getElementById('statusText');
+  var elStatusDot = document.getElementById('statusDot');
+  var elDots = document.getElementById('dots');
+  var elStartBtn = document.getElementById('startBtn');
+  var elTabDaily = document.getElementById('tabDaily');
+  var elTabPractice = document.getElementById('tabPractice');
+  var elModeMeta = document.getElementById('modeMeta');
+  var elFootNote = document.getElementById('footNote');
+  var elFootRight = document.getElementById('footRight');
+  var elStreakPill = document.getElementById('streakPill');
+  var elStreakN = document.getElementById('streakN');
+  var elBestPill = document.getElementById('bestPill');
+  var elBestN = document.getElementById('bestN');
+  var elSoundBtn = document.getElementById('soundBtn');
+  var elP1v = document.getElementById('p1v'), elP1l = document.getElementById('p1l');
+  var elP2v = document.getElementById('p2v'), elP2l = document.getElementById('p2l');
+  var elP3v = document.getElementById('p3v'), elP3l = document.getElementById('p3l');
+  var elStat2 = document.getElementById('stat2');
+  var elResult = document.getElementById('result');
+  var elResTitle = document.getElementById('resTitle');
+  var elResSub = document.getElementById('resSub');
+  var elResLongest = document.getElementById('resLongest');
+  var elResReplays = document.getElementById('resReplays');
+  var elResStreak = document.getElementById('resStreak');
+  var elResCountdown = document.getElementById('resCountdown');
+  var elShareText = document.getElementById('shareText');
+  var elCopyBtn = document.getElementById('copyBtn');
+  var elAgainBtn = document.getElementById('againBtn');
+  var elCloseRes = document.getElementById('closeRes');
+  var elSr = document.getElementById('sr');
+
+  var lightEls = [];
+  var litTimers = [null, null, null, null];
+
+  /* ------------------------------------------------------------------ *
+   *  Storage
+   * ------------------------------------------------------------------ */
+  function loadStore() {
+    var out = { days: {}, best: 0, sound: true };
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (p.days && typeof p.days === 'object') out.days = p.days;
+          if (typeof p.best === 'number' && p.best > 0) out.best = Math.min(MAX_SPAN, Math.floor(p.best));
+          if (p.sound === false) out.sound = false;
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ days: S.store.days, best: S.store.best, sound: S.sound }));
+    } catch (e) {}
+  }
+
+  function hasDay(d) { return Object.prototype.hasOwnProperty.call(S.store.days, d); }
+
+  function streakCount() {
+    var d = todayStr();
+    if (!hasDay(d)) d = dayShift(d, -1);
+    var n = 0;
+    while (hasDay(d) && n < 9999) { n++; d = dayShift(d, -1); }
+    return n;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Screen scale
+   * ------------------------------------------------------------------ */
+  function resizeScreen() {
+    var w = appEl.clientWidth, h = appEl.clientHeight;
+    S.scale = Math.min(w / W, h / H);
+    screenEl.style.transform = 'scale(' + S.scale + ')';
+    fxSize();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Header / footer / pills
+   * ------------------------------------------------------------------ */
+  var ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="#EDE7FA" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="#EDE7FA" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="#EDE7FA" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="#EDE7FA" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  function paintSoundBtn() {
+    elSoundBtn.innerHTML = S.sound ? ICON_ON : ICON_OFF;
+    elSoundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    elSoundBtn.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+  }
+
+  function updatePills() {
+    if (S.mode === 'daily') {
+      var n = streakCount();
+      elStreakPill.hidden = !(n > 0);
+      if (n > 0) {
+        elStreakN.textContent = String(n);
+        elStreakPill.setAttribute('aria-label', n + '-day streak');
+      }
+      elBestPill.hidden = true;
+    } else {
+      elStreakPill.hidden = true;
+      var b = S.store.best;
+      elBestPill.hidden = !(b > 0);
+      if (b > 0) {
+        elBestN.textContent = String(b);
+        elBestPill.setAttribute('aria-label', 'Best memory span: ' + b + ' lights');
+      }
+    }
+  }
+
+  function countdownText() {
+    var now = new Date();
+    var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0).getTime();
+    var left = Math.max(0, Math.floor((mid - now.getTime()) / 1000));
+    var h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+    return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+  }
+
+  function updateFooter() {
+    if (S.mode === 'daily') {
+      elFootNote.textContent = hasDay(S.dateStr) ? "Today's daily is done \u2713" : 'Same lights for everyone today';
+    } else {
+      elFootNote.textContent = 'One light longer each time';
+    }
+    elFootRight.textContent = 'Next daily in ' + countdownText();
+  }
+
+  function updateModeMeta() {
+    if (S.mode === 'daily') {
+      elModeMeta.textContent = '#' + S.dayNum + ' \u00B7 ' + shortDate(S.dateStr) + (hasDay(S.dateStr) ? ' \u00B7 done \u2713' : '');
+    } else {
+      elModeMeta.textContent = 'Endless \u00B7 up to ' + MAX_SPAN + ' lights';
+    }
+  }
+
+  function tick() {
+    elFootRight.textContent = 'Next daily in ' + countdownText();
+    if (!elResult.hidden) elResCountdown.textContent = 'Next daily in ' + countdownText();
+    if (S.mode === 'daily' && S.phase === 'idle' && S.dateStr !== todayStr()) {
+      enterMode('daily');
+    }
+  }
+
+  function announce(msg) {
+    elSr.textContent = '';
+    window.setTimeout(function () { elSr.textContent = msg; }, 20);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Lights
+   * ------------------------------------------------------------------ */
+  function buildLights() {
+    elLights.innerHTML = '';
+    lightEls = [];
+    LIGHTS.forEach(function (L, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'light l' + i;
+      b.dataset.i = String(i);
+      b.setAttribute('aria-label', 'Light ' + (i + 1) + ': ' + L.name);
+      b.innerHTML = '<span class="bulb"><svg class="sym" viewBox="0 0 48 48" aria-hidden="true">' + L.sym + '</svg></span>';
+      b.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        pressLight(i);
+      });
+      b.addEventListener('click', function (e) {
+        /* keyboard activation (Enter / Space) has detail 0 */
+        if (e.detail === 0) pressLight(i);
+      });
+      elLights.appendChild(b);
+      lightEls.push(b);
+    });
+  }
+
+  function flashLight(i, ms) {
+    var el = lightEls[i]; if (!el) return;
+    el.classList.add('lit');
+    if (litTimers[i]) clearTimeout(litTimers[i]);
+    litTimers[i] = setTimeout(function () {
+      el.classList.remove('lit');
+      litTimers[i] = null;
+    }, ms);
+  }
+
+  function clearLit() {
+    for (var i = 0; i < 4; i++) {
+      if (litTimers[i]) { clearTimeout(litTimers[i]); litTimers[i] = null; }
+      if (lightEls[i]) lightEls[i].classList.remove('lit');
+    }
+    consoleEl.classList.remove('shake');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  UI painting
+   * ------------------------------------------------------------------ */
+  function setStatus(kind) {
+    var map = {
+      idle:      ['Watch, then repeat', '#9A93B5'],
+      watch:     ['Watch the lights', '#FFD36B'],
+      input:     ['Your turn', '#6EE7CB'],
+      again:     ['Watch again', '#FF8E7A'],
+      celebrate: ['Got it', '#FFD36B'],
+      done:      ['Daily done', '#FFD36B']
+    };
+    var m = map[kind] || map.idle;
+    elStatusText.textContent = m[0];
+    elStatusDot.style.background = m[1];
+    elStatusDot.style.boxShadow = '0 0 10px ' + m[1];
+    consoleEl.dataset.phase = kind;
+  }
+
+  function paintActionRow() {
+    var idleLike = (S.phase === 'idle' || S.phase === 'done');
+    elStartBtn.hidden = !idleLike;
+    elDots.hidden = idleLike;
+    if (idleLike) {
+      if (S.mode === 'daily' && (S.phase === 'done' || hasDay(todayStr()))) elStartBtn.textContent = 'Play again';
+      else elStartBtn.textContent = 'Start';
+    }
+  }
+
+  function renderDots() {
+    if (elDots.hidden) { elDots.innerHTML = ''; return; }
+    var len = S.seq ? S.seq.length : 0;
+    elDots.innerHTML = '';
+    if (len <= 10) {
+      for (var k = 0; k < len; k++) {
+        var d = document.createElement('span');
+        d.className = 'dot' + (k < S.inputIdx ? ' on' : '');
+        elDots.appendChild(d);
+      }
+    } else {
+      var t = document.createElement('span');
+      t.className = 'dotText';
+      t.textContent = S.inputIdx + ' / ' + len;
+      elDots.appendChild(t);
+    }
+  }
+
+  function updatePanel() {
+    if (S.mode === 'daily') {
+      elP1l.textContent = 'pattern';
+      elP1v.textContent = (S.patIdx + 1) + '/' + DAILY_LENS.length;
+      elP2l.textContent = 'lights';
+      elP2v.textContent = String(S.seq && S.seq.length ? S.seq.length : DAILY_LENS[0]);
+    } else {
+      elP1l.textContent = 'span';
+      elP1v.textContent = String(S.seq && S.seq.length ? S.seq.length : S.span);
+      elP2l.textContent = 'best';
+      elP2v.textContent = String(S.store.best);
+    }
+    elP3l.textContent = 'replays';
+    elP3v.textContent = String(S.replays);
+  }
+
+  function pulseBest() {
+    elStat2.classList.remove('pulse');
+    void elStat2.offsetWidth;
+    elStat2.classList.add('pulse');
+    window.setTimeout(function () { elStat2.classList.remove('pulse'); }, 600);
+  }
+
+  function paintTabs() {
+    var daily = S.mode === 'daily';
+    elTabDaily.classList.toggle('on', daily);
+    elTabPractice.classList.toggle('on', !daily);
+    elTabDaily.setAttribute('aria-selected', daily ? 'true' : 'false');
+    elTabPractice.setAttribute('aria-selected', daily ? 'false' : 'true');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Modes and runs
+   * ------------------------------------------------------------------ */
+  function enterMode(mode) {
+    S.token++;
+    S.mode = mode;
+    S.phase = 'idle';
+    S.inputIdx = 0;
+    S.replays = 0;
+    S.started = false;
+    S.startTs = 0;
+    S.elapsed = 0;
+    clearLit();
+    elResult.hidden = true;
+    elCopyBtn.textContent = 'Copy';
+
+    S.dateStr = todayStr();
+    S.dayNum = dayNumFor(S.dateStr);
+    if (mode === 'daily') {
+      S.dailySeqs = buildDaily(S.dateStr);
+      S.patIdx = 0;
+      S.seq = S.dailySeqs[0];
+    } else {
+      S.span = 3;
+      S.seq = buildSeq(3, Math.random);
+    }
+    paintTabs();
+    updateModeMeta();
+    updatePanel();
+    paintActionRow();
+    setStatus('idle');
+    updateFooter();
+    updatePills();
+  }
+
+  function setMode(mode) {
+    if (mode === S.mode) return;
+    sClick();
+    enterMode(mode);
+  }
+
+  function startRound() {
+    if (S.phase !== 'idle' && S.phase !== 'done') return;
+    ensureAudio();
+    sClick();
+    S.token++;
+    if (S.mode === 'daily') {
+      S.patIdx = 0;
+      S.replays = 0;
+      S.seq = S.dailySeqs[0];
+    } else {
+      S.span = 3;
+      S.seq = buildSeq(3, Math.random);
+      S.replays = 0;
+    }
+    S.inputIdx = 0;
+    S.started = true;
+    S.startTs = Date.now();
+    updatePanel();
+    playSequence();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Playback + input
+   * ------------------------------------------------------------------ */
+  function playSequence() {
+    var tok = ++S.token;
+    S.phase = 'watch';
+    S.inputIdx = 0;
+    paintActionRow();
+    renderDots();
+    setStatus('watch');
+    updatePanel();
+
+    var seq = S.seq;
+    var on = 420, gap = 190, delay = 400;
+    seq.forEach(function (li, k) {
+      window.setTimeout(function () {
+        if (tok !== S.token) return;
+        flashLight(li, on);
+        lightTone(li, true);
+        if (k === 0) announce('Watch ' + seq.length + ' lights.');
+      }, delay + k * (on + gap));
+    });
+    window.setTimeout(function () {
+      if (tok !== S.token) return;
+      S.phase = 'input';
+      S.inputIdx = 0;
+      setStatus('input');
+      renderDots();
+      announce('Your turn. Repeat ' + seq.length + ' lights.');
+    }, delay + seq.length * (on + gap) + 60);
+  }
+
+  function pressLight(i) {
+    if (i < 0 || i > 3) return;
+    if (S.phase === 'idle') { startRound(); return; }
+    if (S.phase !== 'input') return;
+    if (i === S.seq[S.inputIdx]) {
+      ensureAudio();
+      flashLight(i, 230);
+      lightTone(i, false);
+      vibrate(4);
+      S.inputIdx++;
+      renderDots();
+      if (S.inputIdx >= S.seq.length) {
+        patternComplete();
+      } else {
+        announce('Correct. ' + S.inputIdx + ' of ' + S.seq.length + '.');
+      }
+    } else {
+      wrongPress(i);
+    }
+  }
+
+  function wrongPress(i) {
+    var tok = ++S.token;
+    S.phase = 'again';
+    flashLight(i, 170);
+    sBoop();
+    vibrate([10, 30, 10]);
+    S.replays++;
+    updatePanel();
+    setStatus('again');
+    paintActionRow();
+    renderDots();
+    announce('Not that one. Watch the lights again.');
+    consoleEl.classList.remove('shake');
+    void consoleEl.offsetWidth;
+    consoleEl.classList.add('shake');
+    window.setTimeout(function () {
+      if (tok !== S.token) return;
+      playSequence();
+    }, 780);
+  }
+
+  function patternComplete() {
+    var tok = ++S.token;
+    S.phase = 'celebrate';
+    setStatus('celebrate');
+    paintActionRow();
+    renderDots();
+    sPattern();
+    vibrate(10);
+    var r = consoleEl.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.42, 10, FX_COLORS, 1.1);
+    announce('Sequence complete.');
+
+    if (S.mode === 'daily') {
+      if (S.patIdx === DAILY_LENS.length - 1) {
+        window.setTimeout(function () { if (tok === S.token) finishDaily(); }, REDUCE ? 220 : 760);
+      } else {
+        window.setTimeout(function () {
+          if (tok !== S.token) return;
+          S.patIdx++;
+          S.seq = S.dailySeqs[S.patIdx];
+          S.inputIdx = 0;
+          updatePanel();
+          playSequence();
+        }, REDUCE ? 380 : 920);
+      }
+    } else {
+      var len = S.seq.length;
+      var newBest = false;
+      if (len > S.store.best) {
+        S.store.best = len;
+        saveStore();
+        newBest = true;
+        updatePills();
+      }
+      if (newBest) {
+        sBest();
+        burst(r.left + r.width / 2, r.top + r.height * 0.42, 20, FX_COLORS, 1.5);
+        pulseBest();
+        announce('Sequence complete. New best span: ' + len + ' lights.');
+      }
+      if (len >= 8) sendGameDone();
+      window.setTimeout(function () {
+        if (tok !== S.token) return;
+        var next = Math.min(MAX_SPAN, len + 1);
+        S.span = next;
+        S.seq = buildSeq(next, Math.random);
+        S.inputIdx = 0;
+        updatePanel();
+        playSequence();
+      }, REDUCE ? 420 : (newBest ? 1150 : 920));
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Finish + result (daily only)
+   * ------------------------------------------------------------------ */
+  function sendGameDone(seconds) {
+    if (S.adSent) return;
+    S.adSent = true;
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'game-done', game: 'memory-lights', seconds: seconds || 0, mode: S.mode }, '*');
+      }
+    } catch (e) {}
+  }
+
+  function finishDaily() {
+    ++S.token;
+    S.phase = 'done';
+    S.elapsed = S.started ? Math.max(0, Date.now() - S.startTs) : 0;
+    if (!hasDay(S.dateStr)) S.store.days[S.dateStr] = { replays: S.replays };
+    saveStore();
+    updatePills();
+    updateModeMeta();
+    updatePanel();
+    paintActionRow();
+    renderDots();
+    setStatus('done');
+    updateFooter();
+
+    sFinale();
+    vibrate([12, 40, 14]);
+    var r = consoleEl.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.42, 46, FX_COLORS, 2.0);
+    sendGameDone(Math.round(S.elapsed / 1000));
+    announce('Daily complete. All seven patterns done.');
+
+    window.setTimeout(function () {
+      if (S.phase === 'done') showResult();
+    }, REDUCE ? 160 : 760);
+  }
+
+  function showResult() {
+    var streaks = streakCount();
+    var replayWord = S.replays === 1 ? 'replay' : 'replays';
+    elResTitle.textContent = 'Memory Lights #' + S.dayNum;
+    elResSub.textContent = "Today's seven patterns are done.";
+    elResLongest.textContent = String(DAILY_LENS[DAILY_LENS.length - 1]);
+    elResReplays.textContent = String(S.replays);
+    elResStreak.textContent = String(streaks);
+    elShareText.textContent = 'Memory Lights #' + S.dayNum + ' \u00B7 9 lights \u00B7 ' + S.replays + ' ' + replayWord;
+    elCopyBtn.textContent = 'Copy';
+    elResCountdown.textContent = 'Next daily in ' + countdownText();
+    elResult.hidden = false;
+  }
+
+  function hideResult() {
+    elResult.hidden = true;
+  }
+
+  function copyShare() {
+    var txt = elShareText.textContent;
+    function ok() {
+      elCopyBtn.textContent = 'Copied \u2713';
+      sClick();
+      window.setTimeout(function () { elCopyBtn.textContent = 'Copy'; }, 1600);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok();
+      } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Keyboard
+   * ------------------------------------------------------------------ */
+  function onKey(e) {
+    if (e.key === 'Escape') {
+      if (!elResult.hidden) { hideResult(); return; }
+      return;
+    }
+    if (!elResult.hidden) return;
+    if (e.key >= '1' && e.key <= '4') {
+      if (S.phase === 'input') {
+        e.preventDefault();
+        pressLight(+e.key - 1);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Wiring
+   * ------------------------------------------------------------------ */
+  elSoundBtn.addEventListener('click', function () {
+    S.sound = !S.sound;
+    saveStore();
+    paintSoundBtn();
+    if (S.sound) { ensureAudio(); sClick(); }
+  });
+
+  elTabDaily.addEventListener('click', function () { setMode('daily'); });
+  elTabPractice.addEventListener('click', function () { setMode('practice'); });
+
+  elStartBtn.addEventListener('click', startRound);
+
+  elAgainBtn.addEventListener('click', function () {
+    sClick();
+    hideResult();
+    setMode('practice');
+  });
+
+  elCloseRes.addEventListener('click', function () {
+    sClick();
+    hideResult();
+  });
+
+  elCopyBtn.addEventListener('click', copyShare);
+
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('resize', resizeScreen);
+
+  /* ------------------------------------------------------------------ *
+   *  Boot
+   * ------------------------------------------------------------------ */
+  try { if (window.self !== window.top) document.documentElement.classList.add('in-frame'); } catch (e) { document.documentElement.classList.add('in-frame'); }
+  S.store = loadStore();
+  S.sound = S.store.sound;
+  paintSoundBtn();
+  buildLights();
+  resizeScreen();
+  enterMode('daily');
+  window.setInterval(tick, 1000);
+
+  /* tiny hook for the site's own smoke tests (not used by gameplay) */
+  window.__memoryLights = {
+    state: S,
+    enterMode: enterMode,
+    startRound: startRound,
+    pressLight: pressLight
+  };
+})();
+</script>
+</body>
+</html>

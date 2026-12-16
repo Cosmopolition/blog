@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Seven games. One at a time."
+description: "Eight games. One at a time."
 ---
 
-Seven games are published. An eighth one starts when the seventh has earned the
+Eight games are published. A ninth one starts when the eighth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -20,6 +20,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Cut** means you make a mark in a folded sheet and let the fold repeat it.
 **Shoot** means you load something into a gun and fire it away.
 **Sort** means you put mixed pieces back where they belong, one at a time.
+**Remember** means you watch a pattern of lights and play it back from memory.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
