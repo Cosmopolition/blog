@@ -1,0 +1,31 @@
+baseURL = 'https://tenaday.mingxinwang.com'
+languageCode = 'en-us'
+defaultContentLanguage = 'en'
+title = 'Ten a Day'
+theme = []
+
+# 练习站没有 tag/category —— 关掉，避免生成一堆薄归档页
+disableKinds = ['taxonomy', 'term']
+
+# robots.txt 由 static/ 手工维护
+enableRobotsTXT = false
+
+[params]
+  description = 'A small practice site. Ten questions at a time.'
+  # AdSense 发布商 ID。留空 = 全站不输出任何广告代码。
+  # 面向儿童的站是否/如何放广告待核（家庭友好政策），v1 不放。
+  adsense_pubID = ''
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+
+[outputs]
+  home = ['HTML', 'SITEMAP']
+  page = ['HTML']
+  section = ['HTML']
+
+[sitemap]
+  changefreq = 'weekly'
+  priority = 0.5
+  filename = 'sitemap.xml'

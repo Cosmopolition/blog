@@ -1,0 +1,11 @@
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="/" aria-label="Ten a Day home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      Ten a Day
+    </a>
+    {{- with .Params.head_link }}
+    <a class="head-link" href="{{ .href }}">{{ .label }}</a>
+    {{- end }}
+  </div>
+</header>

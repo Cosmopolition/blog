@@ -1,0 +1,19 @@
+# tenaday.mingxinwang.com
+# 放行 Google 搜索与广告爬虫（广告位留空时页面不输出广告代码，爬虫规则照留）。
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: adsbot-google
+Allow: /
+
+User-agent: mediapartners-google
+Allow: /
+
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
+Sitemap: https://tenaday.mingxinwang.com/sitemap.xml

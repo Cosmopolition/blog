@@ -1,0 +1,89 @@
+{{- define "main" -}}
+<section class="hero" aria-labelledby="page-title">
+  <div class="wrap">
+    {{- with .Params.tag }}
+    <p class="tag">{{ . }}</p>
+    {{- end }}
+    <h1 id="page-title">{{ .Title }}</h1>
+    {{- with .Params.sub }}
+    <p class="sub">{{ . }}</p>
+    {{- end }}
+  </div>
+
+  <div class="stagewrap" id="game">
+    <div class="stage" id="stage" data-state="ready">
+      <div class="play">
+        <div class="stage-top">
+          <div class="blocks" id="blocks" aria-hidden="true"></div>
+          <div class="qcount"><span class="qword">Question </span><span id="qNow">1</span> of 10</div>
+        </div>
+        <div class="eq" id="eq">
+          <span id="eqA">7</span><span class="op">×</span><span id="eqB">8</span><span class="op">=</span><span class="ans empty" id="eqAns">?</span>
+        </div>
+        <div class="timer" id="timer" aria-hidden="true"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></div>
+        <div class="pad" id="pad" role="group" aria-label="Answer keypad">
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="back" class="pad-fn" aria-label="Backspace">Back</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" data-k="check" class="pad-ok">Check</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite">Tap a number to start the clock.</p>
+      </div>
+      <div class="done">
+        <p class="done-kicker">Round complete</p>
+        <p class="done-score"><span id="scoreNum">0</span><span class="of">/10</span></p>
+        <p class="done-msg" id="doneMsg"></p>
+        <p class="done-missed" id="doneMissed"></p>
+        <button type="button" class="again" id="again">Play another ten</button>
+      </div>
+    </div>
+    <p class="stage-note">One minute. One round. Ten little blocks.</p>
+    <noscript><p class="stage-note">This game needs JavaScript to run. Nothing is sent anywhere.</p></noscript>
+  </div>
+
+  <ul class="assure">
+    <li><i aria-hidden="true"></i>No account</li>
+    <li><i aria-hidden="true"></i>No install</li>
+    <li><i aria-hidden="true"></i>Progress stays on this device</li>
+  </ul>
+</section>
+
+<section class="tables" id="tables" aria-labelledby="tables-title">
+  <h2 id="tables-title">144 facts, one tile each.</h2>
+  <p>Every fact you get right fills its tile — both ways round. It stays in this browser, so there is no sign-in to lose.</p>
+  <p class="lit-line"><span id="litCount">0</span> of 144 facts lit</p>
+  <button type="button" class="reset" id="reset">Reset progress</button>
+  <div class="boardwrap">
+    <div class="grid" id="grid" role="img" aria-label="A 12 by 12 multiplication table made of tiles. Coloured tiles are facts you have answered correctly."></div>
+  </div>
+</section>
+
+<section class="grown" id="grownups" aria-labelledby="grown-title">
+  <h2 id="grown-title">For grown-ups</h2>
+  <div class="grown-cols">
+    <div class="gcol">
+      <h3>What it practices</h3>
+      <p>Grade 3 multiplication facts — all products of two one-digit numbers from memory, and times tables 1–12.</p>
+    </div>
+    <div class="gcol">
+      <h3>How a round works</h3>
+      <p>Ten questions, six seconds each, about one minute. Short and low-pressure: fluency grows from small, frequent practice.</p>
+    </div>
+    <div class="gcol">
+      <h3>What it keeps</h3>
+      <p>Nothing leaves this browser. No account, no email, no tracking; progress is stored on this device only.</p>
+    </div>
+  </div>
+  <p class="uk">UK parents: the six-second pace matches the Year 4 Multiplication Tables Check.</p>
+</section>
+
+<script src="/js/multiplication-facts.js" defer></script>
+{{- end -}}

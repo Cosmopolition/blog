@@ -1,0 +1,35 @@
+{{- define "main" -}}
+
+<section class="home-hero">
+  <div class="wrap">
+    <p class="tag">K–Grade 3 · Math facts</p>
+    <h1 class="home-title">Ten questions at a time.</h1>
+    <p class="sub">A small practice site. No account, no install, nothing to sign up for.</p>
+  </div>
+</section>
+
+<section class="home-games" aria-labelledby="games-title">
+  <div class="wrap">
+    <h2 id="games-title" class="home-h2">One game so far</h2>
+    <a class="game-card" href="/multiplication-facts/">
+      <span class="game-card-tag">Times tables 1–12</span>
+      <span class="game-card-title">Multiplication Facts</span>
+      <span class="game-card-body">Ten questions a day, one minute at a time. Every fact you get right lights one tile on the 144-tile board.</span>
+      <span class="game-card-go">Play a round</span>
+    </a>
+    <ul class="assure">
+      <li><i aria-hidden="true"></i>No account</li>
+      <li><i aria-hidden="true"></i>No install</li>
+      <li><i aria-hidden="true"></i>Progress stays on this device</li>
+    </ul>
+  </div>
+</section>
+
+<section class="grown home-note" aria-labelledby="what-title">
+  <h2 id="what-title">What this is</h2>
+  <div class="home-prose">
+    {{ .Content }}
+  </div>
+</section>
+
+{{- end -}}
