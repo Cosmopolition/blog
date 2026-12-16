@@ -29,6 +29,6 @@ grown:
   - title: "How a round works"
     body: "Ten questions, six seconds each, about one minute. Choose a level from Within 5 up to Within 20; Make ten drills just the pairs that make ten."
   - title: "What it keeps"
-    body: "Nothing leaves this browser. No account, no email, no tracking; progress is stored on this device only."
+    body: "Progress never leaves this browser. No account, no email, no ads; answers stay on this device. Page views are counted without cookies (see Privacy)."
 uk_line: "UK parents: the Within 10 and Within 20 levels cover the addition facts children meet in Key Stage 1 (Years 1 and 2)."
 ---

@@ -1,15 +1,19 @@
 # Cloudflare Pages header rules — Hugo copies this file to /public/_headers.
 # Docs: https://developers.cloudflare.com/pages/configuration/headers/
 #
-# The site is fully self-contained (self-hosted fonts, one CSS, one JS, no
-# third-party requests), so the CSP can stay at 'self' with nothing else.
+# The site's own assets (fonts, CSS, JS, images) all come from this host.
+# Two external origins are allowed, both for Cloudflare Web Analytics, whose
+# beacon script Cloudflare injects into every page on the live domain:
+#   script-src  https://static.cloudflareinsights.com
+#   connect-src https://cloudflareinsights.com
+# That is the only outside code the site permits.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Font files never change once shipped — cache them for a year.
 /fonts/*

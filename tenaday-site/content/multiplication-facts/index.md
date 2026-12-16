@@ -20,6 +20,6 @@ grown:
   - title: "How a round works"
     body: "Ten questions, six seconds each, about one minute. Short and low-pressure: fluency grows from small, frequent practice."
   - title: "What it keeps"
-    body: "Nothing leaves this browser. No account, no email, no tracking; progress is stored on this device only."
+    body: "Progress never leaves this browser. No account, no email, no ads; answers stay on this device. Page views are counted without cookies (see Privacy)."
 uk_line: "UK parents: the six-second pace matches the Year 4 Multiplication Tables Check."
 ---

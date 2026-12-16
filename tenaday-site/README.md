@@ -1,8 +1,9 @@
 # Ten a Day
 
 Source for `tenaday.mingxinwang.com` — a small practice site for K–Grade 3
-math facts. Hugo site with its own layouts (no theme). Fonts are self-hosted;
-the pages make no third-party requests.
+math facts. Hugo site with its own layouts (no theme). Fonts are self-hosted.
+The only third-party request is Cloudflare Web Analytics, whose cookieless
+beacon script Cloudflare injects into pages on the live domain.
 
 ## Build locally
 
@@ -31,8 +32,10 @@ Also add `tenaday-site/*` to the Exclude paths of the root blog project (its
 Include is `*`), so blog builds do not run on every change here.
 
 In-repo Cloudflare config: `static/_headers` (Hugo copies it to
-`public/_headers`) sets security headers, a `'self'`-only Content Security
-Policy, and a one-year immutable cache on `/fonts/*`.
+`public/_headers`) sets security headers, a Content Security Policy that
+allows only the site itself plus the Cloudflare Web Analytics beacon
+(`static.cloudflareinsights.com` for script, `cloudflareinsights.com` for
+reporting), and a one-year immutable cache on `/fonts/*`.
 
 Ads are off in v1 (`adsense_pubID` is empty in `hugo.toml`), so there is no
 `ads.txt` yet.
