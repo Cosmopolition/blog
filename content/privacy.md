@@ -4,7 +4,7 @@ url: "/privacy/"
 description: "本站会向哪些第三方发起请求、会不会用 Cookie，以及你可以如何控制它。"
 summary: "本站会向哪些第三方发起请求、会不会用 Cookie，以及你可以如何控制它。"
 layout: "page"
-date: 2026-12-11
+date: 2026-12-17
 ---
 
 ## 这是谁的站
@@ -28,6 +28,7 @@ date: 2026-12-11
 |---|---|---|
 | Cloudflare | 每次访问 | 托管页面、分发流量、记录访问日志 |
 | Google Fonts（fonts.googleapis.com / fonts.gstatic.com） | 每个页面 | 加载字体，向 Google 的服务器发送请求，Google 会看到你的 IP 与 User-Agent |
+| Google AdSense（pagead2.googlesyndication.com 等） | 每个页面加载脚本，文章页底部展示广告 | 加载广告脚本、选择并衡量广告，可能写入 cookie，Google 会看到你的 IP 与浏览器信息 |
 | ImgBB（i.ibb.co） | 部分带图的文章 | 加载文章配图，ImgBB 会看到你的 IP |
 | giscus.app / github.com | 文章页底部 | 加载评论组件，GitHub 会看到你的 IP，可能写入 cookie |
 
@@ -35,13 +36,11 @@ date: 2026-12-11
 
 ## 关于广告与 Cookie
 
-**本站目前没有投放任何广告。**
-
-后续本站计划通过 **Google AdSense** 展示第三方广告。启用后：
+本站通过 **Google AdSense** 展示第三方广告：每个页面都会加载 Google 的广告脚本，文章正文末尾有一个广告位。广告位在正文之后，不会盖住文章内容。
 
 - Google 及参与广告交易的第三方可能使用 **Cookie 或类似的本地存储**（包括 DoubleClick Cookie）来投放广告、防止广告欺诈并衡量广告效果；
 - 你看到的个性化广告，可能基于你此前访问过本站或其他网站的情况；
-- 你可以随时在浏览器设置里清除或屏蔽 Cookie，也可以在 [Google 广告设置](https://adssettings.google.com/) 中关闭个性化广告。
+- 你可以随时在浏览器设置里清除或屏蔽 Cookie，也可以在 [Google 广告设置](https://adssettings.google.com/) 中关闭个性化广告；拒绝或清除 Cookie 不影响你阅读本站文章。
 
 ## 儿童隐私
 
@@ -55,4 +54,4 @@ date: 2026-12-11
 
 政策变化时，我会更新本页并修改下方的更新日期。
 
-最后更新：2026 年 12 月 11 日
+最后更新：2026 年 12 月 17 日
