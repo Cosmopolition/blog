@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
 <title>Daily Sort</title>
 <meta name="theme-color" content="#F4EFE5">
 <style>
@@ -236,10 +241,10 @@ html.in-frame .top-right{margin-right:46px}
             <rect x="3" y="13" width="8" height="7" rx="2" fill="#C77E6E" stroke="#36322B" stroke-width="1.6"/>
             <rect x="13" y="13" width="8" height="7" rx="2" fill="#7D9CC0" stroke="#36322B" stroke-width="1.6"/>
           </svg>
-          Daily Sort
+          <span data-i18n="brand">Daily Sort</span>
         </h1>
         <div class="top-right">
-          <span class="pill" id="streakPill" hidden title="Day streak">
+          <span class="pill" id="streakPill" hidden title="Day streak" data-i18n-title="streak">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5a4 4 0 0 0 8 0c0-1.3-.5-2.5-1.3-3.4-.2 1.2-.8 2-1.6 2.5.5-2.9-.1-6.4-.5-10z" fill="#D98A4B"/><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5c0 .6.1 1.1.3 1.6C9 13 10.6 11 12 9.2c.7-.9 1-2.6.6-6.6z" fill="#E9B458"/></svg>
             <span id="streakN">0</span>
           </span>
@@ -253,12 +258,12 @@ html.in-frame .top-right{margin-right:46px}
       <div class="progress-track" aria-hidden="true"><div id="progressFill"></div></div>
     </header>
 
-    <div id="trays" aria-label="Sorting trays"></div>
+    <div id="trays" aria-label="Sorting trays" data-i18n-aria="trays"></div>
 
-    <section id="box" aria-label="Box of pieces to sort">
+    <section id="box" aria-label="Box of pieces to sort" data-i18n-aria="box">
       <div id="boxHead">
         <span id="boxTitle">Today's box</span>
-        <span id="boxHint">Drag each piece home</span>
+        <span id="boxHint" data-i18n="boxHint">Drag each piece home</span>
       </div>
       <div id="looseLayer"></div>
     </section>
@@ -270,13 +275,13 @@ html.in-frame .top-right{margin-right:46px}
 
     <div id="result" hidden role="dialog" aria-modal="false" aria-labelledby="resTitle">
       <div class="res-card">
-        <div class="res-stamp">SORTED</div>
+        <div class="res-stamp" data-i18n="stamp">SORTED</div>
         <h2 id="resTitle">Daily Sort #1</h2>
         <p id="resSub">Today's box is back in order.</p>
         <div class="res-stats">
-          <div class="res-stat" id="statTime"><b id="resTime">0:00</b><span>time</span></div>
-          <div class="res-stat" id="statPieces"><b>16/16</b><span>pieces</span></div>
-          <div class="res-stat" id="statStreak"><b id="resStreak">1</b><span>day streak</span></div>
+          <div class="res-stat" id="statTime"><b id="resTime">0:00</b><span data-i18n="statTime">time</span></div>
+          <div class="res-stat" id="statPieces"><b>16/16</b><span data-i18n="statPieces">pieces</span></div>
+          <div class="res-stat" id="statStreak"><b id="resStreak">1</b><span data-i18n="statStreak">day streak</span></div>
         </div>
         <div class="res-share">
           <code id="shareText">Daily Sort #1 · 0:00 · 16/16</code>
@@ -284,11 +289,11 @@ html.in-frame .top-right{margin-right:46px}
         </div>
         <div class="res-actions">
           <button id="againBtn" type="button" class="btn primary">Free sort →</button>
-          <button id="closeRes" type="button" class="btn ghost">Close</button>
+          <button id="closeRes" type="button" class="btn ghost" data-i18n="close">Close</button>
         </div>
         <p class="res-note">
           <span id="resCountdown"></span>
-          <button id="todayLink" type="button" hidden>Go to today's box</button>
+          <button id="todayLink" type="button" hidden data-i18n="todayLink">Go to today's box</button>
         </p>
       </div>
     </div>
@@ -325,6 +330,7 @@ html.in-frame .top-right{margin-right:46px}
 
   var REDUCE = false;
   try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
 
   /* ------------------------------------------------------------------ *
    *  SVG drawings (64 x 64 viewBox; ink outline on everything)
@@ -723,7 +729,7 @@ html.in-frame .top-right{margin-right:46px}
 
   function fmtDate(s) {
     try {
-      return parseYMD(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      return parseYMD(s).toLocaleDateString(LANG === 'zh' ? 'zh-CN' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     } catch (e) { return s; }
   }
 
@@ -1074,7 +1080,7 @@ html.in-frame .top-right{margin-right:46px}
   function paintSoundBtn() {
     elSoundBtn.innerHTML = S.sound ? ICON_ON : ICON_OFF;
     elSoundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    elSoundBtn.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+    elSoundBtn.setAttribute('aria-label', S.sound ? (LANG === 'zh' ? '声音：开' : 'Sound on') : (LANG === 'zh' ? '声音：关' : 'Sound off'));
   }
 
   function updateStreakPill() {
@@ -1082,7 +1088,7 @@ html.in-frame .top-right{margin-right:46px}
     if (n > 0) {
       elStreakPill.hidden = false;
       elStreakN.textContent = String(n);
-      elStreakPill.setAttribute('aria-label', n + '-day streak');
+      elStreakPill.setAttribute('aria-label', LANG === 'zh' ? '连续 ' + n + ' 天' : n + '-day streak');
     } else {
       elStreakPill.hidden = true;
     }
@@ -1096,19 +1102,23 @@ html.in-frame .top-right{margin-right:46px}
     return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
   }
 
+  function nextBoxText() {
+    return LANG === 'zh' ? '下一箱还有 ' + countdownText() : 'Next box in ' + countdownText();
+  }
+
   function renderFooter() {
     if (S.mode === 'daily') {
-      elModeBtn.textContent = 'Free sort →';
-      elModeBtn.setAttribute('aria-label', 'Play a free sort box');
+      elModeBtn.textContent = LANG === 'zh' ? '自由整理 →' : 'Free sort →';
+      elModeBtn.setAttribute('aria-label', LANG === 'zh' ? '玩一箱自由整理' : 'Play a free sort box');
       if (hasDay(todayStr())) {
-        elFootNote.textContent = 'Next box in ' + countdownText();
+        elFootNote.textContent = nextBoxText();
       } else {
-        elFootNote.textContent = 'Same box for everyone today';
+        elFootNote.textContent = LANG === 'zh' ? '今天所有人都是这一箱' : 'Same box for everyone today';
       }
     } else {
-      elModeBtn.textContent = 'Today\u2019s box →';
-      elModeBtn.setAttribute('aria-label', "Go back to today's box");
-      elFootNote.textContent = 'Random box \u00B7 sort as many as you like';
+      elModeBtn.textContent = LANG === 'zh' ? '今天的箱子 →' : 'Today\u2019s box →';
+      elModeBtn.setAttribute('aria-label', LANG === 'zh' ? '回到今天的箱子' : "Go back to today's box");
+      elFootNote.textContent = LANG === 'zh' ? '随机一箱 · 想整理多少箱都行' : 'Random box \u00B7 sort as many as you like';
     }
     if (!elResult.hidden) renderResultNote();
   }
@@ -1116,7 +1126,7 @@ html.in-frame .top-right{margin-right:46px}
   function renderResultNote() {
     if (S.mode === 'daily') {
       elResCountdown.hidden = false;
-      elResCountdown.textContent = 'Next box in ' + countdownText();
+      elResCountdown.textContent = nextBoxText();
       elTodayLink.hidden = true;
     } else {
       elResCountdown.hidden = true;
@@ -1126,10 +1136,10 @@ html.in-frame .top-right{margin-right:46px}
 
   function tick() {
     if (S.mode === 'daily' && hasDay(todayStr()) && !(!elResult.hidden)) {
-      elFootNote.textContent = 'Next box in ' + countdownText();
+      elFootNote.textContent = nextBoxText();
     }
     if (!elResult.hidden && S.mode === 'daily') {
-      elResCountdown.textContent = 'Next box in ' + countdownText();
+      elResCountdown.textContent = nextBoxText();
     }
   }
 
@@ -1152,7 +1162,7 @@ html.in-frame .top-right{margin-right:46px}
       tray.style.setProperty('--tcs', style.soft);
       tray.dataset.cat = String(ci);
       tray.setAttribute('role', 'group');
-      tray.setAttribute('aria-label', cat.name + ', tray ' + (ci + 1) + ', 0 of ' + PER_CAT + ' sorted');
+      tray.setAttribute('aria-label', trayAriaFor(cat, ci, 0));
 
       var head = document.createElement('div');
       head.className = 'tray-head';
@@ -1161,7 +1171,7 @@ html.in-frame .top-right{margin-right:46px}
       ico.innerHTML = iconSVG(cat.icon, style.c, 0);
       var nm = document.createElement('span');
       nm.className = 'tray-name';
-      nm.textContent = cat.name;
+      nm.textContent = catName(cat);
       var cnt = document.createElement('span');
       cnt.className = 'tray-count';
       cnt.textContent = '0/' + PER_CAT;
@@ -1206,7 +1216,7 @@ html.in-frame .top-right{margin-right:46px}
       piece.style.zIndex = String(it.z);
       piece.style.transform = 'rotate(' + it.rot + 'deg)';
       piece.innerHTML = iconSVG(cat.icon, it.color, it.variant);
-      piece.setAttribute('aria-label', 'Piece \u2014 belongs in ' + cat.name);
+      piece.setAttribute('aria-label', pieceAria(cat));
       piece.addEventListener('pointerdown', onPieceDown);
       elLoose.appendChild(piece);
       it.el = piece;
@@ -1238,16 +1248,12 @@ html.in-frame .top-right{margin-right:46px}
     elLoose.innerHTML = '';
     dragLayer.innerHTML = '';
     elBox.classList.remove('hinted');
-    elBoxTitle.textContent = (mode === 'daily' ? "Today's box" : 'Free box') + ' \u00B7 ' + S.theme.name;
-    if (mode === 'daily') {
-      elBoxLabel.textContent = 'Box #' + S.dayNum + ' \u00B7 ' + fmtDate(S.dateStr) + (hasDay(S.dateStr) ? ' \u00B7 done \u2713' : '');
-    } else {
-      elBoxLabel.textContent = 'Free sort';
-    }
+    elBoxTitle.textContent = (mode === 'daily' ? (LANG === 'zh' ? '今天的箱子' : "Today's box") : (LANG === 'zh' ? '自由整理' : 'Free box')) + ' \u00B7 ' + themeName(S.theme);
+    elBoxLabel.textContent = boxLabelText();
     elProgressLabel.textContent = '0 / ' + TOTAL;
     elProgressFill.style.width = '0%';
     elResult.hidden = true;
-    elCopyBtn.textContent = 'Copy';
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
 
     buildTrays(S.theme);
     buildLoose(S.items, S.theme);
@@ -1284,7 +1290,7 @@ html.in-frame .top-right{margin-right:46px}
       markStarted();
       ensureAudio();
       var cat = S.theme.cats[it.cat];
-      announce('Selected piece. It belongs in ' + cat.name + '. Press 1 to 4, or tap its tray.');
+      announce(LANG === 'zh' ? '已拿起一件。它属于' + catName(cat) + '。按 1 到 4，或者点托盘。' : 'Selected piece. It belongs in ' + cat.name + '. Press 1 to 4, or tap its tray.');
     }
   }
 
@@ -1512,8 +1518,7 @@ html.in-frame .top-right{margin-right:46px}
     S.sorted++;
     updateProgress();
     tray.countEl.textContent = S.trayFilled[catIdx] + '/' + PER_CAT;
-    tray.el.setAttribute('aria-label',
-      S.theme.cats[catIdx].name + ', tray ' + (catIdx + 1) + ', ' + S.trayFilled[catIdx] + ' of ' + PER_CAT + ' sorted');
+    tray.el.setAttribute('aria-label', trayAriaFor(S.theme.cats[catIdx], catIdx, S.trayFilled[catIdx]));
     elBox.classList.add('hinted');
 
     var slotRect = slot.getBoundingClientRect();
@@ -1550,7 +1555,7 @@ html.in-frame .top-right{margin-right:46px}
         }
         window.setTimeout(function () { if (round === S.round) sTrayDone(catIdx); }, 110);
         burst(slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2, 12, colors, 1.35);
-        announce(cat.name + ' tray complete.');
+        announce(LANG === 'zh' ? catName(cat) + '托盘装满了。' : cat.name + ' tray complete.');
       }
       if (S.sorted === TOTAL) finishBox();
     });
@@ -1566,7 +1571,7 @@ html.in-frame .top-right{margin-right:46px}
     if (S.mode === 'daily') {
       if (!hasDay(S.dateStr)) S.store.days[S.dateStr] = Math.max(1, Math.round(S.elapsed / 1000));
       saveStore();
-      elBoxLabel.textContent = 'Box #' + S.dayNum + ' \u00B7 ' + fmtDate(S.dateStr) + ' \u00B7 done \u2713';
+      elBoxLabel.textContent = boxLabelText();
     }
     updateStreakPill();
     renderFooter();
@@ -1585,24 +1590,28 @@ html.in-frame .top-right{margin-right:46px}
       var cur = S.round;
       if (cur === S.round) showResult();
     }, REDUCE ? 120 : 680);
-    announce('All 16 pieces sorted.');
+    announce(LANG === 'zh' ? '16 件全部整理好了。' : 'All 16 pieces sorted.');
   }
 
-  function showResult() {
+  function paintResult() {
     var isDaily = S.mode === 'daily';
     var t = fmtTime(S.elapsed);
     var streak = streakCount();
-    elResTitle.textContent = isDaily ? 'Daily Sort #' + S.dayNum : 'Free box sorted';
-    elResSub.textContent = isDaily ? "Today's box is back in order." : S.theme.name + ' is sorted.';
+    elResTitle.textContent = isDaily ? ((LANG === 'zh' ? '每日整理 #' : 'Daily Sort #') + S.dayNum) : (LANG === 'zh' ? '自由整理完成' : 'Free box sorted');
+    elResSub.textContent = isDaily ? (LANG === 'zh' ? '今天的箱子恢复整齐了。' : "Today's box is back in order.") : (LANG === 'zh' ? themeName(S.theme) + '整理好了。' : S.theme.name + ' is sorted.');
     elResTime.textContent = t;
     elResStreak.textContent = String(streak);
     elStatStreak.hidden = !isDaily;
     elShareText.textContent = isDaily
       ? 'Daily Sort #' + S.dayNum + ' \u00B7 ' + t + ' \u00B7 16/16'
       : 'Daily Sort \u00B7 ' + t + ' \u00B7 16/16';
-    elAgainBtn.textContent = isDaily ? 'Free sort \u2192' : 'Another box \u2192';
-    elCopyBtn.textContent = 'Copy';
+    elAgainBtn.textContent = isDaily ? (LANG === 'zh' ? '自由整理 \u2192' : 'Free sort \u2192') : (LANG === 'zh' ? '再来一箱 \u2192' : 'Another box \u2192');
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
     renderResultNote();
+  }
+
+  function showResult() {
+    paintResult();
     elResult.hidden = false;
   }
 
@@ -1613,9 +1622,9 @@ html.in-frame .top-right{margin-right:46px}
   function copyShare() {
     var txt = elShareText.textContent;
     function ok() {
-      elCopyBtn.textContent = 'Copied \u2713';
+      elCopyBtn.textContent = LANG === 'zh' ? '已复制 \u2713' : 'Copied \u2713';
       sClick();
-      window.setTimeout(function () { elCopyBtn.textContent = 'Copy'; }, 1600);
+      window.setTimeout(function () { elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy'; }, 1600);
     }
     function fallback() {
       try {
@@ -1654,6 +1663,90 @@ html.in-frame .top-right{margin-right:46px}
       attemptFromSelection(+e.key - 1);
     }
   }
+
+  /* ------------------------------------------------------------------ *
+   *  Language
+   * ------------------------------------------------------------------ */
+  const STR = {
+    en: {
+      title: 'Daily Sort', brand: 'Daily Sort', trays: 'Sorting trays', box: 'Box of pieces to sort',
+      boxHint: 'Drag each piece home', streak: 'Day streak', stamp: 'SORTED',
+      statTime: 'time', statPieces: 'pieces', statStreak: 'day streak', close: 'Close', todayLink: "Go to today's box"
+    },
+    zh: {
+      title: '每日整理', brand: '每日整理', trays: '分类托盘', box: '待整理的杂物箱',
+      boxHint: '把每件东西送回家', streak: '连续天数', stamp: '整理完毕',
+      statTime: '用时', statPieces: '件', statStreak: '连续天数', close: '关闭', todayLink: '回到今天的箱子'
+    }
+  };
+  const THEME_ZH = { sewing: '针线盒', hardware: '五金抽屉', stationery: '文具盘', fruit: '水果筐', junk: '杂物抽屉', laundry: '洗衣日', retro: '复古数码抽屉', firstaid: '急救盒', kitchen: '厨房抽屉', makeup: '化妆包', christmas: '圣诞礼盒' };
+  const CAT_ZH = {
+    button: '纽扣', spool: '线轴', pin: '别针', patch: '布贴',
+    nut: '螺母', bolt: '螺栓', washer: '垫圈', nail: '钉子',
+    pencil: '铅笔', eraser: '橡皮', clip: '回形针', pushpin: '图钉',
+    apple: '苹果', orange: '橙子', pear: '梨', banana: '香蕉',
+    key: '钥匙', coin: '硬币', battery: '电池', rubberband: '橡皮筋',
+    sock: '袜子', shirt: '衬衫', towel: '毛巾', cap: '帽子',
+    cassette: '磁带', floppy: '软盘', cartridge: '卡带', gamepad: '手柄',
+    bandage: '创可贴', pills: '药片', swab: '棉签', thermometer: '体温计',
+    spoon: '勺子', fork: '叉子', knife: '刀', whisk: '打蛋器',
+    lipstick: '口红', brush: '刷子', compact: '粉饼', nailpolish: '指甲油',
+    ornament: '挂饰', bell: '铃铛', pinecone: '松果', candycane: '拐杖糖'
+  };
+  function themeName(th) { return LANG === 'zh' ? (THEME_ZH[th.id] || th.name) : th.name; }
+  function catName(cat) { return LANG === 'zh' ? (CAT_ZH[cat.icon] || cat.name) : cat.name; }
+  function trayAriaFor(cat, ci, filled) {
+    return LANG === 'zh'
+      ? catName(cat) + '，托盘 ' + (ci + 1) + '，已放 ' + filled + ' / ' + PER_CAT + ' 件'
+      : cat.name + ', tray ' + (ci + 1) + ', ' + filled + ' of ' + PER_CAT + ' sorted';
+  }
+  function pieceAria(cat) {
+    return LANG === 'zh' ? '一件东西——属于' + catName(cat) : 'Piece \u2014 belongs in ' + cat.name;
+  }
+  function boxLabelText() {
+    if (S.mode === 'daily') {
+      return (LANG === 'zh' ? '第 ' + S.dayNum + ' 箱 \u00B7 ' : 'Box #' + S.dayNum + ' \u00B7 ') + fmtDate(S.dateStr) + (hasDay(S.dateStr) ? (LANG === 'zh' ? ' \u00B7 已完成 \u2713' : ' \u00B7 done \u2713') : '');
+    }
+    return LANG === 'zh' ? '自由整理' : 'Free sort';
+  }
+  function repaintDynamic() {
+    if (!S.theme) return;
+    elBoxTitle.textContent = (S.mode === 'daily' ? (LANG === 'zh' ? '今天的箱子' : "Today's box") : (LANG === 'zh' ? '自由整理' : 'Free box')) + ' \u00B7 ' + themeName(S.theme);
+    elBoxLabel.textContent = boxLabelText();
+    S.trayEls.forEach(function (tr, ci) {
+      var cat = S.theme.cats[ci]; if (!cat) return;
+      var nm = tr.el.querySelector('.tray-name');
+      if (nm) nm.textContent = catName(cat);
+      tr.el.setAttribute('aria-label', trayAriaFor(cat, ci, S.trayFilled[ci]));
+    });
+    (S.items || []).forEach(function (it) {
+      if (it.el && S.theme.cats[it.cat]) it.el.setAttribute('aria-label', pieceAria(S.theme.cats[it.cat]));
+    });
+    if (!elResult.hidden) paintResult();
+  }
+  function applyLang(next) {
+    if (next === 'zh' || next === 'en') LANG = next;
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+    document.title = STR[LANG].title;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      el.title = STR[LANG][el.getAttribute('data-i18n-title')];
+    });
+    paintSoundBtn();
+    updateStreakPill();
+    renderFooter();
+    repaintDynamic();
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (d && d.type === 'daily-sort-lang') applyLang(d.lang);
+  });
 
   /* ------------------------------------------------------------------ *
    *  Wiring
@@ -1708,6 +1801,7 @@ html.in-frame .top-right{margin-right:46px}
   paintSoundBtn();
   resizeScreen();
   newRound('daily');
+  applyLang();
   window.setInterval(tick, 1000);
 
   /* expose a tiny hook for the site's own smoke tests (not used by gameplay) */

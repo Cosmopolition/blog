@@ -7,7 +7,7 @@
 <script>
 /* 语言在画第一帧之前定下来：英文访客不会先看到中文再被 JS 换掉。
    键和详情页（父页面）、游戏里的切换按钮共用同一个。 */
-(function(){var l=null;try{l=localStorage.getItem('sugar_shell_lang')}catch(e){}
+(function(){var l=null;try{l=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
 if(l!=='zh'&&l!=='en')l=/^zh/i.test(navigator.language||'')?'zh':'en';
 document.documentElement.lang=l==='zh'?'zh-CN':'en';
 document.documentElement.setAttribute('data-lang',l);})();

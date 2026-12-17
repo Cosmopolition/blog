@@ -4,8 +4,8 @@
     <span class="mark-name">{{ site.Title }}</span>
   </a>
   <nav class="site-nav" aria-label="Primary">
-    <a href="/games/"{{ if eq .Section "games" }} aria-current="page"{{ end }}>Games</a>
-    <a href="/about/"{{ if eq .RelPermalink "/about/" }} aria-current="page"{{ end }}>About</a>
-    <a href="/contact/"{{ if eq .RelPermalink "/contact/" }} aria-current="page"{{ end }}>Contact</a>
+    <a href="/games/"{{ if eq .Section "games" }} aria-current="page"{{ end }}><span data-lang-block="en">Games</span><span class="lang-inline" data-lang-block="zh">游戏</span></a>
+    <a href="/about/"{{ if eq .RelPermalink "/about/" }} aria-current="page"{{ end }}><span data-lang-block="en">About</span><span class="lang-inline" data-lang-block="zh">关于</span></a>
+    <a href="/contact/"{{ if eq .RelPermalink "/contact/" }} aria-current="page"{{ end }}><span data-lang-block="en">Contact</span><span class="lang-inline" data-lang-block="zh">联系</span></a>
   </nav>
 </header>

@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
 <title>Cornhole</title>
 <style>
   *,*::before,*::after{box-sizing:border-box}
@@ -118,11 +123,11 @@
 <body>
 <div class="wrap">
   <div class="stage" id="stage">
-    <canvas id="c" aria-label="A cornhole board on a back lawn at dusk. Drag up and release to toss a bean bag toward the hole."></canvas>
+    <canvas id="c" aria-label="A cornhole board on a back lawn at dusk. Drag up and release to toss a bean bag toward the hole." data-i18n-aria="canvas"></canvas>
 
     <div class="hud">
       <div class="topbar">
-        <div class="brand"><i></i>Cornhole</div>
+        <div class="brand"><i></i><span data-i18n="brand">Cornhole</span></div>
         <div class="tr">
           <span class="chip streak" id="streakPill" hidden></span>
           <button class="iconbtn" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true">
@@ -135,16 +140,16 @@
         </div>
       </div>
 
-      <div class="modes" role="group" aria-label="Mode">
-        <button class="mode on" id="modeDaily" type="button" aria-pressed="true">Daily #1</button>
-        <button class="mode" id="modePractice" type="button" aria-pressed="false">Practice</button>
+      <div class="modes" role="group" aria-label="Mode" data-i18n-aria="mode">
+        <button class="mode on" id="modeDaily" type="button" aria-pressed="true" data-i18n="daily">Daily #1</button>
+        <button class="mode" id="modePractice" type="button" aria-pressed="false" data-i18n="practice">Practice</button>
       </div>
 
-      <div class="hint" id="hint">Drag up, release to toss</div>
+      <div class="hint" id="hint" data-i18n="hint">Drag up, release to toss</div>
 
       <div class="bottom">
         <div class="bagline" id="bagCount">Bag 1 of 4</div>
-        <button class="textbtn" id="resetBtn" type="button">Start over</button>
+        <button class="textbtn" id="resetBtn" type="button" data-i18n="reset">Start over</button>
       </div>
     </div>
 
@@ -158,12 +163,12 @@
         <div class="card-sub" id="cardSub">1 on the board · 0 off the board</div>
         <div class="shareline" id="shareLine">Cornhole #1 · 3/4 in the hole</div>
         <div class="card-actions">
-          <button class="btn ghost" id="copyBtn" type="button">Copy result</button>
-          <button class="btn solid" id="againBtn" type="button">Throw again</button>
+          <button class="btn ghost" id="copyBtn" type="button" data-i18n="copy">Copy result</button>
+          <button class="btn solid" id="againBtn" type="button" data-i18n="again">Throw again</button>
         </div>
         <div class="card-foot">
           <span id="cardFoot"></span>
-          <button class="linkbtn" id="closeBtn" type="button">Close</button>
+          <button class="linkbtn" id="closeBtn" type="button" data-i18n="close">Close</button>
         </div>
       </div>
     </div>
@@ -177,6 +182,8 @@
 'use strict';
 
 if (window.parent !== window) document.documentElement.classList.add('embedded');
+let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+
 
 /* ── 逻辑画布 540×960 (9:16) ───────────────────────────────────────── */
 const W = 540, H = 960;
@@ -587,7 +594,7 @@ let BOARD_GEO = null;
 function applySoundUI() {
   soundBtn.classList.toggle('muted', !soundOn);
   soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-  soundBtn.setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+  soundBtn.setAttribute('aria-label', soundOn ? (LANG === 'zh' ? '声音：开' : 'Sound on') : (LANG === 'zh' ? '声音：关' : 'Sound off'));
 }
 applySoundUI();
 
@@ -610,19 +617,21 @@ function activeWindIdx() {
 function activeWind() { return state.winds[activeWindIdx()] || 0; }
 
 function updateBagline() {
-  if (state.phase === 'done') { bagCountEl.textContent = 'Inning over'; return; }
-  bagCountEl.textContent = 'Bag ' + Math.min(4, state.thrown + 1) + ' of 4';
+  const n = Math.min(4, state.thrown + 1);
+  if (state.phase === 'done') { bagCountEl.textContent = LANG === 'zh' ? '这一轮结束' : 'Inning over'; return; }
+  bagCountEl.textContent = LANG === 'zh' ? ('第 ' + n + ' 包 / 共 4 包') : ('Bag ' + n + ' of 4');
 }
 
 function updatePills() {
-  modeDaily.textContent = 'Daily #' + state.dayNo;
+  modeDaily.textContent = (LANG === 'zh' ? '每日 #' : 'Daily #') + state.dayNo;
+  modePractice.textContent = LANG === 'zh' ? '练习' : 'Practice';
   modeDaily.classList.toggle('on', state.mode === 'daily');
   modePractice.classList.toggle('on', state.mode === 'practice');
   modeDaily.setAttribute('aria-pressed', state.mode === 'daily' ? 'true' : 'false');
   modePractice.setAttribute('aria-pressed', state.mode === 'practice' ? 'true' : 'false');
   if ((save.streak || 0) >= 2) {
     streakPill.hidden = false;
-    streakPill.textContent = save.streak + '-day streak';
+    streakPill.textContent = LANG === 'zh' ? ('连续 ' + save.streak + ' 天') : (save.streak + '-day streak');
   } else {
     streakPill.hidden = true;
   }
@@ -651,7 +660,7 @@ function launch(aim) {
   sfx.whoosh();
   hint.classList.add('off');
   updateBagline();
-  say(state.thrown < 4 ? 'Bag ' + (state.thrown + 1) + ' next' : 'Last bag');
+  say(state.thrown < 4 ? (LANG === 'zh' ? '下一包：第 ' + (state.thrown + 1) + ' 包' : 'Bag ' + (state.thrown + 1) + ' next') : (LANG === 'zh' ? '最后一包' : 'Last bag'));
 }
 
 /* ── 物理 ──────────────────────────────────────────────────────────── */
@@ -663,9 +672,9 @@ function capture(b) {
   const hp = proj(HOLE.x, HOLE.z, boardY(HOLE.z));
   const knocked = !!b.knocked;
   state.effects.push({ x: hp.x, y: hp.y, rx: HOLE.r * hp.s, t: 0, dur: 0.55 });
-  state.floats.push({ text: knocked ? 'Knocked in' : 'In the hole', x: hp.x, y: hp.y - 30, t: 0, dur: 1.05 });
+  state.floats.push({ text: LANG === 'zh' ? (knocked ? '撞进洞' : '进洞') : (knocked ? 'Knocked in' : 'In the hole'), x: hp.x, y: hp.y - 30, t: 0, dur: 1.05 });
   sfx.hole();
-  say(knocked ? 'Knocked in!' : 'In the hole!');
+  say(knocked ? (LANG === 'zh' ? '撞进去了！' : 'Knocked in!') : (LANG === 'zh' ? '进洞了！' : 'In the hole!'));
 }
 
 function finishBag(b, outcome) {
@@ -682,7 +691,9 @@ function finishBag(b, outcome) {
   // 只有“刚投出去的那只”落定后才安排下一袋
   if (state.thrown < 4 && b.idx === state.thrown - 1) state.nextBagAt = clock + 0.42;
   const kword = b.knocked && outcome === 'hole';
-  say(outcome === 'hole' ? (kword ? 'Knocked in!' : 'In the hole') : (outcome === 'board' ? 'On the board' : 'Off the board'));
+  say(LANG === 'zh'
+    ? (outcome === 'hole' ? (kword ? '撞进去了！' : '进洞了') : (outcome === 'board' ? '停在板上' : '掉出板外'))
+    : (outcome === 'hole' ? (kword ? 'Knocked in!' : 'In the hole') : (outcome === 'board' ? 'On the board' : 'Off the board')));
 }
 
 function stepBag(b, dt) {
@@ -846,26 +857,36 @@ function hideCard() {
   setTimeout(() => { if (!cardOpen) card.hidden = true; }, 260);
 }
 
-function showCard(h, b, g) {
+function paintCard(h, b, g) {
+  const zh = LANG === 'zh';
   const daily = state.mode === 'daily';
-  cardKicker.textContent = daily ? 'Daily #' + state.dayNo : 'Practice';
-  const titles = { 4: 'All four in the hole', 3: 'Three in the hole', 2: 'Two in the hole', 1: 'One in the hole', 0: 'None this time' };
-  cardTitle.textContent = titles[h] || (h + ' in the hole');
-  cardSub.textContent = b + ' on the board · ' + g + ' off the board';
-  shareText = daily
-    ? 'Cornhole #' + state.dayNo + ' · ' + h + '/4 in the hole'
-    : 'Cornhole · Practice · ' + h + '/4 in the hole';
+  cardKicker.textContent = daily ? ((zh ? '每日 #' : 'Daily #') + state.dayNo) : (zh ? '练习' : 'Practice');
+  const titlesEn = { 4: 'All four in the hole', 3: 'Three in the hole', 2: 'Two in the hole', 1: 'One in the hole', 0: 'None this time' };
+  const titlesZh = { 4: '四包全进洞', 3: '三包进洞', 2: '两包进洞', 1: '一包进洞', 0: '这次都没进' };
+  const titles = zh ? titlesZh : titlesEn;
+  cardTitle.textContent = titles[h] || (zh ? (h + ' 包进洞') : (h + ' in the hole'));
+  cardSub.textContent = zh
+    ? (b + ' 包停在板上 · ' + g + ' 包掉出板外')
+    : (b + ' on the board · ' + g + ' off the board');
+  shareText = zh
+    ? (daily ? '投沙包 #' + state.dayNo : '投沙包 · 练习') + ' · ' + h + '/4 进洞'
+    : (daily ? 'Cornhole #' + state.dayNo : 'Cornhole · Practice') + ' · ' + h + '/4 in the hole';
   shareLine.textContent = shareText;
-  copyBtn.textContent = 'Copy result';
-  againBtn.textContent = daily ? 'Throw again' : 'New inning';
+  copyBtn.textContent = zh ? '复制结果' : 'Copy result';
+  againBtn.textContent = daily ? (zh ? '再投一轮' : 'Throw again') : (zh ? '新一轮' : 'New inning');
+  stamp.textContent = zh ? '四包全进' : 'All four in';
   stamp.hidden = (h !== 4);
   let foot = '';
   if (daily) {
-    if ((save.streak || 0) >= 1) foot = 'Day streak: ' + save.streak;
+    if ((save.streak || 0) >= 1) foot = zh ? ('连续 ' + save.streak + ' 天') : ('Day streak: ' + save.streak);
   } else if ((save.best || 0) > 0) {
-    foot = 'Best inning: ' + save.best + '/4';
+    foot = zh ? ('最好成绩：' + save.best + '/4') : ('Best inning: ' + save.best + '/4');
   }
   cardFoot.textContent = foot;
+}
+function showCard(h, b, g) {
+  state.lastCard = { h: h, b: b, g: g };
+  paintCard(h, b, g);
   card.hidden = false;
   cardOpen = true;
   requestAnimationFrame(() => { if (cardOpen) card.classList.add('show'); });
@@ -894,7 +915,7 @@ function completeRound() {
   showCard(h, b, g);
   updateBagline();
   updatePills();
-  say(h + ' of 4 in the hole');
+  say(LANG === 'zh' ? ('4 包里有 ' + h + ' 包进洞') : (h + ' of 4 in the hole'));
   try {
     window.parent.postMessage({ type: 'game-done', game: 'cornhole', seconds: Math.max(0, Math.round((Date.now() - (state.roundStart || Date.now())) / 1000)) }, '*');
   } catch (e) {}
@@ -910,7 +931,7 @@ function startRound() {
   canvas.classList.remove('aiming');
   hideCard();
   updatePills(); updateBagline();
-  say('Four bags. Drag up and release to toss.');
+  say(LANG === 'zh' ? '四个沙包。往上拖，松手投出。' : 'Four bags. Drag up and release to toss.');
 }
 
 function enterMode() {
@@ -942,7 +963,7 @@ resetBtn.addEventListener('click', () => { ensureAudio(); startRound(); });
 againBtn.addEventListener('click', () => { ensureAudio(); startRound(); });
 closeBtn.addEventListener('click', () => { hideCard(); });
 copyBtn.addEventListener('click', () => {
-  const done = () => { copyBtn.textContent = 'Copied ✓'; setTimeout(() => { copyBtn.textContent = 'Copy result'; }, 1500); };
+  const done = () => { copyBtn.textContent = LANG === 'zh' ? '已复制 ✓' : 'Copied ✓'; setTimeout(() => { copyBtn.textContent = LANG === 'zh' ? '复制结果' : 'Copy result'; }, 1500); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(shareText).then(done).catch(() => fallbackCopy(done));
   } else fallbackCopy(done);
@@ -1446,6 +1467,46 @@ if (state.mode === 'daily' && save.dailyDate === state.today && save.dailyResult
   startRound();
 }
 requestAnimationFrame(frame);
+
+/* ── 语言 ─────────────────────────────────────────────────────────── */
+const STR = {
+  en: {
+    title: 'Cornhole', brand: 'Cornhole', mode: 'Mode', daily: 'Daily #1', practice: 'Practice',
+    canvas: 'A cornhole board on a back lawn at dusk. Drag up and release to toss a bean bag toward the hole.',
+    hint: 'Drag up, release to toss', reset: 'Start over', copy: 'Copy result', again: 'Throw again', close: 'Close',
+    soundOn: 'Sound on', soundOff: 'Sound off'
+  },
+  zh: {
+    title: '投沙包', brand: '投沙包', mode: '模式', daily: '每日 #1', practice: '练习',
+    canvas: '黄昏后院草坪上的投沙包板。往上拖再松手，把沙包投向洞口。',
+    hint: '往上拖，松手投出', reset: '重新开始', copy: '复制结果', again: '再投一轮', close: '关闭',
+    soundOn: '声音：开', soundOff: '声音：关'
+  }
+};
+function applyLang(next) {
+  if (next === 'zh' || next === 'en') LANG = next;
+  document.documentElement.setAttribute('data-lang', LANG);
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = STR[LANG].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+  });
+  applySoundUI();
+  updatePills();
+  updateBagline();
+  if (cardOpen && state.lastCard) paintCard(state.lastCard.h, state.lastCard.b, state.lastCard.g);
+  if (state.phase === 'ready' && state.thrown === 0) {
+    say(LANG === 'zh' ? '四个沙包。往上拖，松手投出。' : 'Four bags. Drag up and release to toss.');
+  }
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.type === 'cornhole-lang') applyLang(d.lang);
+});
+applyLang();
 
 })();
 </script>

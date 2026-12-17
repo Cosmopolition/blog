@@ -7,13 +7,13 @@
 
 {{- /* 有中文副本的页面：语言在画第一帧之前定下来（读该页自己的选择，
        没有就跟着浏览器语言走），避免先闪一下另一种语言。
-       键和游戏本体、页面上的切换按钮共用同一个。 */ -}}
+       键和游戏本体、页面上的切换按钮共用同一个；老键名保留作兼容回退。 */ -}}
 {{- if .Params.bilingual }}
 <script>
 (function () {
-  var KEY = 'sugar_shell_lang';
+  var KEY = 'arcade_lang';
   var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  try { saved = localStorage.getItem(KEY) || localStorage.getItem('sugar_shell_lang'); } catch (e) {}
   var lang = (saved === 'zh' || saved === 'en') ? saved : (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
   var root = document.documentElement;
   root.setAttribute('data-lang', lang);

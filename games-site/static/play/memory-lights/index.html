@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
 <title>Memory Lights</title>
 <meta name="theme-color" content="#15122A">
 <style>
@@ -275,14 +280,14 @@ html.in-frame .top-right{margin-right:46px}
             <circle cx="8.4" cy="15.6" r="3" fill="#6EE7CB"/>
             <circle cx="15.6" cy="15.6" r="3" fill="#9AA8FF"/>
           </svg>
-          Memory Lights
+          <span data-i18n="brand">Memory Lights</span>
         </h1>
         <div class="top-right">
-          <span class="pill pill-streak" id="streakPill" hidden title="Day streak">
+          <span class="pill pill-streak" id="streakPill" hidden title="Day streak" data-i18n-title="streak">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5a4 4 0 0 0 8 0c0-1.3-.5-2.5-1.3-3.4-.2 1.2-.8 2-1.6 2.5.5-2.9-.1-6.4-.5-10z" fill="#D98A4B"/><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5c0 .6.1 1.1.3 1.6C9 13 10.6 11 12 9.2c.7-.9 1-2.6.6-6.6z" fill="#E9B458"/></svg>
             <span id="streakN">0</span>
           </span>
-          <span class="pill pill-best" id="bestPill" hidden title="Best memory span">
+          <span class="pill pill-best" id="bestPill" hidden title="Best memory span" data-i18n-title="best">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="#F5C25B"/></svg>
             <span id="bestN">0</span>
           </span>
@@ -290,27 +295,27 @@ html.in-frame .top-right{margin-right:46px}
         </div>
       </div>
       <div class="tab-row">
-        <div class="tabs" role="tablist" aria-label="Game mode">
-          <button class="tab on" id="tabDaily" type="button" role="tab" aria-selected="true">Daily</button>
-          <button class="tab" id="tabPractice" type="button" role="tab" aria-selected="false">Practice</button>
+        <div class="tabs" role="tablist" aria-label="Game mode" data-i18n-aria="mode">
+          <button class="tab on" id="tabDaily" type="button" role="tab" aria-selected="true" data-i18n="daily">Daily</button>
+          <button class="tab" id="tabPractice" type="button" role="tab" aria-selected="false" data-i18n="practice">Practice</button>
         </div>
         <span id="modeMeta">#1</span>
       </div>
     </header>
 
-    <section id="console" aria-label="Light board">
+    <section id="console" aria-label="Light board" data-i18n-aria="board">
       <div id="statusRow">
         <span id="statusDot" aria-hidden="true"></span>
         <span id="statusText" aria-live="polite">Watch, then repeat</span>
       </div>
-      <div id="lights" aria-label="Four lights"></div>
+      <div id="lights" aria-label="Four lights" data-i18n-aria="lights"></div>
       <div id="actionRow">
         <div id="dots" class="dots" aria-hidden="true" hidden></div>
         <button id="startBtn" type="button">Start</button>
       </div>
     </section>
 
-    <section id="panel" aria-label="Run stats">
+    <section id="panel" aria-label="Run stats" data-i18n-aria="stats">
       <div class="stat" id="stat1"><b id="p1v">1/7</b><span id="p1l">pattern</span></div>
       <div class="stat" id="stat2"><b id="p2v">3</b><span id="p2l">lights</span></div>
       <div class="stat" id="stat3"><b id="p3v">0</b><span id="p3l">replays</span></div>
@@ -323,21 +328,21 @@ html.in-frame .top-right{margin-right:46px}
 
     <div id="result" hidden role="dialog" aria-modal="false" aria-labelledby="resTitle">
       <div class="res-card">
-        <div class="res-stamp">SHARP</div>
+        <div class="res-stamp" data-i18n="stamp">SHARP</div>
         <h2 id="resTitle">Memory Lights #1</h2>
         <p id="resSub">Today's seven patterns are done.</p>
         <div class="res-stats">
-          <div class="res-stat"><b id="resLongest">9</b><span>longest</span></div>
-          <div class="res-stat"><b id="resReplays">0</b><span>replays</span></div>
-          <div class="res-stat"><b id="resStreak">1</b><span>day streak</span></div>
+          <div class="res-stat"><b id="resLongest">9</b><span data-i18n="longest">longest</span></div>
+          <div class="res-stat"><b id="resReplays">0</b><span data-i18n="replays">replays</span></div>
+          <div class="res-stat"><b id="resStreak">1</b><span data-i18n="streak">day streak</span></div>
         </div>
         <div class="res-share">
           <code id="shareText">Memory Lights #1 · 9 lights · 0 replays</code>
           <button id="copyBtn" type="button">Copy</button>
         </div>
         <div class="res-actions">
-          <button id="againBtn" type="button" class="btn primary">Practice →</button>
-          <button id="closeRes" type="button" class="btn ghost">Close</button>
+          <button id="againBtn" type="button" class="btn primary" data-i18n="again">Practice →</button>
+          <button id="closeRes" type="button" class="btn ghost" data-i18n="close">Close</button>
         </div>
         <p class="res-note"><span id="resCountdown"></span></p>
       </div>
@@ -373,6 +378,7 @@ html.in-frame .top-right{margin-right:46px}
 
   var REDUCE = false;
   try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
 
   /* ------------------------------------------------------------------ *
    *  Helpers
@@ -398,7 +404,7 @@ html.in-frame .top-right{margin-right:46px}
     return Math.max(1, Math.round((utc - DAY0) / DAY_MS) + 1);
   }
   function shortDate(s) {
-    try { return parseYMD(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    try { return parseYMD(s).toLocaleDateString(LANG === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }); }
     catch (e) { return s; }
   }
   function hashStr(s) {
@@ -696,7 +702,7 @@ html.in-frame .top-right{margin-right:46px}
   function paintSoundBtn() {
     elSoundBtn.innerHTML = S.sound ? ICON_ON : ICON_OFF;
     elSoundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    elSoundBtn.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+    elSoundBtn.setAttribute('aria-label', S.sound ? (LANG === 'zh' ? '声音：开' : 'Sound on') : (LANG === 'zh' ? '声音：关' : 'Sound off'));
   }
 
   function updatePills() {
@@ -705,7 +711,7 @@ html.in-frame .top-right{margin-right:46px}
       elStreakPill.hidden = !(n > 0);
       if (n > 0) {
         elStreakN.textContent = String(n);
-        elStreakPill.setAttribute('aria-label', n + '-day streak');
+        elStreakPill.setAttribute('aria-label', LANG === 'zh' ? '连续 ' + n + ' 天' : n + '-day streak');
       }
       elBestPill.hidden = true;
     } else {
@@ -714,7 +720,7 @@ html.in-frame .top-right{margin-right:46px}
       elBestPill.hidden = !(b > 0);
       if (b > 0) {
         elBestN.textContent = String(b);
-        elBestPill.setAttribute('aria-label', 'Best memory span: ' + b + ' lights');
+        elBestPill.setAttribute('aria-label', LANG === 'zh' ? '最长记忆：' + b + ' 盏灯' : 'Best memory span: ' + b + ' lights');
       }
     }
   }
@@ -727,26 +733,30 @@ html.in-frame .top-right{margin-right:46px}
     return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
   }
 
+  function nextDailyText() {
+    return LANG === 'zh' ? '下一轮每日还有 ' + countdownText() : 'Next daily in ' + countdownText();
+  }
+
   function updateFooter() {
     if (S.mode === 'daily') {
-      elFootNote.textContent = hasDay(S.dateStr) ? "Today's daily is done \u2713" : 'Same lights for everyone today';
+      elFootNote.textContent = hasDay(S.dateStr) ? (LANG === 'zh' ? '今天的每日已完成 \u2713' : "Today's daily is done \u2713") : (LANG === 'zh' ? '今天所有人看到的是同一组灯' : 'Same lights for everyone today');
     } else {
-      elFootNote.textContent = 'One light longer each time';
+      elFootNote.textContent = LANG === 'zh' ? '每过一段多一盏' : 'One light longer each time';
     }
-    elFootRight.textContent = 'Next daily in ' + countdownText();
+    elFootRight.textContent = nextDailyText();
   }
 
   function updateModeMeta() {
     if (S.mode === 'daily') {
-      elModeMeta.textContent = '#' + S.dayNum + ' \u00B7 ' + shortDate(S.dateStr) + (hasDay(S.dateStr) ? ' \u00B7 done \u2713' : '');
+      elModeMeta.textContent = '#' + S.dayNum + ' \u00B7 ' + shortDate(S.dateStr) + (hasDay(S.dateStr) ? (LANG === 'zh' ? ' \u00B7 已完成 \u2713' : ' \u00B7 done \u2713') : '');
     } else {
-      elModeMeta.textContent = 'Endless \u00B7 up to ' + MAX_SPAN + ' lights';
+      elModeMeta.textContent = LANG === 'zh' ? '无尽 \u00B7 最多 ' + MAX_SPAN + ' 盏' : 'Endless \u00B7 up to ' + MAX_SPAN + ' lights';
     }
   }
 
   function tick() {
-    elFootRight.textContent = 'Next daily in ' + countdownText();
-    if (!elResult.hidden) elResCountdown.textContent = 'Next daily in ' + countdownText();
+    elFootRight.textContent = nextDailyText();
+    if (!elResult.hidden) elResCountdown.textContent = nextDailyText();
     if (S.mode === 'daily' && S.phase === 'idle' && S.dateStr !== todayStr()) {
       enterMode('daily');
     }
@@ -768,7 +778,7 @@ html.in-frame .top-right{margin-right:46px}
       b.type = 'button';
       b.className = 'light l' + i;
       b.dataset.i = String(i);
-      b.setAttribute('aria-label', 'Light ' + (i + 1) + ': ' + L.name);
+      b.setAttribute('aria-label', LANG === 'zh' ? ('第 ' + (i + 1) + ' 盏：' + lightName(i)) : ('Light ' + (i + 1) + ': ' + L.name));
       b.innerHTML = '<span class="bulb"><svg class="sym" viewBox="0 0 48 48" aria-hidden="true">' + L.sym + '</svg></span>';
       b.addEventListener('pointerdown', function (e) {
         e.preventDefault();
@@ -814,7 +824,8 @@ html.in-frame .top-right{margin-right:46px}
       done:      ['Daily done', '#FFD36B']
     };
     var m = map[kind] || map.idle;
-    elStatusText.textContent = m[0];
+    S.statusKind = kind;
+    elStatusText.textContent = LANG === 'zh' ? (STATUS_ZH[kind] || STATUS_ZH.idle) : m[0];
     elStatusDot.style.background = m[1];
     elStatusDot.style.boxShadow = '0 0 10px ' + m[1];
     consoleEl.dataset.phase = kind;
@@ -825,8 +836,8 @@ html.in-frame .top-right{margin-right:46px}
     elStartBtn.hidden = !idleLike;
     elDots.hidden = idleLike;
     if (idleLike) {
-      if (S.mode === 'daily' && (S.phase === 'done' || hasDay(todayStr()))) elStartBtn.textContent = 'Play again';
-      else elStartBtn.textContent = 'Start';
+      if (S.mode === 'daily' && (S.phase === 'done' || hasDay(todayStr()))) elStartBtn.textContent = LANG === 'zh' ? '再玩一次' : 'Play again';
+      else elStartBtn.textContent = LANG === 'zh' ? '开始' : 'Start';
     }
   }
 
@@ -850,17 +861,17 @@ html.in-frame .top-right{margin-right:46px}
 
   function updatePanel() {
     if (S.mode === 'daily') {
-      elP1l.textContent = 'pattern';
+      elP1l.textContent = LANG === 'zh' ? '段' : 'pattern';
       elP1v.textContent = (S.patIdx + 1) + '/' + DAILY_LENS.length;
-      elP2l.textContent = 'lights';
+      elP2l.textContent = LANG === 'zh' ? '灯' : 'lights';
       elP2v.textContent = String(S.seq && S.seq.length ? S.seq.length : DAILY_LENS[0]);
     } else {
-      elP1l.textContent = 'span';
+      elP1l.textContent = LANG === 'zh' ? '长度' : 'span';
       elP1v.textContent = String(S.seq && S.seq.length ? S.seq.length : S.span);
-      elP2l.textContent = 'best';
+      elP2l.textContent = LANG === 'zh' ? '最好' : 'best';
       elP2v.textContent = String(S.store.best);
     }
-    elP3l.textContent = 'replays';
+    elP3l.textContent = LANG === 'zh' ? '重放' : 'replays';
     elP3v.textContent = String(S.replays);
   }
 
@@ -893,7 +904,7 @@ html.in-frame .top-right{margin-right:46px}
     S.elapsed = 0;
     clearLit();
     elResult.hidden = true;
-    elCopyBtn.textContent = 'Copy';
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
 
     S.dateStr = todayStr();
     S.dayNum = dayNumFor(S.dateStr);
@@ -960,7 +971,7 @@ html.in-frame .top-right{margin-right:46px}
         if (tok !== S.token) return;
         flashLight(li, on);
         lightTone(li, true);
-        if (k === 0) announce('Watch ' + seq.length + ' lights.');
+        if (k === 0) announce(LANG === 'zh' ? '看 ' + seq.length + ' 盏灯。' : 'Watch ' + seq.length + ' lights.');
       }, delay + k * (on + gap));
     });
     window.setTimeout(function () {
@@ -969,7 +980,7 @@ html.in-frame .top-right{margin-right:46px}
       S.inputIdx = 0;
       setStatus('input');
       renderDots();
-      announce('Your turn. Repeat ' + seq.length + ' lights.');
+      announce(LANG === 'zh' ? '轮到你了。照着点 ' + seq.length + ' 盏。' : 'Your turn. Repeat ' + seq.length + ' lights.');
     }, delay + seq.length * (on + gap) + 60);
   }
 
@@ -987,7 +998,7 @@ html.in-frame .top-right{margin-right:46px}
       if (S.inputIdx >= S.seq.length) {
         patternComplete();
       } else {
-        announce('Correct. ' + S.inputIdx + ' of ' + S.seq.length + '.');
+        announce(LANG === 'zh' ? '对了。第 ' + S.inputIdx + ' / ' + S.seq.length + ' 盏。' : 'Correct. ' + S.inputIdx + ' of ' + S.seq.length + '.');
       }
     } else {
       wrongPress(i);
@@ -1005,7 +1016,7 @@ html.in-frame .top-right{margin-right:46px}
     setStatus('again');
     paintActionRow();
     renderDots();
-    announce('Not that one. Watch the lights again.');
+    announce(LANG === 'zh' ? '不是这盏。再看一遍灯。' : 'Not that one. Watch the lights again.');
     consoleEl.classList.remove('shake');
     void consoleEl.offsetWidth;
     consoleEl.classList.add('shake');
@@ -1025,7 +1036,7 @@ html.in-frame .top-right{margin-right:46px}
     vibrate(10);
     var r = consoleEl.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height * 0.42, 10, FX_COLORS, 1.1);
-    announce('Sequence complete.');
+    announce(LANG === 'zh' ? '这一串完成了。' : 'Sequence complete.');
 
     if (S.mode === 'daily') {
       if (S.patIdx === DAILY_LENS.length - 1) {
@@ -1053,7 +1064,7 @@ html.in-frame .top-right{margin-right:46px}
         sBest();
         burst(r.left + r.width / 2, r.top + r.height * 0.42, 20, FX_COLORS, 1.5);
         pulseBest();
-        announce('Sequence complete. New best span: ' + len + ' lights.');
+        announce(LANG === 'zh' ? '这一串完成了。新的最长纪录：' + len + ' 盏。' : 'Sequence complete. New best span: ' + len + ' lights.');
       }
       if (len >= 8) sendGameDone();
       window.setTimeout(function () {
@@ -1100,24 +1111,28 @@ html.in-frame .top-right{margin-right:46px}
     var r = consoleEl.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height * 0.42, 46, FX_COLORS, 2.0);
     sendGameDone(Math.round(S.elapsed / 1000));
-    announce('Daily complete. All seven patterns done.');
+    announce(LANG === 'zh' ? '每日完成。七段全部做完。' : 'Daily complete. All seven patterns done.');
 
     window.setTimeout(function () {
       if (S.phase === 'done') showResult();
     }, REDUCE ? 160 : 760);
   }
 
-  function showResult() {
+  function paintResult() {
     var streaks = streakCount();
     var replayWord = S.replays === 1 ? 'replay' : 'replays';
-    elResTitle.textContent = 'Memory Lights #' + S.dayNum;
-    elResSub.textContent = "Today's seven patterns are done.";
+    elResTitle.textContent = (LANG === 'zh' ? '记忆灯 #' : 'Memory Lights #') + S.dayNum;
+    elResSub.textContent = LANG === 'zh' ? '今天的七段全完成了。' : "Today's seven patterns are done.";
     elResLongest.textContent = String(DAILY_LENS[DAILY_LENS.length - 1]);
     elResReplays.textContent = String(S.replays);
     elResStreak.textContent = String(streaks);
     elShareText.textContent = 'Memory Lights #' + S.dayNum + ' \u00B7 9 lights \u00B7 ' + S.replays + ' ' + replayWord;
-    elCopyBtn.textContent = 'Copy';
-    elResCountdown.textContent = 'Next daily in ' + countdownText();
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
+    elResCountdown.textContent = nextDailyText();
+  }
+
+  function showResult() {
+    paintResult();
     elResult.hidden = false;
   }
 
@@ -1128,9 +1143,9 @@ html.in-frame .top-right{margin-right:46px}
   function copyShare() {
     var txt = elShareText.textContent;
     function ok() {
-      elCopyBtn.textContent = 'Copied \u2713';
+      elCopyBtn.textContent = LANG === 'zh' ? '已复制 \u2713' : 'Copied \u2713';
       sClick();
-      window.setTimeout(function () { elCopyBtn.textContent = 'Copy'; }, 1600);
+      window.setTimeout(function () { elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy'; }, 1600);
     }
     function fallback() {
       try {
@@ -1167,6 +1182,59 @@ html.in-frame .top-right{margin-right:46px}
       }
     }
   }
+
+  /* ------------------------------------------------------------------ *
+   *  Language
+   * ------------------------------------------------------------------ */
+  const STR = {
+    en: {
+      title: 'Memory Lights', brand: 'Memory Lights', daily: 'Daily', practice: 'Practice',
+      mode: 'Game mode', board: 'Light board', lights: 'Four lights', stats: 'Run stats',
+      streak: 'Day streak', best: 'Best memory span', stamp: 'SHARP', longest: 'longest', replays: 'replays',
+      again: 'Practice →', close: 'Close'
+    },
+    zh: {
+      title: '记忆灯', brand: '记忆灯', daily: '每日', practice: '练习',
+      mode: '模式', board: '灯盘', lights: '四盏灯', stats: '本次数据',
+      streak: '连续天数', best: '最长记忆', stamp: '真准', longest: '最长', replays: '重放',
+      again: '练习 →', close: '关闭'
+    }
+  };
+  const STATUS_ZH = {
+    idle: '看一遍，再照着点', watch: '看灯', input: '轮到你了', again: '再看一遍', celebrate: '对了', done: '今日完成'
+  };
+  const LIGHT_ZH = ['琥珀圆', '珊瑚三角', '薄荷方块', '蓝色菱形'];
+  function lightName(i) { return LANG === 'zh' ? LIGHT_ZH[i] : (LIGHTS[i] ? LIGHTS[i].name : ''); }
+  function applyLang(next) {
+    if (next === 'zh' || next === 'en') LANG = next;
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+    document.title = STR[LANG].title;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      el.title = STR[LANG][el.getAttribute('data-i18n-title')];
+    });
+    paintSoundBtn();
+    updatePills();
+    updateModeMeta();
+    updatePanel();
+    paintActionRow();
+    updateFooter();
+    setStatus(S.statusKind || 'idle');
+    (lightEls || []).forEach(function (b, i) {
+      b.setAttribute('aria-label', LANG === 'zh' ? ('第 ' + (i + 1) + ' 盏：' + lightName(i)) : ('Light ' + (i + 1) + ': ' + LIGHTS[i].name));
+    });
+    if (!elResult.hidden) paintResult();
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (d && d.type === 'memory-lights-lang') applyLang(d.lang);
+  });
 
   /* ------------------------------------------------------------------ *
    *  Wiring
@@ -1209,6 +1277,7 @@ html.in-frame .top-right{margin-right:46px}
   buildLights();
   resizeScreen();
   enterMode('daily');
+  applyLang();
   window.setInterval(tick, 1000);
 
   /* tiny hook for the site's own smoke tests (not used by gameplay) */

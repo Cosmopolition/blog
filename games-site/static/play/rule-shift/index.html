@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
 <title>Rule Shift</title>
 <meta name="theme-color" content="#143630">
 <style>
@@ -410,14 +415,14 @@ html.in-frame .top-right{margin-right:46px}
             <rect x="11.5" y="7.5" width="9" height="9" rx="2.2" fill="#4E7BE3" stroke="#2C4FA8" stroke-width="1.2"/>
             <circle cx="8" cy="10.6" r="1" fill="#7A4E12"/><circle cx="10.4" cy="13.4" r="1" fill="#7A4E12"/>
           </svg>
-          Rule Shift
+          <span data-i18n="brand">Rule Shift</span>
         </h1>
         <div class="top-right">
-          <span class="pill pill-streak" id="streakPill" hidden title="Day streak">
+          <span class="pill pill-streak" id="streakPill" hidden title="Day streak" data-i18n-title="streak">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5a4 4 0 0 0 8 0c0-1.3-.5-2.5-1.3-3.4-.2 1.2-.8 2-1.6 2.5.5-2.9-.1-6.4-.5-10z" fill="#D98A4B"/><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5c0 .6.1 1.1.3 1.6C9 13 10.6 11 12 9.2c.7-.9 1-2.6.6-6.6z" fill="#E9B458"/></svg>
             <span id="streakN">0</span>
           </span>
-          <span class="pill pill-best" id="bestPill" hidden title="Best clean run">
+          <span class="pill pill-best" id="bestPill" hidden title="Best clean run" data-i18n-title="best">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="#F5C25B"/></svg>
             <span id="bestN">0</span>
           </span>
@@ -425,15 +430,15 @@ html.in-frame .top-right{margin-right:46px}
         </div>
       </div>
       <div class="tab-row">
-        <div class="tabs" role="tablist" aria-label="Game mode">
-          <button class="tab on" id="tabDaily" type="button" role="tab" aria-selected="true">Daily</button>
-          <button class="tab" id="tabPractice" type="button" role="tab" aria-selected="false">Practice</button>
+        <div class="tabs" role="tablist" aria-label="Game mode" data-i18n-aria="mode">
+          <button class="tab on" id="tabDaily" type="button" role="tab" aria-selected="true" data-i18n="daily">Daily</button>
+          <button class="tab" id="tabPractice" type="button" role="tab" aria-selected="false" data-i18n="practice">Practice</button>
         </div>
         <span id="modeMeta">#1</span>
       </div>
     </header>
 
-    <section id="console" class="rule-color" aria-label="Sorting counter">
+    <section id="console" class="rule-color" aria-label="Sorting counter" data-i18n-aria="console">
       <div id="statusRow">
         <span id="statusDot" aria-hidden="true"></span>
         <span id="statusText" aria-live="polite">Read the rule, tap a drawer</span>
@@ -444,13 +449,13 @@ html.in-frame .top-right{margin-right:46px}
           <div class="plate-3d">
             <div class="pface front">
               <span class="p-icon p-icon-color" aria-hidden="true"><i class="ic-gold"></i><i class="ic-blue"></i></span>
-              <span class="p-text"><span class="p-kicker">SORT BY</span><span class="p-main">COLOR</span></span>
+              <span class="p-text"><span class="p-kicker" data-i18n="sortBy">SORT BY</span><span class="p-main" data-i18n="color">COLOR</span></span>
             </div>
             <div class="pface back">
               <span class="p-icon p-icon-shape" aria-hidden="true">
                 <svg viewBox="0 0 46 40"><circle cx="16" cy="18" r="10" fill="none" stroke="currentColor" stroke-width="3.2"/><rect x="23" y="14" width="21" height="21" rx="4.5" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
               </span>
-              <span class="p-text"><span class="p-kicker">SORT BY</span><span class="p-main">SHAPE</span></span>
+              <span class="p-text"><span class="p-kicker" data-i18n="sortBy">SORT BY</span><span class="p-main" data-i18n="shape">SHAPE</span></span>
             </div>
           </div>
           <svg id="bell" viewBox="0 0 26 26" aria-hidden="true">
@@ -463,7 +468,7 @@ html.in-frame .top-right{margin-right:46px}
       </div>
 
       <div id="mat">
-        <button id="startBtn" type="button">Start</button>
+        <button id="startBtn" type="button" data-i18n="start">Start</button>
         <div id="item" hidden aria-hidden="true"></div>
       </div>
 
@@ -471,10 +476,10 @@ html.in-frame .top-right{margin-right:46px}
         <button class="chute" id="chuteL" type="button" aria-label="Left drawer: Gold">
           <span class="mouth" aria-hidden="true"></span>
           <span class="target3d" aria-hidden="true">
-            <span class="tface front"><span class="tchip gold"></span><span class="tword">Gold</span></span>
+            <span class="tface front"><span class="tchip gold"></span><span class="tword" data-i18n="gold">Gold</span></span>
             <span class="tface back">
               <svg class="tshape" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="3.6"/></svg>
-              <span class="tword">Round</span>
+              <span class="tword" data-i18n="round">Round</span>
             </span>
           </span>
           <span class="key-hint" aria-hidden="true">1 / &#8592;</span>
@@ -482,10 +487,10 @@ html.in-frame .top-right{margin-right:46px}
         <button class="chute" id="chuteR" type="button" aria-label="Right drawer: Blue">
           <span class="mouth" aria-hidden="true"></span>
           <span class="target3d" aria-hidden="true">
-            <span class="tface front"><span class="tchip blue"></span><span class="tword">Blue</span></span>
+            <span class="tface front"><span class="tchip blue"></span><span class="tword" data-i18n="blue">Blue</span></span>
             <span class="tface back">
               <svg class="tshape" viewBox="0 0 34 34"><rect x="4.5" y="4.5" width="25" height="25" rx="5.5" fill="none" stroke="currentColor" stroke-width="3.6"/></svg>
-              <span class="tword">Square</span>
+              <span class="tword" data-i18n="square">Square</span>
             </span>
           </span>
           <span class="key-hint" aria-hidden="true">2 / &#8594;</span>
@@ -493,10 +498,10 @@ html.in-frame .top-right{margin-right:46px}
       </div>
     </section>
 
-    <section id="panel" aria-label="Run stats">
-      <div class="stat" id="stat1"><b id="p1v">0/24</b><span id="p1l">cards</span></div>
-      <div class="stat" id="stat2"><b id="p2v">0</b><span id="p2l">clean run</span></div>
-      <div class="stat" id="stat3"><b id="p3v">0</b><span id="p3l">slips</span></div>
+    <section id="panel" aria-label="Run stats" data-i18n-aria="stats">
+      <div class="stat" id="stat1"><b id="p1v">0/24</b><span id="p1l" data-i18n="cards">cards</span></div>
+      <div class="stat" id="stat2"><b id="p2v">0</b><span id="p2l" data-i18n="clean">clean run</span></div>
+      <div class="stat" id="stat3"><b id="p3v">0</b><span id="p3l" data-i18n="slips">slips</span></div>
     </section>
 
     <footer id="bottom">
@@ -506,21 +511,21 @@ html.in-frame .top-right{margin-right:46px}
 
     <div id="result" hidden role="dialog" aria-modal="false" aria-labelledby="resTitle">
       <div class="res-card">
-        <div class="res-stamp">NIMBLE</div>
+        <div class="res-stamp" data-i18n="stamp">NIMBLE</div>
         <h2 id="resTitle">Rule Shift #1</h2>
         <p id="resSub">Today's 24 buttons are sorted.</p>
         <div class="res-stats">
-          <div class="res-stat"><b id="resCleared">24/24</b><span>cards</span></div>
-          <div class="res-stat"><b id="resSlips">0</b><span>slips</span></div>
-          <div class="res-stat"><b id="resStreak">1</b><span>day streak</span></div>
+          <div class="res-stat"><b id="resCleared">24/24</b><span data-i18n="cards">cards</span></div>
+          <div class="res-stat"><b id="resSlips">0</b><span data-i18n="slips">slips</span></div>
+          <div class="res-stat"><b id="resStreak">1</b><span data-i18n="streak">day streak</span></div>
         </div>
         <div class="res-share">
           <code id="shareText">Rule Shift #1 · 24/24 · 0 slips</code>
-          <button id="copyBtn" type="button">Copy</button>
+          <button id="copyBtn" type="button" data-i18n="copy">Copy</button>
         </div>
         <div class="res-actions">
-          <button id="againBtn" type="button" class="btn primary">Practice →</button>
-          <button id="closeRes" type="button" class="btn ghost">Close</button>
+          <button id="againBtn" type="button" class="btn primary" data-i18n="again">Practice →</button>
+          <button id="closeRes" type="button" class="btn ghost" data-i18n="close">Close</button>
         </div>
         <p class="res-note"><span id="resCountdown"></span></p>
       </div>
@@ -555,6 +560,7 @@ html.in-frame .top-right{margin-right:46px}
 
   var REDUCE = false;
   try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
 
   /* ------------------------------------------------------------------ *
    *  Helpers
@@ -580,7 +586,7 @@ html.in-frame .top-right{margin-right:46px}
     return Math.max(1, Math.round((utc - DAY0) / DAY_MS) + 1);
   }
   function shortDate(s) {
-    try { return parseYMD(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    try { return parseYMD(s).toLocaleDateString(LANG === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }); }
     catch (e) { return s; }
   }
   function hashStr(s) {
@@ -923,7 +929,7 @@ html.in-frame .top-right{margin-right:46px}
   function paintSoundBtn() {
     elSoundBtn.innerHTML = S.sound ? ICON_ON : ICON_OFF;
     elSoundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    elSoundBtn.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off');
+    elSoundBtn.setAttribute('aria-label', S.sound ? (LANG === 'zh' ? '声音：开' : 'Sound on') : (LANG === 'zh' ? '声音：关' : 'Sound off'));
   }
 
   function updatePills() {
@@ -932,7 +938,7 @@ html.in-frame .top-right{margin-right:46px}
       elStreakPill.hidden = !(n > 0);
       if (n > 0) {
         elStreakN.textContent = String(n);
-        elStreakPill.setAttribute('aria-label', n + '-day streak');
+        elStreakPill.setAttribute('aria-label', LANG === 'zh' ? '连续 ' + n + ' 天' : n + '-day streak');
       }
       elBestPill.hidden = true;
     } else {
@@ -941,7 +947,7 @@ html.in-frame .top-right{margin-right:46px}
       elBestPill.hidden = !(b > 0);
       if (b > 0) {
         elBestN.textContent = String(b);
-        elBestPill.setAttribute('aria-label', 'Best clean run: ' + b + ' cards');
+        elBestPill.setAttribute('aria-label', LANG === 'zh' ? '最好连对：' + b + ' 颗' : 'Best clean run: ' + b + ' cards');
       }
     }
   }
@@ -954,26 +960,30 @@ html.in-frame .top-right{margin-right:46px}
     return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
   }
 
+  function nextDailyText() {
+    return LANG === 'zh' ? '下一轮每日还有 ' + countdownText() : 'Next daily in ' + countdownText();
+  }
+
   function updateFooter() {
     if (S.mode === 'daily') {
-      elFootNote.textContent = hasDay(S.dateStr) ? "Today's daily is done \u2713" : 'Same buttons for everyone today';
+      elFootNote.textContent = hasDay(S.dateStr) ? (LANG === 'zh' ? '今天的每日已完成 \u2713' : "Today's daily is done \u2713") : (LANG === 'zh' ? '今天所有人都是这组纽扣' : 'Same buttons for everyone today');
     } else {
-      elFootNote.textContent = 'The rule flips sooner every 8 cards';
+      elFootNote.textContent = LANG === 'zh' ? '每 8 颗，规则翻得更快' : 'The rule flips sooner every 8 cards';
     }
-    elFootRight.textContent = 'Next daily in ' + countdownText();
+    elFootRight.textContent = nextDailyText();
   }
 
   function updateModeMeta() {
     if (S.mode === 'daily') {
-      elModeMeta.textContent = '#' + S.dayNum + ' \u00B7 ' + shortDate(S.dateStr) + (hasDay(S.dateStr) ? ' \u00B7 done \u2713' : '');
+      elModeMeta.textContent = '#' + S.dayNum + ' \u00B7 ' + shortDate(S.dateStr) + (hasDay(S.dateStr) ? (LANG === 'zh' ? ' \u00B7 已完成 \u2713' : ' \u00B7 done \u2713') : '');
     } else {
-      elModeMeta.textContent = 'Endless \u00B7 level ' + S.pr.level;
+      elModeMeta.textContent = LANG === 'zh' ? '无尽 \u00B7 第 ' + S.pr.level + ' 级' : 'Endless \u00B7 level ' + S.pr.level;
     }
   }
 
   function tick() {
-    elFootRight.textContent = 'Next daily in ' + countdownText();
-    if (!elResult.hidden) elResCountdown.textContent = 'Next daily in ' + countdownText();
+    elFootRight.textContent = nextDailyText();
+    if (!elResult.hidden) elResCountdown.textContent = nextDailyText();
     if (S.mode === 'daily' && S.phase === 'idle' && S.dateStr !== todayStr()) {
       enterMode('daily');
     }
@@ -1000,8 +1010,8 @@ html.in-frame .top-right{margin-right:46px}
     }
     var leftVal = S.rule === 'color' ? COLOR_NAMES[0] : SHAPE_NAMES[0];
     var rightVal = S.rule === 'color' ? COLOR_NAMES[1] : SHAPE_NAMES[1];
-    elChuteL.setAttribute('aria-label', 'Left drawer: ' + leftVal);
-    elChuteR.setAttribute('aria-label', 'Right drawer: ' + rightVal);
+    elChuteL.setAttribute('aria-label', LANG === 'zh' ? '左边抽屉：' + (S.rule === 'color' ? '金色' : '圆形') : ('Left drawer: ' + leftVal));
+    elChuteR.setAttribute('aria-label', LANG === 'zh' ? '右边抽屉：' + (S.rule === 'color' ? '蓝色' : '方形') : ('Right drawer: ' + rightVal));
   }
 
   function setStatus(kind) {
@@ -1014,7 +1024,8 @@ html.in-frame .top-right{margin-right:46px}
       done:  ['Daily done', '#F2C368']
     };
     var m = map[kind] || map.idle;
-    elStatusText.textContent = m[0];
+    S.statusKind = kind;
+    elStatusText.textContent = LANG === 'zh' ? (STATUS_ZH[kind] || STATUS_ZH.idle) : m[0];
     elStatusDot.style.background = m[1];
     elStatusDot.style.boxShadow = '0 0 10px ' + m[1];
     consoleEl.dataset.phase = kind;
@@ -1032,8 +1043,8 @@ html.in-frame .top-right{margin-right:46px}
     var idleLike = (S.phase === 'idle' || S.phase === 'done');
     elStartBtn.hidden = !idleLike;
     if (!idleLike) return;
-    if (S.mode === 'daily' && (S.phase === 'done' || hasDay(todayStr()))) elStartBtn.textContent = 'Play again';
-    else elStartBtn.textContent = 'Start';
+    if (S.mode === 'daily' && (S.phase === 'done' || hasDay(todayStr()))) elStartBtn.textContent = LANG === 'zh' ? '再玩一次' : 'Play again';
+    else elStartBtn.textContent = LANG === 'zh' ? '开始' : 'Start';
   }
 
   function updatePanel() {
@@ -1088,7 +1099,7 @@ html.in-frame .top-right{margin-right:46px}
     S.card = null; S.lockUntil = 0;
     S.started = false; S.startTs = 0; S.elapsed = 0;
     elResult.hidden = true;
-    elCopyBtn.textContent = 'Copy';
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
     resetItem();
     elPlate.classList.remove('just');
     elChuteL.classList.remove('taken', 'reject');
@@ -1217,7 +1228,7 @@ html.in-frame .top-right{margin-right:46px}
       elBell.classList.remove('ring');
       void elBell.offsetWidth;
       elBell.classList.add('ring');
-      announce('Rule changed. Sort by ' + S.rule + '.');
+      announce(LANG === 'zh' ? '规则换了。现在按' + ruleZh(S.rule) + '分。' : 'Rule changed. Sort by ' + S.rule + '.');
       var wait = REDUCE ? 60 : 760;
       window.setTimeout(function () {
         if (tok !== S.token) return;
@@ -1241,8 +1252,7 @@ html.in-frame .top-right{margin-right:46px}
     S.phase = 'play';
     setStatus('play');
     elStartBtn.hidden = true;
-    announce(COLOR_NAMES[card.color] + ' ' + SHAPE_NAMES[card.shape].toLowerCase() +
-             ' button. Sort by ' + S.rule + '.');
+    announce(LANG === 'zh' ? (COLOR_ZH[card.color] + SHAPE_ZH[card.shape] + '纽扣。按' + ruleZh(S.rule) + '分。') : (COLOR_NAMES[card.color] + ' ' + SHAPE_NAMES[card.shape].toLowerCase() + ' button. Sort by ' + S.rule + '.'));
   }
 
   /* ------------------------------------------------------------------ *
@@ -1300,7 +1310,7 @@ html.in-frame .top-right{margin-right:46px}
         sLevel();
         vibrate([8, 26, 8]);
         setStatus('level');
-        announce('Level ' + nl + '. The rule will flip sooner.');
+        announce(LANG === 'zh' ? '第 ' + nl + ' 级。规则会翻得更快。' : 'Level ' + nl + '. The rule will flip sooner.');
         var lr = elPlate.getBoundingClientRect();
         burst(lr.left + lr.width / 2, lr.top + lr.height / 2, 16, FX_COLORS, 1.4);
         window.setTimeout(function () {
@@ -1368,7 +1378,7 @@ html.in-frame .top-right{margin-right:46px}
     void elPlate.offsetWidth;
     elPlate.classList.add('just');
     updatePanel();
-    announce('Not that drawer. Sort by ' + S.rule + '. Try again.');
+    announce(LANG === 'zh' ? '不是这个抽屉。按' + ruleZh(S.rule) + '分。再试一次。' : 'Not that drawer. Sort by ' + S.rule + '. Try again.');
 
     var tok = ++S.token;
     window.setTimeout(function () { chute.classList.remove('reject'); }, 380);
@@ -1413,24 +1423,28 @@ html.in-frame .top-right{margin-right:46px}
     var r = consoleEl.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height * 0.45, 46, FX_COLORS, 2.0);
     sendGameDone(Math.round(S.elapsed / 1000));
-    announce('Daily complete. All twenty-four buttons are sorted.');
+    announce(LANG === 'zh' ? '每日完成。二十四颗纽扣全部分好了。' : 'Daily complete. All twenty-four buttons are sorted.');
 
     window.setTimeout(function () {
       if (S.phase === 'done') showResult();
     }, REDUCE ? 160 : 820);
   }
 
-  function showResult() {
+  function paintResult() {
     var streaks = streakCount();
     var slipWord = S.slips === 1 ? 'slip' : 'slips';
-    elResTitle.textContent = 'Rule Shift #' + S.dayNum;
-    elResSub.textContent = "Today's 24 buttons are sorted.";
+    elResTitle.textContent = (LANG === 'zh' ? '换规矩 #' : 'Rule Shift #') + S.dayNum;
+    elResSub.textContent = LANG === 'zh' ? '今天的二十四颗纽扣全分好了。' : "Today's 24 buttons are sorted.";
     elResCleared.textContent = DAILY_TOTAL + '/' + DAILY_TOTAL;
     elResSlips.textContent = String(S.slips);
     elResStreak.textContent = String(streaks);
     elShareText.textContent = 'Rule Shift #' + S.dayNum + ' \u00B7 ' + DAILY_TOTAL + '/' + DAILY_TOTAL + ' \u00B7 ' + S.slips + ' ' + slipWord;
-    elCopyBtn.textContent = 'Copy';
-    elResCountdown.textContent = 'Next daily in ' + countdownText();
+    elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy';
+    elResCountdown.textContent = nextDailyText();
+  }
+
+  function showResult() {
+    paintResult();
     elResult.hidden = false;
   }
 
@@ -1441,9 +1455,9 @@ html.in-frame .top-right{margin-right:46px}
   function copyShare() {
     var txt = elShareText.textContent;
     function ok() {
-      elCopyBtn.textContent = 'Copied \u2713';
+      elCopyBtn.textContent = LANG === 'zh' ? '已复制 \u2713' : 'Copied \u2713';
       sClick();
-      window.setTimeout(function () { elCopyBtn.textContent = 'Copy'; }, 1600);
+      window.setTimeout(function () { elCopyBtn.textContent = LANG === 'zh' ? '复制' : 'Copy'; }, 1600);
     }
     function fallback() {
       try {
@@ -1479,6 +1493,61 @@ html.in-frame .top-right{margin-right:46px}
       if (S.phase === 'play') { e.preventDefault(); choose(1); }
     }
   }
+
+  /* ------------------------------------------------------------------ *
+   *  Language
+   * ------------------------------------------------------------------ */
+  const STR = {
+    en: {
+      title: 'Rule Shift', brand: 'Rule Shift', daily: 'Daily', practice: 'Practice', mode: 'Game mode',
+      console: 'Sorting counter', stats: 'Run stats', sortBy: 'SORT BY', color: 'COLOR', shape: 'SHAPE',
+      gold: 'Gold', blue: 'Blue', round: 'Round', square: 'Square', start: 'Start',
+      cards: 'cards', clean: 'clean run', slips: 'slips', streak: 'Day streak', best: 'Best clean run',
+      stamp: 'NIMBLE', copy: 'Copy', again: 'Practice →', close: 'Close'
+    },
+    zh: {
+      title: '换规矩', brand: '换规矩', daily: '每日', practice: '练习', mode: '模式',
+      console: '分拣台', stats: '本次数据', sortBy: '按', color: '颜色', shape: '形状',
+      gold: '金色', blue: '蓝色', round: '圆形', square: '方形', start: '开始',
+      cards: '纽扣', clean: '连对', slips: '失误', streak: '连续天数', best: '最好连对',
+      stamp: '敏捷', copy: '复制', again: '练习 →', close: '关闭'
+    }
+  };
+  const STATUS_ZH = {
+    idle: '看规则，点抽屉', play: '点对的抽屉', flip: '规则换了', slip: '看清牌子，再试一次',
+    level: '升级——规则翻得更快了', done: '今日完成'
+  };
+  const COLOR_ZH = ['金色', '蓝色'];
+  const SHAPE_ZH = ['圆形', '方形'];
+  function ruleZh(r) { return r === 'color' ? '颜色' : '形状'; }
+  function applyLang(next) {
+    if (next === 'zh' || next === 'en') LANG = next;
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+    document.title = STR[LANG].title;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      el.title = STR[LANG][el.getAttribute('data-i18n-title')];
+    });
+    paintSoundBtn();
+    updatePills();
+    updateModeMeta();
+    updatePanel();
+    paintActionRow();
+    updateFooter();
+    setStatus(S.statusKind || 'idle');
+    applyRule(false);
+    if (!elResult.hidden) paintResult();
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (d && d.type === 'rule-shift-lang') applyLang(d.lang);
+  });
 
   /* ------------------------------------------------------------------ *
    *  Wiring
@@ -1533,6 +1602,7 @@ html.in-frame .top-right{margin-right:46px}
   paintSoundBtn();
   resizeScreen();
   enterMode('daily');
+  applyLang();
   window.setInterval(tick, 1000);
 
   /* tiny hook for the site's own smoke tests (not used by gameplay) */

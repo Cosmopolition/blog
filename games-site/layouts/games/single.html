@@ -3,7 +3,7 @@
   {{- /* 标题区压到一行：舞台要尽量靠近视口顶部，首屏就该能看见完整棋盘。
        副标题挪到舞台下面，不占首屏高度。 */ -}}
   <header class="game-head">
-    <a class="back" href="/games/">All games</a>
+    <a class="back" href="/games/">{{- if .Params.bilingual -}}<span data-lang-block="en">All games</span><span class="lang-inline" data-lang-block="zh">全部游戏</span>{{- else -}}All games{{- end -}}</a>
     <h1 class="game-title"
         {{- with .Params.zh.title }} data-title-en="{{ $.Title }}" data-title-zh="{{ . }}"{{ end }}>
       {{- if .Params.bilingual -}}
@@ -13,10 +13,10 @@
       {{- end -}}
     </h1>
 
-    {{- /* 只有这一个游戏有中文副本，所以切换控件只在这一页出现。
-         游戏本体顶栏里也有一个，两边共用 localStorage 里的同一个键。 */ -}}
+    {{- /* 有中文副本的游戏页都出现切换控件。
+         两边共用 localStorage 里的同一个键；本页还会把选择 postMessage 给 iframe。 */ -}}
     {{- if .Params.bilingual }}
-    <div class="lang-switch" role="group" aria-label="Language">
+    <div class="lang-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
       <button type="button" data-lang="zh" aria-pressed="false">中文</button>
       <button type="button" data-lang="en" aria-pressed="true">English</button>
     </div>
@@ -45,7 +45,7 @@
        data-slot="{{ $finishSlot }}"
        data-pub="{{ site.Params.adsense_pubID }}"
        data-game="{{ .Params.slug }}">
-    <p class="finish-ad-label">Advertisement</p>
+    <p class="finish-ad-label">{{- if .Params.bilingual -}}<span data-lang-block="en">Advertisement</span><span class="lang-inline" data-lang-block="zh">广告</span>{{- else -}}Advertisement{{- end -}}</p>
     <div class="finish-ad-slot" id="finishAdSlot"></div>
   </div>
   <script>
@@ -144,18 +144,28 @@
   {{- $others := where (where site.RegularPages "Type" "games") "Permalink" "!=" .Permalink }}
   {{- with first 3 $others }}
   <section class="band band--tight">
-    <h2 class="band-title">More games</h2>
+    <h2 class="band-title">{{- if $.Params.bilingual -}}<span data-lang-block="en">More games</span><span class="lang-inline" data-lang-block="zh">更多游戏</span>{{- else -}}More games{{- end -}}</h2>
     <ul class="entries">
       {{- range . }}
       <li class="entry">
         <a class="entry-link" href="{{ .RelPermalink }}">
           <span class="entry-head">
+            {{- if and .Params.bilingual .Params.zh.title -}}
+            <span class="entry-title" data-lang-block="en">{{ .Title }}</span>
+            <span class="entry-title lang-inline" data-lang-block="zh">{{ .Params.zh.title }}</span>
+            {{- else -}}
             <span class="entry-title">{{ .Title }}</span>
+            {{- end }}
             {{- with .Params.verb }}
-            <span class="entry-type">{{ . }}</span>
+            <span class="entry-type" data-lang-block="en">{{ . }}</span>
             {{- end }}
           </span>
+          {{- if and .Params.bilingual .Params.zh.tagline -}}
+          <span class="entry-tag" data-lang-block="en">{{ .Params.tagline }}</span>
+          <span class="entry-tag lang-inline" data-lang-block="zh">{{ .Params.zh.tagline }}</span>
+          {{- else -}}
           {{- with .Params.tagline }}<span class="entry-tag">{{ . }}</span>{{- end }}
+          {{- end }}
         </a>
       </li>
       {{- end }}
@@ -166,7 +176,8 @@
   {{- if .Params.bilingual }}
   <script>
   (function () {
-    var KEY = 'sugar_shell_lang';
+    var KEY = 'arcade_lang';
+    var MSG = '{{ .Params.slug }}-lang';
     /* 语言已经在 <head> 里定好并写进 <html data-lang>，这里只读结果 */
     var lang = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
     var titleEl = document.querySelector('.game-title');
@@ -179,6 +190,8 @@
       for (var i = 0; i < buttons.length; i++) {
         buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-lang') === lang ? 'true' : 'false');
       }
+      var sw = document.querySelector('.lang-switch');
+      if (sw) sw.setAttribute('aria-label', sw.getAttribute('data-aria-' + lang) || 'Language');
       if (titleEl) {
         var t = titleEl.getAttribute('data-title-' + lang);
         if (t) document.title = t + ' · {{ site.Title }}';
@@ -194,7 +207,7 @@
       if (tellGame) {
         var frame = document.querySelector('.stage-iframe');
         if (frame && frame.contentWindow) {
-          try { frame.contentWindow.postMessage({ type: 'sugar-shell-lang', lang: lang }, window.location.origin); } catch (e) {}
+          try { frame.contentWindow.postMessage({ type: MSG, lang: lang }, window.location.origin); } catch (e) {}
         }
       }
     }
@@ -208,7 +221,7 @@
     window.addEventListener('message', function (e) {
       if (e.origin !== window.location.origin) return;
       var d = e.data;
-      if (!d || d.type !== 'sugar-shell-lang') return;
+      if (!d || d.type !== MSG) return;
       if (d.lang !== lang) set(d.lang, false);
     });
 

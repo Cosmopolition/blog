@@ -7,7 +7,7 @@
 {{- $slot := .slot -}}
 {{- if and $pub $slot -}}
 <aside class="adslot" aria-label="Advertisement">
-  <p class="adslot-label">Advertisement</p>
+  <p class="adslot-label"><span data-lang-block="en">Advertisement</span><span class="lang-inline" data-lang-block="zh">广告</span></p>
   <ins class="adsbygoogle"
        style="display:block"
        data-ad-client="ca-pub-{{ $pub }}"

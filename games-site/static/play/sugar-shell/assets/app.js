@@ -112,7 +112,7 @@ const STR = {
     ]
   }
 };
-const LANG_KEY = 'sugar_shell_lang';
+const LANG_KEY = 'arcade_lang';
 /* 语言在 <head> 的引导脚本里已经定好并写进 <html data-lang>，这里只读结果 */
 let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
 const t = k => STR[LANG][k];

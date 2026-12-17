@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
 <title>Zen Sand</title>
 <style>
   *,*::before,*::after{box-sizing:border-box}
@@ -70,34 +75,34 @@
 </head>
 <body>
 
-<div class="tools" role="toolbar" aria-label="Sand tools">
+<div class="tools" role="toolbar" aria-label="Sand tools" data-i18n-aria="toolbar">
   <button class="tool" data-tool="fine" aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="3" rx="1.4"/><path d="M3.6 8h1.5v10H3.6zM7.5 8H9v10H7.5zM11.4 8h1.5v10h-1.5zM15.3 8h1.5v10h-1.5zM19.2 8h1.5v10h-1.5z"/></svg>
-    <span>Fine rake</span>
+    <span data-i18n="fine">Fine rake</span>
   </button>
   <button class="tool" data-tool="wide" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="3" rx="1.4"/><path d="M4 8h2.6v10H4zM10.7 8h2.6v10h-2.6zM17.4 8h2.6v10h-2.6z"/></svg>
-    <span>Wide rake</span>
+    <span data-i18n="wide">Wide rake</span>
   </button>
   <button class="tool" data-tool="palm" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 3.4a1.5 1.5 0 0 1 3 0V10l.7-.2a1.35 1.35 0 0 1 1.7 1.2c.6-.2 1.2.1 1.5.7.5-.2 1.1 0 1.4.5.3.5.2 1 .1 1.5l-.7 3.4c-.4 2.4-2.3 4.2-4.8 4.2h-1.3c-1.8 0-3.4-.9-4.3-2.4L4 15.2c-.4-.7-.2-1.5.4-2 .6-.4 1.4-.3 1.9.2l1.8 1.7V5.4a1.5 1.5 0 0 1 1-1.7z"/></svg>
-    <span>Smooth</span>
+    <span data-i18n="palm">Smooth</span>
   </button>
 </div>
 
 <div class="wrap">
-  <canvas id="c" aria-label="A wooden tray of raked sand with three smooth stones. Drag across the sand to rake it, or move a stone."></canvas>
-  <div class="hint" id="hint">Drag the sand · move a stone</div>
+  <canvas id="c" aria-label="A wooden tray of raked sand with three smooth stones. Drag across the sand to rake it, or move a stone." data-i18n-aria="canvas"></canvas>
+  <div class="hint" id="hint" data-i18n="hint">Drag the sand · move a stone</div>
 </div>
 
 <div class="status">
-  <div class="swatches" role="group" aria-label="Sand colour">
-    <button class="swatch" data-sand="0" aria-label="Natural sand" aria-pressed="true" style="background:#E2C9A0"></button>
-    <button class="swatch" data-sand="1" aria-label="White sand" aria-pressed="false" style="background:#E9E5DB"></button>
-    <button class="swatch" data-sand="2" aria-label="Rose sand" aria-pressed="false" style="background:#E8C0B8"></button>
-    <button class="swatch" data-sand="3" aria-label="Matcha sand" aria-pressed="false" style="background:#C3CBA6"></button>
+  <div class="swatches" role="group" aria-label="Sand colour" data-i18n-aria="colors">
+    <button class="swatch" data-sand="0" aria-label="Natural sand" data-i18n-aria="natural" aria-pressed="true" style="background:#E2C9A0"></button>
+    <button class="swatch" data-sand="1" aria-label="White sand" data-i18n-aria="white" aria-pressed="false" style="background:#E9E5DB"></button>
+    <button class="swatch" data-sand="2" aria-label="Rose sand" data-i18n-aria="rose" aria-pressed="false" style="background:#E8C0B8"></button>
+    <button class="swatch" data-sand="3" aria-label="Matcha sand" data-i18n-aria="matcha" aria-pressed="false" style="background:#C3CBA6"></button>
   </div>
-  <button class="reset" id="reset">Reset sand</button>
+  <button class="reset" id="reset" data-i18n="reset">Reset sand</button>
 </div>
 
 <script>
@@ -593,6 +598,40 @@ window.addEventListener('resize', sizeCanvas);
 sizeCanvas();
 seedSand();
 render();
+
+/* ── 语言 ────────────────────────────────────────────────────────── */
+const STR = {
+  en: {
+    title: 'Zen Sand', toolbar: 'Sand tools', fine: 'Fine rake', wide: 'Wide rake', palm: 'Smooth',
+    canvas: 'A wooden tray of raked sand with three smooth stones. Drag across the sand to rake it, or move a stone.',
+    hint: 'Drag the sand · move a stone', colors: 'Sand colour',
+    natural: 'Natural sand', white: 'White sand', rose: 'Rose sand', matcha: 'Matcha sand', reset: 'Reset sand'
+  },
+  zh: {
+    title: '禅意沙盘', toolbar: '沙盘工具', fine: '细耙', wide: '宽耙', palm: '抹平',
+    canvas: '一盘耙出纹路的细沙，上面有三块光滑的石头。拖动沙面来耙，或移动石头。',
+    hint: '拖动沙面 · 移动石头', colors: '沙色',
+    natural: '原色沙', white: '白沙', rose: '藕粉沙', matcha: '抹茶沙', reset: '重铺沙面'
+  }
+};
+let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+function applyLang(next) {
+  if (next === 'zh' || next === 'en') LANG = next;
+  document.documentElement.setAttribute('data-lang', LANG);
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = STR[LANG].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+  });
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.type === 'zen-sand-lang') applyLang(d.lang);
+});
+applyLang();
 })();
 </script>
 </body>
