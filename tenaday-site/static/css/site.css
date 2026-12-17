@@ -261,3 +261,32 @@ h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2.5rem,4.8vw,
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
 }
+
+/* Counting Coins */
+.coins{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:10px;min-height:64px;margin:4px auto 0;max-width:440px}
+.coin{display:block;line-height:0}
+.coin svg{display:block;width:var(--coin-size);height:auto}
+.coin--quarter{--coin-size:58px}
+.coin--nickel{--coin-size:52px}
+.coin--penny{--coin-size:46px}
+.coin--dime{--coin-size:42px}
+.stage--coins{padding-top:24px;padding-bottom:26px}
+.eq--coins{margin:2px 0 6px;font-size:clamp(2.9rem,6.4vw,4.4rem)}
+.eq--coins .ans{min-width:2.2ch}
+.eq .eq-unit{font-size:.5em;margin-left:.06em}
+.stage--coins .eq--coins + .timer{margin-bottom:12px}
+.stage--coins .pad{gap:10px}
+.stage--coins .pad button{height:58px}
+.stage--coins .feedback{margin-top:12px;min-height:44px}
+.grid--chart{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media (max-width:900px){
+  .coins{gap:8px;min-height:52px;margin-top:4px}
+  .coin--quarter{--coin-size:52px}
+  .coin--nickel{--coin-size:46px}
+  .coin--penny{--coin-size:40px}
+  .coin--dime{--coin-size:36px}
+  .stage--coins{padding-top:22px;padding-bottom:24px}
+  .eq--coins{font-size:clamp(2.6rem,13vw,3.8rem);margin:2px 0 6px}
+  .stage--coins .pad button{height:56px}
+  .stage--coins .feedback{min-height:48px}
+}

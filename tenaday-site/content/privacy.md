@@ -9,7 +9,7 @@ Ten a Day has no accounts and asks for no personal information. Game progress li
 
 ## What the game stores
 
-The only thing this site keeps in your browser is your progress on its games: which facts or times you have answered correctly, and the level you picked. It lives in `localStorage` under `tenaday-mul-v1` for Multiplication Facts, `tenaday-add-v1` and `tenaday-add-v1-band` for Addition Facts, `tenaday-time-v1` and `tenaday-time-v1-band` for Telling Time, `tenaday-sub-v1` and `tenaday-sub-v1-band` for Subtraction Facts, and `tenaday-div-v1` for Division Facts. It stays on your device, and clearing this site's data in your browser (or pressing "Reset progress") removes it.
+The only thing this site keeps in your browser is your progress on its games: which facts, times or coin totals you have answered correctly, and the level you picked. It lives in `localStorage` under `tenaday-mul-v1` for Multiplication Facts, `tenaday-add-v1` and `tenaday-add-v1-band` for Addition Facts, `tenaday-time-v1` and `tenaday-time-v1-band` for Telling Time, `tenaday-sub-v1` and `tenaday-sub-v1-band` for Subtraction Facts, `tenaday-div-v1` for Division Facts, and `tenaday-coins-v1` and `tenaday-coins-v1-band` for Counting Coins. It stays on your device, and clearing this site's data in your browser (or pressing "Reset progress") removes it.
 
 ## Analytics
 

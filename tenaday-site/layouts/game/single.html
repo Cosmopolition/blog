@@ -20,7 +20,7 @@
   {{- end }}
 
   <div class="stagewrap" id="game">
-    <div class="stage{{ if .Params.clock }} stage--clock{{ end }}" id="stage" data-state="ready">
+    <div class="stage{{ if .Params.clock }} stage--clock{{ end }}{{ if .Params.coins }} stage--coins{{ end }}" id="stage" data-state="ready">
       <div class="play">
         <div class="stage-top">
           <div class="blocks" id="blocks" aria-hidden="true"></div>
@@ -44,6 +44,27 @@
         <div class="timer" id="timer" aria-hidden="true"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></div>
         <div class="choices" id="choices" role="group" aria-label="Choose the time shown on the clock"></div>
         <p class="feedback" id="feedback" aria-live="polite">Read the clock. Tap the matching time.</p>
+        {{- else if .Params.coins }}
+        <div class="coins" id="coins" role="img" aria-label="Coins to count"></div>
+        <div class="eq eq--coins" id="eq">
+          <span class="ans empty" id="eqAns">?</span><span class="op eq-unit" aria-hidden="true">¢</span>
+        </div>
+        <div class="timer" id="timer" aria-hidden="true"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></div>
+        <div class="pad" id="pad" role="group" aria-label="Answer keypad">
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="back" class="pad-fn" aria-label="Backspace">Back</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" data-k="check" class="pad-ok">Check</button>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite">Count the coins. Tap the total in cents.</p>
         {{- else }}
         <div class="eq" id="eq">
           <span id="eqA">7</span><span class="op" id="eqOp">{{ $op }}</span><span id="eqB">8</span><span class="op" id="eqEq">=</span><span class="ans empty" id="eqAns">?</span>
@@ -88,7 +109,7 @@
 <section class="tables" id="tables" aria-labelledby="tables-title">
   <h2 id="tables-title">{{ .Params.board_title }}</h2>
   <p>{{ .Params.board_lead }}</p>
-  <p class="lit-line"><span id="litCount">0</span> of {{ .Params.facts_total }} facts lit</p>
+  <p class="lit-line"><span id="litCount">0</span> of {{ .Params.facts_total }} {{ .Params.lit_unit | default "facts" }} lit</p>
   <button type="button" class="reset" id="reset">Reset progress</button>
   <div class="boardwrap">
     <div class="grid grid--{{ .Params.grid | default "12" }}" id="grid" role="img" aria-label="{{ .Params.board_aria }}"></div>
