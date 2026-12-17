@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Zen Sand</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0E131A;overflow:hidden}
+  body{
+    display:flex;flex-direction:column;align-items:center;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#E7ECF3;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+  canvas{display:block;touch-action:none;cursor:crosshair}
+
+  .tools{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px 6px;width:100%;max-width:540px}
+  .tool{
+    flex:1;min-height:48px;padding:6px 8px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:transparent;color:#8D99AB;
+    border:1px solid #263040;border-radius:12px;
+    font:inherit;font-size:14px;font-weight:650;letter-spacing:.01em;
+    cursor:pointer;
+  }
+  .tool svg{width:20px;height:20px;flex:0 0 auto;fill:currentColor}
+  .tool[aria-pressed="true"]{background:#1B232E;border-color:#3A4658;color:#fff}
+  .tool[aria-pressed="true"] svg{color:#D9A65C}
+
+  .embedded .tools{padding-right:56px}
+  @media (max-width:340px){
+    .tools{gap:6px;padding:8px 8px 6px}
+    .embedded .tools{padding-right:52px}
+    .tool{flex-direction:column;gap:2px;padding:6px 2px;min-height:52px;font-size:11px;letter-spacing:0}
+    .tool svg{width:18px;height:18px}
+    .status{padding:0 10px 10px;font-size:11px}
+    .swatches{gap:6px}
+    .swatch{width:22px;height:22px}
+    .reset{padding:0 10px;font-size:12px;min-height:32px}
+    .hint{font-size:11px;padding:6px 10px}
+  }
+
+  .status{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;
+    width:100%;max-width:540px;padding:2px 16px 12px;font-size:12px;color:#6B7789}
+  .swatches{display:flex;gap:10px}
+  .swatch{
+    width:26px;height:26px;padding:0;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.12);
+  }
+  .swatch[aria-pressed="true"]{border-color:#E7ECF3;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+  .reset{
+    min-height:36px;padding:0 14px;
+    background:transparent;color:#8D99AB;
+    border:1px solid #263040;border-radius:10px;
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .reset:active{transform:translateY(1px)}
+
+  .hint{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    padding:7px 14px;border-radius:999px;white-space:nowrap;
+    background:rgba(14,19,26,.62);color:#E3D5BD;font-size:12px;letter-spacing:.02em;
+    pointer-events:none;transition:opacity .6s ease;
+  }
+  .hint.off{opacity:0}
+</style>
+</head>
+<body>
+
+<div class="tools" role="toolbar" aria-label="Sand tools">
+  <button class="tool" data-tool="fine" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="3" rx="1.4"/><path d="M3.6 8h1.5v10H3.6zM7.5 8H9v10H7.5zM11.4 8h1.5v10h-1.5zM15.3 8h1.5v10h-1.5zM19.2 8h1.5v10h-1.5z"/></svg>
+    <span>Fine rake</span>
+  </button>
+  <button class="tool" data-tool="wide" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="3" rx="1.4"/><path d="M4 8h2.6v10H4zM10.7 8h2.6v10h-2.6zM17.4 8h2.6v10h-2.6z"/></svg>
+    <span>Wide rake</span>
+  </button>
+  <button class="tool" data-tool="palm" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 3.4a1.5 1.5 0 0 1 3 0V10l.7-.2a1.35 1.35 0 0 1 1.7 1.2c.6-.2 1.2.1 1.5.7.5-.2 1.1 0 1.4.5.3.5.2 1 .1 1.5l-.7 3.4c-.4 2.4-2.3 4.2-4.8 4.2h-1.3c-1.8 0-3.4-.9-4.3-2.4L4 15.2c-.4-.7-.2-1.5.4-2 .6-.4 1.4-.3 1.9.2l1.8 1.7V5.4a1.5 1.5 0 0 1 1-1.7z"/></svg>
+    <span>Smooth</span>
+  </button>
+</div>
+
+<div class="wrap">
+  <canvas id="c" aria-label="A wooden tray of raked sand with three smooth stones. Drag across the sand to rake it, or move a stone."></canvas>
+  <div class="hint" id="hint">Drag the sand · move a stone</div>
+</div>
+
+<div class="status">
+  <div class="swatches" role="group" aria-label="Sand colour">
+    <button class="swatch" data-sand="0" aria-label="Natural sand" aria-pressed="true" style="background:#E2C9A0"></button>
+    <button class="swatch" data-sand="1" aria-label="White sand" aria-pressed="false" style="background:#E9E5DB"></button>
+    <button class="swatch" data-sand="2" aria-label="Rose sand" aria-pressed="false" style="background:#E8C0B8"></button>
+    <button class="swatch" data-sand="3" aria-label="Matcha sand" aria-pressed="false" style="background:#C3CBA6"></button>
+  </div>
+  <button class="reset" id="reset">Reset sand</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+if (window.parent !== window) document.documentElement.classList.add('embedded');
+
+/* ── 逻辑画布 540×960（9:16），沙盘内框 484×904 ───────────────────── */
+const W = 540, H = 960;
+const SX = 28, SY = 28, SW = 484, SH = 904;
+const GW = 242, GH = 452;              /* 高度图：每格 2 逻辑像素 */
+const CELL = SW / GW;
+const GW2 = GW * GH;
+const H_MIN = -6;
+
+const h = new Float32Array(GW2);
+const hNoise = new Float32Array(GW2);
+const grain = new Float32Array(GW2);
+for (let i = 0; i < GW2; i++) {
+  hNoise[i] = Math.random() * 2 - 1;
+  grain[i] = Math.random() * 2 - 1;
+}
+
+/* ── 工具：齿距 / 齿宽 / 深度都以格子为单位 ───────────────────────── */
+const TOOLS = {
+  fine: { kind: 'rake', teeth: 9, spacing: 4.0, sigma: 1.15, depth: 2.3, step: 0.55 },
+  wide: { kind: 'rake', teeth: 7, spacing: 7.5, sigma: 1.8, depth: 3.2, step: 0.6 },
+  palm: { kind: 'palm', radius: 24, strength: 0.11, step: 5 },
+};
+let tool = 'fine';
+
+const SANDS = [
+  { r: 226, g: 201, b: 160 },
+  { r: 233, g: 229, b: 219 },
+  { r: 232, g: 192, b: 184 },
+  { r: 195, g: 203, b: 166 },
+];
+let sandIndex = 0;
+
+/* ── 石头（可拖动），位置为逻辑坐标 ───────────────────────────────── */
+const STONE_PAL = [
+  { hi: '#c9c4b8', mid: '#928d84', lo: '#5c5750', rim: 'rgba(255,250,235,.35)' },
+  { hi: '#aaa69c', mid: '#6e6a64', lo: '#3f3c37', rim: 'rgba(255,250,235,.25)' },
+  { hi: '#d8cfbc', mid: '#aa9f8a', lo: '#726753', rim: 'rgba(255,250,235,.32)' },
+];
+const STONES = [
+  { x: 332, y: 322, rx: 42, ry: 31, rot: -0.28, tone: 0 },
+  { x: 190, y: 642, rx: 29, ry: 20, rot: 0.46, tone: 1 },
+  { x: 404, y: 716, rx: 15, ry: 11, rot: -0.12, tone: 2 },
+];
+const STONE_HOME = STONES.map(s => ({ x: s.x, y: s.y }));
+
+/* ── 高度图操作 ───────────────────────────────────────────────────── */
+let hDirty = true;
+
+function carveTooth(cx, cy, sig, dep) {
+  const R = Math.ceil(sig * 2.3);
+  const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(GW - 1, Math.floor(cx + R));
+  const y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(GH - 1, Math.floor(cy + R));
+  const inv = 1 / (sig * sig);
+  for (let gy = y0; gy <= y1; gy++) {
+    const dy = gy + 0.5 - cy, dy2 = dy * dy;
+    for (let gx = x0; gx <= x1; gx++) {
+      const dx = gx + 0.5 - cx;
+      const q = (dx * dx + dy2) * inv;
+      if (q > 5.3) continue;
+      const i = gy * GW + gx;
+      const nv = h[i] - dep * Math.exp(-q);
+      h[i] = nv < H_MIN ? H_MIN : nv;
+    }
+  }
+}
+
+/* 沿一段路径走一遍耙子：(x0,y0)→(x1,y1) 是格子坐标 */
+function rakeSeg(x0, y0, x1, y1, T, k) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 1e-4) return;
+  const nx = -dy / len, ny = dx / len;
+  const n = Math.max(1, Math.ceil(len / T.step));
+  const per = T.depth * T.step / (Math.sqrt(Math.PI) * T.sigma) * (k === undefined ? 1 : k);
+  const half = (T.teeth - 1) / 2;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    const cx = x0 + dx * t, cy = y0 + dy * t;
+    for (let j = 0; j < T.teeth; j++) {
+      const o = (j - half) * T.spacing;
+      carveTooth(cx + nx * o, cy + ny * o, T.sigma, per);
+    }
+  }
+  hDirty = true;
+}
+
+function palmStamp(cx, cy, T) {
+  const R = T.radius, R2 = R * R;
+  const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(GW - 1, Math.floor(cx + R));
+  const y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(GH - 1, Math.floor(cy + R));
+  for (let gy = y0; gy <= y1; gy++) {
+    const dy = gy + 0.5 - cy, dy2 = dy * dy;
+    for (let gx = x0; gx <= x1; gx++) {
+      const dx = gx + 0.5 - cx;
+      const q = (dx * dx + dy2) / R2;
+      if (q >= 1) continue;
+      const f = (1 - q) * (1 - q) * T.strength;
+      const i = gy * GW + gx;
+      h[i] -= h[i] * f;
+    }
+  }
+  hDirty = true;
+}
+
+function palmSeg(x0, y0, x1, y1, T) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  const n = Math.max(1, Math.ceil(len / T.step));
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    palmStamp(x0 + dx * t, y0 + dy * t, T);
+  }
+}
+
+const lx2gx = lx => (lx - SX) / CELL - 0.5;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ── 初始画面：宽齿耙拉的横向波浪线 + 两块石头周围的同心圈 ───────── */
+function seedSand() {
+  h.fill(0);
+  const T = TOOLS.wide;
+  const spL = T.spacing * CELL;                 /* 逻辑像素齿距：15 */
+  const span = (T.teeth - 1) / 2 * spL;         /* 45 */
+  const rowStep = T.teeth * spL;                /* 105 = 一遍耙头盖满的下一行 */
+  const wave = (x, yc) => yc + Math.sin(x / 85 + yc * 0.02) * 6.5;
+
+  for (let yc = SY + span + 10; yc < SY + SH + span; yc += rowStep) {
+    let px = SX - 14, py = wave(px, yc);
+    let prev = [lx2gx(px), (py - SY) / CELL - 0.5];
+    for (let x = SX - 2; x <= SX + SW + 14; x += 12) {
+      const y = wave(x, yc);
+      const cur = [lx2gx(x), (y - SY) / CELL - 0.5];
+      rakeSeg(prev[0], prev[1], cur[0], cur[1], T, 0.85);
+      prev = cur;
+    }
+  }
+
+  const zones = [
+    { s: STONES[0], R: 150 },
+    { s: STONES[1], R: 96 },
+  ];
+  for (const z of zones) {
+    const cx = z.s.x, cy = z.s.y, R = z.R;
+    const gx0 = Math.max(0, Math.floor(lx2gx(cx - R))), gx1 = Math.min(GW - 1, Math.ceil(lx2gx(cx + R)));
+    const gy0 = Math.max(0, Math.floor((cy - R - SY) / CELL)), gy1 = Math.min(GH - 1, Math.ceil((cy + R - SY) / CELL));
+    for (let gy = gy0; gy <= gy1; gy++) {
+      const ly = SY + (gy + 0.5) * CELL, dy = ly - cy;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const lx = SX + (gx + 0.5) * CELL, dx = lx - cx;
+        const d = Math.hypot(dx, dy);
+        if (d >= R) continue;
+        const t = d <= R - 14 ? 1 : Math.max(0, (R - d) / 14);
+        const f = t * t * (3 - 2 * t);
+        const i = gy * GW + gx;
+        h[i] -= h[i] * f;
+      }
+    }
+    const rp = R - 6 - span;
+    let prev = null;
+    for (let a = 0; a <= Math.PI * 2 + 0.04; a += 0.035) {
+      const lx = cx + Math.cos(a) * rp, ly = cy + Math.sin(a) * rp;
+      const cur = [lx2gx(lx), (ly - SY) / CELL - 0.5];
+      if (prev) rakeSeg(prev[0], prev[1], cur[0], cur[1], T, 0.9);
+      prev = cur;
+    }
+  }
+
+  for (let i = 0; i < GW2; i++) {
+    const v = h[i] + hNoise[i] * 0.10;
+    h[i] = v < H_MIN ? H_MIN : v;
+  }
+  hDirty = true;
+}
+
+/* ── 渲染 ─────────────────────────────────────────────────────────── */
+const canvas = document.getElementById('c');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = W * DPR; canvas.height = H * DPR;
+const g = canvas.getContext('2d');
+
+const sandCv = document.createElement('canvas');
+sandCv.width = GW; sandCv.height = GH;
+const sctx = sandCv.getContext('2d');
+const simg = sctx.createImageData(GW, GH);
+const sdata = simg.data;
+
+function shadeAll() {
+  const pal = SANDS[sandIndex];
+  const pr = pal.r, pg = pal.g, pb = pal.b;
+  let p = 0;
+  for (let y = 0; y < GH; y++) {
+    const ym = y > 0 ? y - 1 : y, yp = y < GH - 1 ? y + 1 : y;
+    const row = y * GW, rowm = ym * GW, rowp = yp * GW;
+    for (let x = 0; x < GW; x++) {
+      const i = row + x;
+      const xm = x > 0 ? x - 1 : x, xp = x < GW - 1 ? x + 1 : x;
+      const hc = h[i];
+      const hx = (h[row + xp] - h[row + xm]) * 0.5;
+      const hy = (h[rowp + x] - h[rowm + x]) * 0.5;
+      const len = Math.sqrt(hx * hx + hy * hy + 1);
+      const diff = (0.55 * hx + 0.62 * hy + 0.56) / len;   /* 光从左上方来 */
+      let bright = 0.80 + (diff - 0.56) * 0.78 + hc * 0.030 + grain[i] * 0.040;
+      if (bright < 0.35) bright = 0.35; else if (bright > 1.22) bright = 1.22;
+      let r = pr * bright, gg = pg * bright, b = pb * bright;
+      sdata[p++] = r > 255 ? 255 : r;
+      sdata[p++] = gg > 255 ? 255 : gg;
+      sdata[p++] = b > 255 ? 255 : b;
+      sdata[p++] = 255;
+    }
+  }
+  sctx.putImageData(simg, 0, 0);
+}
+
+/* 细颗粒 overlay：让放大的高度图保持"沙"的质感 */
+const grainTile = document.createElement('canvas');
+grainTile.width = grainTile.height = 160;
+(() => {
+  const tc = grainTile.getContext('2d');
+  const tid = tc.createImageData(160, 160);
+  const d = tid.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random();
+    if (v < 0.085) { d[i] = 255; d[i + 1] = 248; d[i + 2] = 230; d[i + 3] = 16 + Math.random() * 30; }
+    else if (v < 0.17) { d[i] = 40; d[i + 1] = 28; d[i + 2] = 14; d[i + 3] = 12 + Math.random() * 22; }
+  }
+  tc.putImageData(tid, 0, 0);
+})();
+const grainPattern = g.createPattern(grainTile, 'repeat');
+
+/* 木框纹理线：一次生成，每帧复用 */
+const woodLines = [];
+for (let i = 0; i < 26; i++) {
+  const horiz = i % 2 === 0;
+  const pos = 8 + Math.random() * 14; /* 边框厚度 ~22 */
+  const t = Math.random();
+  if (horiz) woodLines.push([0, pos, W, pos + (Math.random() - 0.5) * 3, Math.random() * 1.8 + 0.6, Math.random() * 0.09 + 0.04]);
+  else woodLines.push([pos, 0, pos + (Math.random() - 0.5) * 3, H, Math.random() * 1.8 + 0.6, Math.random() * 0.09 + 0.04]);
+}
+
+function rr(c, x, y, w, hh, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + hh, r);
+  c.arcTo(x + w, y + hh, x, y + hh, r);
+  c.arcTo(x, y + hh, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawStone(c, s) {
+  c.save();
+  /* 柔和的投影（径向渐变椭圆） */
+  c.save();
+  c.translate(s.x + 6, s.y + 8);
+  c.scale(1, s.ry / s.rx);
+  const R = s.rx;
+  const sh = c.createRadialGradient(0, 0, R * 0.25, 0, 0, R * 1.45);
+  sh.addColorStop(0, 'rgba(34,20,8,0.50)');
+  sh.addColorStop(0.6, 'rgba(34,20,8,0.26)');
+  sh.addColorStop(1, 'rgba(34,20,8,0)');
+  c.fillStyle = sh;
+  c.beginPath(); c.arc(0, 0, R * 1.45, 0, Math.PI * 2); c.fill();
+  c.restore();
+
+  c.translate(s.x, s.y);
+  c.rotate(s.rot);
+  c.scale(1, s.ry / s.rx);
+  const pal = STONE_PAL[s.tone];
+  const rg = c.createRadialGradient(-R * 0.35, -R * 0.42, R * 0.08, 0, 0, R * 1.06);
+  rg.addColorStop(0, pal.hi);
+  rg.addColorStop(0.45, pal.mid);
+  rg.addColorStop(1, pal.lo);
+  c.fillStyle = rg;
+  c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+  /* 上缘一点高光 */
+  c.strokeStyle = pal.rim;
+  c.lineWidth = 1.4;
+  c.beginPath(); c.arc(0, 0, R * 0.86, -2.7, -0.9); c.stroke();
+  c.restore();
+}
+
+let renderQueued = false;
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; render(); });
+}
+
+function render() {
+  if (hDirty) { shadeAll(); hDirty = false; }
+
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  /* 桌面底色 + 托盘投影 */
+  g.fillStyle = '#0E131A';
+  g.fillRect(0, 0, W, H);
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.55)';
+  g.shadowBlur = 26;
+  g.shadowOffsetY = 8;
+  rr(g, 6, 6, W - 12, H - 12, 26);
+  const wg = g.createLinearGradient(0, 0, 0, H);
+  wg.addColorStop(0, '#8b6843');
+  wg.addColorStop(0.45, '#72543a');
+  wg.addColorStop(1, '#563c25');
+  g.fillStyle = wg;
+  g.fill();
+  g.restore();
+
+  /* 木纹 */
+  g.save();
+  rr(g, 6, 6, W - 12, H - 12, 26);
+  g.clip();
+  g.lineCap = 'round';
+  for (const ln of woodLines) {
+    g.strokeStyle = `rgba(38,22,8,${ln[5]})`;
+    g.lineWidth = ln[4];
+    g.beginPath(); g.moveTo(ln[0], ln[1]); g.lineTo(ln[2], ln[3]); g.stroke();
+  }
+  g.restore();
+
+  /* 外沿高光 + 内槽阴影 */
+  rr(g, 7, 7, W - 14, H - 14, 25);
+  g.strokeStyle = 'rgba(255,226,180,0.18)';
+  g.lineWidth = 1.5; g.stroke();
+  rr(g, SX - 5, SY - 5, SW + 10, SH + 10, 18);
+  g.fillStyle = 'rgba(25,14,5,0.55)';
+  g.fill();
+
+  /* 沙面 */
+  g.save();
+  rr(g, SX, SY, SW, SH, 14);
+  g.clip();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(sandCv, SX, SY, SW, SH);
+
+  /* 细颗粒 overlay */
+  g.globalAlpha = 1;
+  g.fillStyle = grainPattern;
+  g.fillRect(SX, SY, SW, SH);
+
+  /* 内沿阴影：沙面低于木框 */
+  const topSh = g.createLinearGradient(0, SY, 0, SY + 22);
+  topSh.addColorStop(0, 'rgba(40,24,10,0.30)');
+  topSh.addColorStop(1, 'rgba(40,24,10,0)');
+  g.fillStyle = topSh; g.fillRect(SX, SY, SW, 22);
+  const leftSh = g.createLinearGradient(SX, 0, SX + 16, 0);
+  leftSh.addColorStop(0, 'rgba(40,24,10,0.22)');
+  leftSh.addColorStop(1, 'rgba(40,24,10,0)');
+  g.fillStyle = leftSh; g.fillRect(SX, SY, 16, SH);
+
+  for (const s of STONES) drawStone(g, s);
+  g.restore();
+
+  rr(g, SX, SY, SW, SH, 14);
+  g.strokeStyle = 'rgba(255,232,196,0.16)';
+  g.lineWidth = 1.5; g.stroke();
+}
+
+/* ── 输入 ─────────────────────────────────────────────────────────── */
+const canvasWrap = canvas.parentElement;
+function sizeCanvas() {
+  const s = Math.min(canvasWrap.clientWidth / W, canvasWrap.clientHeight / H);
+  canvas.style.width = Math.floor(W * s) + 'px';
+  canvas.style.height = Math.floor(H * s) + 'px';
+}
+
+function toLocal(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+}
+
+let pointerId = null;
+let mode = null;            /* 'tool' | 'stone' | null */
+let lastX = 0, lastY = 0;
+let dragStone = null, dragOffX = 0, dragOffY = 0;
+const hint = document.getElementById('hint');
+let hintShown = true;
+function firstTouch() {
+  if (hintShown) { hintShown = false; hint.classList.add('off'); }
+}
+
+function applyTool(x0, y0, x1, y1) {
+  const T = TOOLS[tool];
+  const a = [lx2gx(x0), (y0 - SY) / CELL - 0.5];
+  const b = [lx2gx(x1), (y1 - SY) / CELL - 0.5];
+  if (T.kind === 'rake') rakeSeg(a[0], a[1], b[0], b[1], T);
+  else palmSeg(a[0], a[1], b[0], b[1], T);
+  requestRender();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (pointerId !== null) return;
+  const p = toLocal(e);
+  const lx = p[0], ly = p[1];
+  pointerId = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+  /* 先看是不是点在石头上 */
+  for (let i = STONES.length - 1; i >= 0; i--) {
+    const s = STONES[i];
+    const dx = (lx - s.x) / (s.rx + 10), dy = (ly - s.y) / (s.ry + 10);
+    if (dx * dx + dy * dy <= 1) {
+      dragStone = s; dragOffX = s.x - lx; dragOffY = s.y - ly; mode = 'stone';
+      firstTouch(); e.preventDefault();
+      return;
+    }
+  }
+
+  if (lx < SX || lx > SX + SW || ly < SY || ly > SY + SH) { mode = null; return; }
+  mode = 'tool';
+  lastX = clamp(lx, SX + 2, SX + SW - 2);
+  lastY = clamp(ly, SY + 2, SY + SH - 2);
+  const T = TOOLS[tool];
+  if (T.kind === 'palm') {
+    palmStamp(lx2gx(lastX), (lastY - SY) / CELL - 0.5, T);
+    requestRender();
+  }
+  firstTouch();
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerId !== pointerId) return;
+  const p = toLocal(e);
+  const lx = p[0], ly = p[1];
+  if (mode === 'stone' && dragStone) {
+    dragStone.x = clamp(lx + dragOffX, SX + dragStone.rx + 4, SX + SW - dragStone.rx - 4);
+    dragStone.y = clamp(ly + dragOffY, SY + dragStone.ry + 4, SY + SH - dragStone.ry - 4);
+    requestRender();
+  } else if (mode === 'tool') {
+    const nx = clamp(lx, SX + 2, SX + SW - 2);
+    const ny = clamp(ly, SY + 2, SY + SH - 2);
+    if (nx !== lastX || ny !== lastY) {
+      applyTool(lastX, lastY, nx, ny);
+      lastX = nx; lastY = ny;
+    }
+  }
+  e.preventDefault();
+});
+
+function endPointer(e) {
+  if (e.pointerId !== pointerId) return;
+  pointerId = null; mode = null; dragStone = null;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ── 工具 / 颜色 / 重置 ───────────────────────────────────────────── */
+const toolBtns = document.querySelectorAll('.tool');
+toolBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tool = btn.dataset.tool;
+    toolBtns.forEach(b => b.setAttribute('aria-pressed', b === btn));
+  });
+});
+
+const swatches = document.querySelectorAll('.swatch');
+swatches.forEach(btn => {
+  btn.addEventListener('click', () => {
+    sandIndex = +btn.dataset.sand;
+    swatches.forEach(b => b.setAttribute('aria-pressed', b === btn));
+    hDirty = true;
+    requestRender();
+  });
+});
+
+function resetScene() {
+  STONES.forEach((s, i) => { s.x = STONE_HOME[i].x; s.y = STONE_HOME[i].y; });
+  seedSand();
+  requestRender();
+}
+document.getElementById('reset').addEventListener('click', resetScene);
+
+window.addEventListener('keydown', e => {
+  if (e.key === '1') toolBtns[0].click();
+  else if (e.key === '2') toolBtns[1].click();
+  else if (e.key === '3') toolBtns[2].click();
+  else if (e.key === 'r' || e.key === 'R') resetScene();
+});
+
+/* ── 启动 ─────────────────────────────────────────────────────────── */
+window.addEventListener('resize', sizeCanvas);
+sizeCanvas();
+seedSand();
+render();
+})();
+</script>
+</body>
+</html>
