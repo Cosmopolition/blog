@@ -46,7 +46,7 @@
         <p class="feedback" id="feedback" aria-live="polite">Read the clock. Tap the matching time.</p>
         {{- else }}
         <div class="eq" id="eq">
-          <span id="eqA">7</span><span class="op">{{ $op }}</span><span id="eqB">8</span><span class="op">=</span><span class="ans empty" id="eqAns">?</span>
+          <span id="eqA">7</span><span class="op" id="eqOp">{{ $op }}</span><span id="eqB">8</span><span class="op" id="eqEq">=</span><span class="ans empty" id="eqAns">?</span>
         </div>
         <div class="timer" id="timer" aria-hidden="true"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></div>
         <div class="pad" id="pad" role="group" aria-label="Answer keypad">
