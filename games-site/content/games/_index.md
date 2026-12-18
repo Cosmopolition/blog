@@ -1,9 +1,9 @@
 ---
 title: "Games"
-description: "Eleven games. One at a time."
+description: "Twelve games. One at a time."
 ---
 
-Eleven games are published. A twelfth one starts when the eleventh has earned the
+Twelve games are published. A thirteenth one starts when the twelfth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -24,6 +24,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Switch** means you sort by one rule until the plate flips and the other rule takes over.
 **Rake** means you drag a comb through sand and leave parallel grooves behind.
 **Toss** means you send a bean bag in a high arc toward a board on the lawn and read the wind before letting go.
+**Pour** means you tip a pitcher and stop the stream right at the chalk line on the glass.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
