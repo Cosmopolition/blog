@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Crunchy Squishy · prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #f1e3d2;
+    overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: #4a3525;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; display: block; cursor: pointer; }
+  .brand {
+    position: fixed; left: 16px; top: max(14px, env(safe-area-inset-top));
+    font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    color: rgba(74, 53, 37, .55); font-weight: 700; pointer-events: none;
+  }
+  .brand span { font-weight: 500; letter-spacing: .04em; opacity: .7; }
+  .hint {
+    position: fixed; left: 0; right: 0; bottom: calc(72px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 15px; font-weight: 600; color: #5d4431;
+    padding: 0 24px; pointer-events: none;
+    text-shadow: 0 1px 0 rgba(255,255,255,.5);
+    transition: opacity .2s;
+  }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom));
+    display: flex; justify-content: flex-start; gap: 5px; flex-wrap: nowrap;
+    padding: 0 10px; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bar::-webkit-scrollbar { display: none; }
+  @media (min-width: 480px) { .bar { justify-content: center; } }
+  .chip {
+    appearance: none; border: 1px solid rgba(74, 53, 37, .16); flex: 0 0 auto;
+    background: rgba(255, 250, 242, .74); color: #5d4431;
+    font: inherit; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    padding: 9px 9px; border-radius: 999px; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: transform .12s, background .15s, color .15s;
+  }
+  .chip:active { transform: scale(.95); }
+  .chip.on { background: #4a3525; color: #fff7ec; border-color: #4a3525; }
+  .chip.ghost { border-style: dashed; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="brand">Crunchy Squishy <span>· prototype</span></div>
+<div class="hint" id="hint">Press and hold the wax shell.</div>
+<div class="bar" id="bar"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ── 基础工具 ─────────────────────────────────────────────── */
+const TAU = Math.PI * 2;
+const TEX = 512, TC = 256, TR = 205;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed) {
+  let s = seed >>> 0;
+  return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+/* ── 形状定义 ─────────────────────────────────────────────── */
+const SHAPES = [
+  {
+    key: 'dumpling', name: 'Dumpling',
+    rx: 1.0, ry: 0.70,
+    mod: th => {
+      const up = Math.max(0, -Math.sin(th));
+      return 1 + 0.07 * Math.pow(up, 0.5) * Math.pow(Math.abs(Math.sin(th * 7)), 0.75);
+    },
+    shell: { top: '#fdf5e8', mid: '#f2dfc6', bottom: '#d3b28a', shade: '#9e7a52', speck: '#b89368', speckN: 70, speckA: 0.22 },
+    core:  { light: '#ffe0a0', mid: '#f79a3c', dark: '#c94612', speck: '#fff0c0', speckN: 26, speckA: 0.3 },
+    deco(ctx, layer) {
+      if (layer === 'shell') {
+        for (let k = -4; k <= 4; k++) {
+          const th = -Math.PI / 2 + k * 0.27;
+          const r = TR * shapeR(this, th);
+          const ex = TC + Math.cos(th) * r, ey = TC + Math.sin(th) * r;
+          const sx = TC + (ex - TC) * 0.24, sy = TC + 10;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(160,120,78,0.40)'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + ex) / 2 + (ex > TC ? 7 : -7), (sy + ey) / 2 + 14, ex, ey); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(sx + 2, sy + 2);
+          ctx.quadraticCurveTo((sx + ex) / 2 + (ex > TC ? 9 : -9) + 4, (sy + ey) / 2 + 14, ex, ey); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(160,120,78,0.25)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(160, 300); ctx.quadraticCurveTo(TC, 332, 352, 300); ctx.stroke();
+      } else {
+        for (const b of [[190, 210, 14], [312, 240, 10], [240, 322, 8], [300, 158, 7], [170, 300, 6]]) {
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+    }
+  },
+  {
+    key: 'butter', name: 'Butter',
+    superellipse: 3.4, rx: 0.98, ry: 0.64,
+    shell: { top: '#fff6c4', mid: '#f8e07e', bottom: '#d8b545', shade: '#9c7a1f', speck: '#d8b545', speckN: 40, speckA: 0.2 },
+    core:  { light: '#fff09a', mid: '#ffc81f', dark: '#cf8500', speck: '#fff6c8', speckN: 20, speckA: 0.25 },
+    deco(ctx, layer) {
+      if (layer === 'shell') {
+        ctx.strokeStyle = 'rgba(156,122,31,0.30)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        for (const y of [200, 312]) {
+          ctx.beginPath(); ctx.moveTo(92, y);
+          ctx.bezierCurveTo(180, y + 8, 330, y - 8, 420, y); ctx.stroke();
+        }
+      } else {
+        for (const b of [[200, 200, 10], [310, 280, 8], [260, 350, 6]]) {
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, TAU); ctx.fill();
+        }
+      }
+    }
+  },
+  {
+    key: 'egg', name: 'Egg',
+    rx: 0.80, ry: 1.0,
+    mod: th => 1 - 0.12 * Math.pow(Math.max(0, -Math.sin(th)), 1.4),
+    shell: { top: '#eae2f8', mid: '#cdbfe9', bottom: '#a18fca', shade: '#6c5a98', speck: '#7f6cae', speckN: 120, speckA: 0.28 },
+    core:  { light: '#ffffff', mid: '#f3eee6', dark: '#cdc3b4', speck: '#ffffff', speckN: 0, speckA: 0 },
+    deco(ctx, layer) {
+      if (layer === 'core') {
+        const g = ctx.createRadialGradient(230, 220, 6, 240, 232, 82);
+        g.addColorStop(0, '#ffd75e'); g.addColorStop(0.6, '#ffb81f'); g.addColorStop(1, '#e08a00');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(240, 232, 72, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath(); ctx.ellipse(215, 205, 16, 9, -0.6, 0, TAU); ctx.fill();
+      }
+    }
+  },
+  {
+    key: 'peach', name: 'Peach',
+    rx: 0.98, ry: 0.94,
+    mod: th => 1 - 0.11 * Math.exp(-Math.pow(angDiff(th, -Math.PI / 2) / 0.26, 2)),
+    shell: { top: '#ffd9cf', mid: '#f7b3a6', bottom: '#e27e74', shade: '#b4554f', speck: '#d77d74', speckN: 80, speckA: 0.2 },
+    core:  { light: '#ffb199', mid: '#ff6f61', dark: '#c62f45', speck: '#ffd9cc', speckN: 30, speckA: 0.3 },
+    deco(ctx, layer) {
+      if (layer === 'shell') {
+        ctx.strokeStyle = 'rgba(180,80,70,0.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(TC, 68); ctx.quadraticCurveTo(TC - 10, 110, TC, 154); ctx.stroke();
+      } else {
+        for (const b of [[190, 200, 12], [300, 250, 9], [260, 340, 7], [320, 170, 6]]) {
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, TAU); ctx.fill();
+        }
+      }
+    }
+  },
+  {
+    key: 'mochi', name: 'Mochi',
+    rx: 1.04, ry: 0.80,
+    mod: th => 1 - 0.07 * Math.pow(Math.max(0, Math.sin(th)), 3),
+    shell: { top: '#e9f2d5', mid: '#cfe0a8', bottom: '#a3ba6c', shade: '#6e8a44', speck: '#8aa057', speckN: 150, speckA: 0.25 },
+    core:  { light: '#fff0f2', mid: '#ffc2cc', dark: '#e88297', speck: '#e86a86', speckN: 26, speckA: 0.45 },
+    deco(ctx, layer) {
+      if (layer === 'core') {
+        ctx.fillStyle = 'rgba(230, 90, 120, 0.28)';
+        for (const b of [[180, 290], [300, 310], [340, 200]]) {
+          ctx.beginPath(); ctx.arc(b[0], b[1], 9, 0, TAU); ctx.fill();
+        }
+      }
+    }
+  }
+];
+
+function shapeR(shape, th) {
+  const c = Math.cos(th), s = Math.sin(th);
+  let r;
+  if (shape.superellipse) {
+    const n = shape.superellipse;
+    r = 1 / Math.pow(Math.pow(Math.abs(c) / shape.rx, n) + Math.pow(Math.abs(s) / shape.ry, n), 1 / n);
+  } else {
+    r = (shape.rx * shape.ry) / Math.sqrt(Math.pow(shape.ry * c, 2) + Math.pow(shape.rx * s, 2));
+  }
+  if (shape.mod) r *= shape.mod(th);
+  return r;
+}
+function buildSilhouette(shape) {
+  const p = new Path2D();
+  const N = 180;
+  for (let i = 0; i < N; i++) {
+    const th = i / N * TAU;
+    const r = TR * shapeR(shape, th);
+    const x = TC + Math.cos(th) * r, y = TC + Math.sin(th) * r;
+    if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+  }
+  p.closePath();
+  return p;
+}
+SHAPES.forEach(s => { s.path = buildSilhouette(s); });
+
+/* ── 材质画法（画进 512 纹理） ─────────────────────────────── */
+function speckles(ctx, shape, layer, pal) {
+  if (!pal.speckN) return;
+  const rnd = rng(hash(shape.key + layer) + 7);
+  for (let i = 0; i < pal.speckN; i++) {
+    const x = 50 + rnd() * 412, y = 50 + rnd() * 412;
+    const r = 1.2 + rnd() * 2.6;
+    ctx.globalAlpha = pal.speckA * (0.4 + rnd() * 0.6);
+    ctx.fillStyle = pal.speck;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function paintMaterial(ctx, shape, layer, path) {
+  const pal = layer === 'shell' ? shape.shell : shape.core;
+  ctx.save();
+  ctx.clip(path);
+
+  if (layer === 'shell') {
+    const g = ctx.createLinearGradient(140, 50, 360, 480);
+    g.addColorStop(0, pal.top); g.addColorStop(0.55, pal.mid); g.addColorStop(1, pal.bottom);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TEX, TEX);
+
+    const rg = ctx.createRadialGradient(180, 140, 10, 190, 160, 210);
+    rg.addColorStop(0, 'rgba(255,255,255,0.55)');
+    rg.addColorStop(0.45, 'rgba(255,255,255,0.12)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, TEX, TEX);
+
+    const lg = ctx.createLinearGradient(0, 280, 0, 500);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(60,30,10,0.30)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, TEX, TEX);
+
+    speckles(ctx, shape, layer, pal);
+    shape.deco(ctx, layer, pal);
+
+    // 内缘暗边（蜡壳的厚度感）
+    ctx.strokeStyle = pal.shade; ctx.globalAlpha = 0.5; ctx.lineWidth = 7; ctx.stroke(path);
+    ctx.globalAlpha = 1;
+
+    // 缎面高光条
+    ctx.save();
+    ctx.translate(198, 152); ctx.rotate(-0.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 70, 20, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  } else {
+    const g = ctx.createLinearGradient(150, 60, 350, 470);
+    g.addColorStop(0, pal.light); g.addColorStop(0.48, pal.mid); g.addColorStop(1, pal.dark);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TEX, TEX);
+
+    const rg = ctx.createRadialGradient(195, 160, 8, 205, 175, 190);
+    rg.addColorStop(0, 'rgba(255,255,255,0.85)');
+    rg.addColorStop(0.28, 'rgba(255,255,255,0.32)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, TEX, TEX);
+
+    const lg = ctx.createLinearGradient(0, 300, 0, 480);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(40,10,20,0.32)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, TEX, TEX);
+
+    speckles(ctx, shape, layer, pal);
+    shape.deco(ctx, layer, pal);
+
+    // 软芯表面的亮斑
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.ellipse(185, 150, 26, 12, -0.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(345, 360, 10, 5, 0.5, 0, TAU); ctx.fill();
+
+    // 内缘暗边
+    ctx.strokeStyle = 'rgba(60,10,20,0.4)'; ctx.lineWidth = 8; ctx.stroke(path);
+  }
+  ctx.restore();
+}
+
+/* ── 声音（WebAudio 合成，零外部素材） ─────────────────────── */
+const Snd = (function () {
+  let ac = null, master = null, noiseBuf = null;
+  function ensure() {
+    try {
+      if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0.85;
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+      comp.attack.value = 0.002; comp.release.value = 0.12;
+      master.connect(comp);
+      comp.connect(ac.destination);
+      const len = Math.floor(ac.sampleRate * 1.2);
+      noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      return ac;
+    } catch (e) { return null; }
+  }
+  function grain(t, dur, freq, q, vol, type) {
+    if (!ensure()) return;
+    try {
+      const src = ac.createBufferSource(); src.buffer = noiseBuf;
+      src.playbackRate.value = 0.8 + Math.random() * 0.4;
+      const f = ac.createBiquadFilter(); f.type = type || 'bandpass';
+      f.frequency.value = freq; f.Q.value = q;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      const off = Math.random() * 0.8;
+      src.start(t, off, dur + 0.02);
+      src.stop(t + dur + 0.04);
+    } catch (e) {}
+  }
+  function thump(t, f0, dur, vol) {
+    if (!ensure()) return;
+    try {
+      const o = ac.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + dur);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function crackle(amount) {
+    amount = amount || 1;
+    const a = ensure(); if (!a) return;
+    const t = a.currentTime + 0.005;
+    const n = Math.round(3 + amount * 5);
+    for (let i = 0; i < n; i++) {
+      const tt = t + Math.random() * 0.11 * amount;
+      const freq = 1800 + Math.random() * 3600 * (0.8 + amount * 0.2);
+      grain(tt, 0.015 + Math.random() * 0.035, freq, 1.5 + Math.random() * 2.5,
+            (0.10 + Math.random() * 0.22) * Math.min(1.5, amount));
+    }
+    thump(t, 110 + Math.random() * 30, 0.06, 0.06 * Math.min(1.3, amount));
+  }
+  function creak() {
+    const a = ensure(); if (!a) return;
+    const t = a.currentTime + 0.005;
+    for (let i = 0; i < 2; i++) grain(t + i * 0.035, 0.03, 2500 + Math.random() * 2000, 4, 0.06);
+  }
+  function shatter() {
+    const a = ensure(); if (!a) return;
+    const t = a.currentTime + 0.005;
+    for (let i = 0; i < 18; i++) {
+      const tt = t + Math.random() * 0.22;
+      grain(tt, 0.02 + Math.random() * 0.05, 1200 + Math.random() * 4200,
+            1.2 + Math.random() * 2.5, 0.16 + Math.random() * 0.26);
+    }
+    thump(t, 120, 0.22, 0.34);
+    try {
+      const src = a.createBufferSource(); src.buffer = noiseBuf;
+      const f = a.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.25);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t, Math.random() * 0.5, 0.35); src.stop(t + 0.36);
+    } catch (e) {}
+    for (let i = 0; i < 6; i++) {
+      grain(t + 0.18 + i * 0.07 + Math.random() * 0.05, 0.02, 2500 + Math.random() * 3000, 3, 0.06);
+    }
+  }
+  function squelch(power) {
+    power = power || 1;
+    const a = ensure(); if (!a) return;
+    const t = a.currentTime + 0.005;
+    try {
+      const o = a.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(160, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.16);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16 * power, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.2);
+    } catch (e) {}
+    grain(t, 0.14, 420, 0.8, 0.09 * power, 'lowpass');
+    grain(t + 0.02, 0.2, 240, 0.6, 0.07 * power, 'lowpass');
+  }
+  return { ensure, crackle, creak, shatter, squelch };
+})();
+
+/* ── 画布与纹理 ─────────────────────────────────────────────── */
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const shellCanvas = document.createElement('canvas'); shellCanvas.width = TEX; shellCanvas.height = TEX;
+const shellCtx = shellCanvas.getContext('2d');
+const coreCanvas = document.createElement('canvas'); coreCanvas.width = TEX; coreCanvas.height = TEX;
+const coreCtx = coreCanvas.getContext('2d');
+
+const view = { cx: 0, cy: 0, S: 300, W: 0, H: 0, dpr: 1 };
+
+const state = {
+  shapeIdx: 0,
+  broken: false,
+  pressed: false,
+  holdT: 0,
+  damage: 0,
+  thIdx: 0,
+  impact: null,
+  cracks: [],
+  shards: [],
+  crumbs: [],
+  sy: 1, vsy: 0, sx: 1,
+  dent: 0, vdent: 0,
+  pressU: 0.5, pressV: 0.45,
+  activeId: null,
+  lastSquelch: 0,
+  lastMoveX: 0, lastMoveY: 0
+};
+const TH = [0.10, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82, 0.92];
+
+function currentShape() { return SHAPES[state.shapeIdx]; }
+
+/* ── 裂纹 ───────────────────────────────────────────────────── */
+function insideShapeTex(x, y) {
+  const dx = x - TC, dy = y - TC;
+  const rr = Math.hypot(dx, dy);
+  if (rr > TR * 1.25) return false;
+  return rr <= TR * shapeR(currentShape(), Math.atan2(dy, dx));
+}
+function boundaryDist(x0, y0, ang) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let lo = 0, hi = 0;
+  for (let s = 8; s < 420; s += 8) {
+    if (!insideShapeTex(x0 + dx * s, y0 + dy * s)) { hi = s; lo = s - 8; break; }
+  }
+  if (!hi) return 0;
+  for (let k = 0; k < 9; k++) {
+    const m = (lo + hi) / 2;
+    if (insideShapeTex(x0 + dx * m, y0 + dy * m)) lo = m; else hi = m;
+  }
+  return lo;
+}
+function clampToShape(x, y) {
+  const dx = x - TC, dy = y - TC;
+  const th = Math.atan2(dy, dx);
+  const rmax = TR * shapeR(currentShape(), th) * 0.86;
+  const r = Math.hypot(dx, dy);
+  if (r <= rmax) return { x, y };
+  const k = rmax / r;
+  return { x: TC + dx * k, y: TC + dy * k };
+}
+function addRays(count, initial) {
+  const imp = state.impact;
+  if (!imp) return;
+  for (let n = 0; n < count; n++) {
+    if (state.cracks.length > 30) break;
+    const ang = initial
+      ? (n / count) * Math.PI * 2 + Math.random() * 1.2
+      : Math.random() * Math.PI * 2;
+    const D = boundaryDist(imp.x, imp.y, ang);
+    if (D < 24) continue;
+    const segs = 6;
+    const pts = [{ x: imp.x, y: imp.y }];
+    for (let k = 1; k <= segs; k++) {
+      const t = k / segs;
+      const jitter = k === segs ? 0 : (Math.random() - 0.5) * 18 * Math.sin(t * Math.PI);
+      pts.push({
+        x: imp.x + Math.cos(ang) * D * t - Math.sin(ang) * jitter,
+        y: imp.y + Math.sin(ang) * D * t + Math.cos(ang) * jitter
+      });
+    }
+    state.cracks.push({ pts });
+    if (D > 55 && Math.random() < 0.7) {
+      const base = pts[2 + Math.floor(Math.random() * (segs - 3))];
+      const bang = ang + (Math.random() < 0.5 ? 1 : -1) * (0.5 + Math.random() * 0.6);
+      const bd = Math.min(boundaryDist(base.x, base.y, bang), 30 + Math.random() * 55);
+      if (bd > 16) {
+        const bp = [
+          { x: base.x, y: base.y },
+          { x: base.x + Math.cos(bang) * bd * 0.5 + (Math.random() - 0.5) * 6,
+            y: base.y + Math.sin(bang) * bd * 0.5 + (Math.random() - 0.5) * 6 },
+          { x: base.x + Math.cos(bang) * bd, y: base.y + Math.sin(bang) * bd }
+        ];
+        state.cracks.push({ pts: bp });
+      }
+    }
+  }
+}
+function strokePoly(g, pts, dx, dy, lw, color) {
+  g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const x = pts[i].x + (dx || 0), y = pts[i].y + (dy || 0);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+}
+function redrawShell() {
+  const shape = currentShape();
+  const g = shellCtx;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, TEX, TEX);
+  paintMaterial(g, shape, 'shell', shape.path);
+  if (!state.cracks.length) return;
+  g.save();
+  g.clip(shape.path);
+  for (const ray of state.cracks) {
+    strokePoly(g, ray.pts, 0, 0, 3.6, 'rgba(45,22,10,0.5)');
+    strokePoly(g, ray.pts, 1.6, 1.6, 1.4, 'rgba(255,255,255,0.62)');
+  }
+  if (state.impact && state.damage > 0.2) {
+    const rnd = rng(hash(shape.key) + 99);
+    const n = Math.round(state.damage * 26);
+    g.fillStyle = 'rgba(255,255,255,' + (0.28 + state.damage * 0.35).toFixed(2) + ')';
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU, r = 4 + rnd() * 28;
+      g.beginPath();
+      g.arc(state.impact.x + Math.cos(a) * r, state.impact.y + Math.sin(a) * r, 1 + rnd() * 2.2, 0, TAU);
+      g.fill();
+    }
+  }
+  g.restore();
+}
+
+/* ── 碎片与碎屑 ─────────────────────────────────────────────── */
+function makeShards() {
+  const imp = state.impact || { x: TC, y: TC };
+  const n = 11 + Math.floor(Math.random() * 4);
+  const angles = [];
+  for (let i = 0; i < n; i++) angles.push(i / n * TAU + (Math.random() - 0.5) * (Math.PI / n) * 0.7);
+  angles.sort((a, b) => a - b);
+  const k = view.S / TEX;
+  const x0 = view.cx - view.S / 2, y0 = view.cy - view.S / 2;
+  const shards = [];
+  for (let i = 0; i < n; i++) {
+    const a = angles[i], b = i === n - 1 ? angles[0] + TAU : angles[i + 1];
+    const poly = [{ x: imp.x, y: imp.y }];
+    const steps = 4;
+    for (let s = 0; s <= steps; s++) {
+      const ang = a + (b - a) * s / steps;
+      const d = boundaryDist(imp.x, imp.y, ang);
+      poly.push({ x: imp.x + Math.cos(ang) * d, y: imp.y + Math.sin(ang) * d });
+    }
+    let cxT = 0, cyT = 0;
+    for (const p of poly) { cxT += p.x; cyT += p.y; }
+    cxT /= poly.length; cyT /= poly.length;
+    const cx0 = x0 + cxT * k, cy0 = y0 + cyT * k;
+    const dirAng = Math.atan2(cyT - imp.y, cxT - imp.x) + (Math.random() - 0.5) * 0.5;
+    const speed = 130 + Math.random() * 260;
+    shards.push({
+      poly, cxT, cyT, cx0, cy0,
+      ox: 0, oy: 0,
+      vx: Math.cos(dirAng) * speed * (0.6 + Math.random() * 0.7),
+      vy: Math.sin(dirAng) * speed * 0.6 - 120 - Math.random() * 160,
+      rot: 0, vr: (Math.random() - 0.5) * 7,
+      life: 0, maxLife: 1.0 + Math.random() * 0.5
+    });
+  }
+  state.shards = shards;
+}
+function spawnCrumbs(count, power) {
+  const shape = currentShape();
+  const pal = shape.shell;
+  const x0 = view.cx - view.S / 2, y0 = view.cy - view.S / 2;
+  const k = view.S / TEX;
+  const imp = state.impact || { x: TC, y: TC };
+  const px = x0 + imp.x * k, py = y0 + imp.y * k;
+  const cols = [pal.top, pal.mid, pal.speck, '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * TAU;
+    const sp = 40 + Math.random() * 140 * power;
+    state.crumbs.push({
+      x: px + (Math.random() - 0.5) * 30,
+      y: py + (Math.random() - 0.5) * 30,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 60,
+      size: 3 + Math.random() * 5,
+      rot: Math.random() * TAU,
+      vr: (Math.random() - 0.5) * 10,
+      life: 0,
+      maxLife: 0.45 + Math.random() * 0.4,
+      color: cols[Math.floor(Math.random() * cols.length)]
+    });
+  }
+}
+function drawCrumbs(g) {
+  for (const c of state.crumbs) {
+    const a = 1 - c.life / c.maxLife;
+    g.save();
+    g.globalAlpha = Math.max(0, a);
+    g.translate(c.x, c.y); g.rotate(c.rot);
+    g.fillStyle = c.color;
+    g.fillRect(-c.size / 2, -c.size / 2, c.size, c.size);
+    g.restore();
+  }
+}
+function drawShards(g) {
+  const shape = currentShape();
+  const k = view.S / TEX;
+  const x0 = view.cx - view.S / 2, y0 = view.cy - view.S / 2;
+  for (const s of state.shards) {
+    const a = clamp(1 - (s.life - s.maxLife * 0.55) / (s.maxLife * 0.45), 0, 1);
+    g.save();
+    g.globalAlpha = a;
+    g.translate(s.cx0 + s.ox, s.cy0 + s.oy);
+    g.rotate(s.rot);
+    g.translate(-s.cx0, -s.cy0);
+    g.beginPath();
+    for (let i = 0; i < s.poly.length; i++) {
+      const p = s.poly[i];
+      const X = x0 + p.x * k, Y = y0 + p.y * k;
+      if (i === 0) g.moveTo(X, Y); else g.lineTo(X, Y);
+    }
+    g.closePath();
+    g.clip();
+    g.drawImage(shellCanvas, 0, 0, TEX, TEX, x0, y0, view.S, view.S);
+    g.restore();
+  }
+}
+
+/* ── 网格软体变形（纹理按三角网格贴到屏幕） ─────────────────── */
+const GRID = 14;
+function meshDraw(g, tex, ov) {
+  const S = ov.S, cx = ov.cx, cy = ov.cy;
+  const x0 = cx - S / 2, y0 = cy - S / 2;
+  const baseY = cy + S * 0.40;
+  const N = GRID;
+  const count = (N + 1) * (N + 1);
+  const px = x0 + ov.pressU * S, py = y0 + ov.pressV * S;
+  const pts = new Float32Array(count * 2);
+  const active = ov.dent > 0.002;
+  const RR = S * 0.24;
+  for (let j = 0; j <= N; j++) {
+    for (let i = 0; i <= N; i++) {
+      let x = x0 + (i / N) * S;
+      let y = y0 + (j / N) * S;
+      if (active) {
+        const dx = px - x, dy = py - y;
+        const d2 = dx * dx + dy * dy;
+        const f = Math.exp(-d2 / (RR * RR)) * ov.dent * 0.55;
+        x += dx * f;
+        y += dy * f;
+      }
+      const xs = cx + (x - cx) * ov.sx;
+      const ys = baseY + (y - baseY) * ov.sy;
+      const idx = (j * (N + 1) + i) * 2;
+      pts[idx] = xs; pts[idx + 1] = ys;
+    }
+  }
+  const SRC = TEX;
+  const du = SRC / N;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const a = (j * (N + 1) + i) * 2;
+      const b = a + 2;
+      const c = ((j + 1) * (N + 1) + i) * 2;
+      const d = c + 2;
+      const su0 = i * du, sv0 = j * du, su1 = (i + 1) * du, sv1 = (j + 1) * du;
+      // 两个三角形
+      drawTexTri(g, tex, pts[a], pts[a + 1], pts[b], pts[b + 1], pts[c], pts[c + 1],
+                 su0, sv0, su1, sv0, su0, sv1);
+      drawTexTri(g, tex, pts[b], pts[b + 1], pts[d], pts[d + 1], pts[c], pts[c + 1],
+                 su1, sv0, su1, sv1, su0, sv1);
+    }
+  }
+}
+function drawTexTri(g, tex, d0x, d0y, d1x, d1y, d2x, d2y, s0x, s0y, s1x, s1y, s2x, s2y) {
+  // 向外扩一点，避免三角形之间的细缝
+  const mx = (d0x + d1x + d2x) / 3, my = (d0y + d1y + d2y) / 3;
+  const e = 0.5;
+  const ex = (x, y) => {
+    const dx = x - mx, dy = y - my, l = Math.hypot(dx, dy) || 1;
+    return [x + dx / l * e, y + dy / l * e];
+  };
+  const p0 = ex(d0x, d0y), p1 = ex(d1x, d1y), p2 = ex(d2x, d2y);
+  const den = (s1x - s0x) * (s2y - s0y) - (s2x - s0x) * (s1y - s0y);
+  if (Math.abs(den) < 1e-6) return;
+  const a = ((d1x - d0x) * (s2y - s0y) - (d2x - d0x) * (s1y - s0y)) / den;
+  const c = ((d2x - d0x) * (s1x - s0x) - (d1x - d0x) * (s2x - s0x)) / den;
+  const b = ((d1y - d0y) * (s2y - s0y) - (d2y - d0y) * (s1y - s0y)) / den;
+  const d = ((d2y - d0y) * (s1x - s0x) - (d1y - d0y) * (s2x - s0x)) / den;
+  const ee = d0x - a * s0x - c * s0y;
+  const ff = d0y - b * s0x - d * s0y;
+  g.save();
+  g.beginPath();
+  g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]);
+  g.closePath();
+  g.clip();
+  g.transform(a, b, c, d, ee, ff);
+  g.drawImage(tex, 0, 0);
+  g.restore();
+}
+
+/* ── 状态切换与交互 ─────────────────────────────────────────── */
+function toUV(x, y) {
+  return {
+    u: (x - (view.cx - view.S / 2)) / view.S,
+    v: (y - (view.cy - view.S / 2)) / view.S
+  };
+}
+function checkThresholds() {
+  let hit = false;
+  while (state.thIdx < TH.length && state.damage >= TH[state.thIdx]) {
+    state.thIdx++;
+    addRays(1 + (Math.random() < 0.4 ? 1 : 0), false);
+    hit = true;
+    Snd.crackle(0.55 + state.thIdx / TH.length * 0.8);
+    spawnCrumbs(Math.round(2 + state.thIdx * 1.4), 1 + state.thIdx * 0.12);
+  }
+  if (hit) redrawShell();
+}
+function shatter() {
+  if (state.broken) return;
+  state.broken = true;
+  state.damage = 1;
+  addRays(4, false);
+  redrawShell();
+  Snd.shatter();
+  makeShards();
+  spawnCrumbs(14, 2.4);
+  state.vsy -= 1.8;
+  state.sy = Math.min(state.sy, 0.84);
+  updateHint();
+}
+function pressAt(x, y) {
+  const uv = toUV(x, y);
+  state.pressU = clamp(uv.u, 0.15, 0.85);
+  state.pressV = clamp(uv.v, 0.15, 0.85);
+  state.lastMoveX = x; state.lastMoveY = y;
+  Snd.ensure();
+  if (state.broken) {
+    state.pressed = true;
+    state.vsy -= 0.9;
+    Snd.squelch(1);
+    return;
+  }
+  state.pressed = true;
+  state.holdT = 0;
+  if (!state.impact) {
+    state.impact = clampToShape(uv.u * TEX, uv.v * TEX);
+    addRays(3, true);
+    redrawShell();
+    Snd.creak();
+  } else {
+    Snd.creak();
+  }
+  state.damage = Math.min(1, state.damage + 0.06);
+  checkThresholds();
+  if (state.damage >= 1) shatter();
+  updateHint();
+}
+function moveAt(x, y) {
+  const uv = toUV(x, y);
+  state.pressU = clamp(uv.u, 0.1, 0.9);
+  state.pressV = clamp(uv.v, 0.1, 0.9);
+  if (state.broken) {
+    const now = performance.now();
+    if (now - state.lastSquelch > 260 && Math.hypot(x - state.lastMoveX, y - state.lastMoveY) > 14) {
+      state.lastSquelch = now;
+      Snd.squelch(0.45);
+      spawnCrumbs(1, 0.5);
+      state.lastMoveX = x; state.lastMoveY = y;
+    }
+  }
+}
+function release() {
+  if (!state.pressed) return;
+  state.pressed = false;
+  state.holdT = 0;
+  updateHint();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (state.activeId !== null) return;
+  e.preventDefault();
+  state.activeId = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pressAt(e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', e => {
+  if (state.activeId !== e.pointerId) return;
+  moveAt(e.clientX, e.clientY);
+});
+function onUp(e) {
+  if (state.activeId !== e.pointerId) return;
+  state.activeId = null;
+  release();
+}
+canvas.addEventListener('pointerup', onUp);
+canvas.addEventListener('pointercancel', onUp);
+window.addEventListener('pointerup', onUp);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat && state.activeId === null) {
+      state.activeId = -1;
+      pressAt(view.cx, view.cy - view.S * 0.04);
+    }
+  } else if (e.code === 'ArrowRight') {
+    reset(state.shapeIdx + 1);
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && state.activeId === -1) {
+    state.activeId = null;
+    release();
+  }
+});
+
+/* ── 每帧更新 ───────────────────────────────────────────────── */
+function update(dt) {
+  // 挤压弹簧
+  const targetSy = state.pressed
+    ? (state.broken ? 0.72 : 0.88 - state.damage * 0.06)
+    : 1.0;
+  const k = 220;
+  const c = state.broken ? 7.0 : 11.0;
+  state.vsy += (-k * (state.sy - targetSy) - c * state.vsy) * dt;
+  state.sy += state.vsy * dt;
+  state.sy = clamp(state.sy, 0.52, 1.22);
+  state.sx = 1 + (1 - state.sy) * 0.62;
+
+  // 按压凹痕弹簧
+  const targetD = state.pressed
+    ? (state.broken ? 0.5 : 0.32 + Math.min(0.35, state.holdT * 0.35))
+    : 0;
+  state.vdent += (-140 * (state.dent - targetD) - 11 * state.vdent) * dt;
+  state.dent = clamp(state.dent + state.vdent * dt, 0, 0.9);
+
+  // 按住蜡壳：持续压裂
+  if (state.pressed && !state.broken) {
+    state.holdT += dt;
+    state.damage = Math.min(1, state.damage + dt * 0.5);
+    checkThresholds();
+    if (state.damage >= 1) shatter();
+  }
+
+  // 碎片物理
+  for (const s of state.shards) {
+    s.life += dt;
+    s.vy += 1500 * dt;
+    s.ox += s.vx * dt;
+    s.oy += s.vy * dt;
+    s.rot += s.vr * dt;
+  }
+  state.shards = state.shards.filter(s => s.life < s.maxLife && s.cy0 + s.oy < view.H + 140);
+
+  // 碎屑物理
+  for (const cr of state.crumbs) {
+    cr.life += dt;
+    cr.vy += 900 * dt;
+    cr.x += cr.vx * dt;
+    cr.y += cr.vy * dt;
+    cr.rot += cr.vr * dt;
+  }
+  state.crumbs = state.crumbs.filter(cr => cr.life < cr.maxLife && cr.y < view.H + 30);
+}
+
+/* ── 渲染 ───────────────────────────────────────────────────── */
+function drawBG(g, W, H) {
+  const grad = g.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#f8f1e6'); grad.addColorStop(0.6, '#f1e3d2'); grad.addColorStop(1, '#e6d0b9');
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(view.cx, view.cy - 20, 20, view.cx, view.cy, Math.max(W, H) * 0.7);
+  rg.addColorStop(0, 'rgba(255,255,255,0.55)');
+  rg.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+  rg.addColorStop(1, 'rgba(120,80,40,0.08)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+}
+function render() {
+  const W = view.W, H = view.H;
+  const g = ctx;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  drawBG(g, W, H);
+
+  const baseY = view.cy + view.S * 0.40;
+  const shW = view.S * 0.30 * state.sx;
+  g.fillStyle = 'rgba(80,45,20,0.10)';
+  g.beginPath(); g.ellipse(view.cx, baseY + view.S * 0.045, shW * 1.25, view.S * 0.06, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(60,30,10,0.18)';
+  g.beginPath(); g.ellipse(view.cx, baseY + view.S * 0.04, shW, view.S * 0.04, 0, 0, TAU); g.fill();
+
+  const ov = {
+    cx: view.cx, cy: view.cy, S: view.S,
+    sx: state.sx, sy: state.sy,
+    dent: state.dent, pressU: state.pressU, pressV: state.pressV
+  };
+  if (state.broken) {
+    meshDraw(g, coreCanvas, ov);
+    drawShards(g);
+  } else {
+    meshDraw(g, shellCanvas, ov);
+  }
+  drawCrumbs(g);
+}
+
+let lastT = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016);
+  lastT = now;
+  update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ── 界面 ───────────────────────────────────────────────────── */
+const hintEl = document.getElementById('hint');
+const barEl = document.getElementById('bar');
+function updateHint() {
+  let t;
+  if (state.broken) t = 'Squish the soft center.';
+  else if (state.damage > 0.02) t = 'Keep pressing — the shell is cracking.';
+  else t = 'Press and hold the wax shell.';
+  hintEl.textContent = t;
+}
+SHAPES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.textContent = s.name;
+  b.addEventListener('click', () => reset(i));
+  barEl.appendChild(b);
+});
+const nextBtn = document.createElement('button');
+nextBtn.className = 'chip ghost';
+nextBtn.textContent = 'Next ⟳';
+nextBtn.addEventListener('click', () => reset(state.shapeIdx + 1));
+barEl.appendChild(nextBtn);
+function syncChips() {
+  const chips = barEl.querySelectorAll('button');
+  for (let i = 0; i < SHAPES.length; i++) chips[i].classList.toggle('on', i === state.shapeIdx);
+}
+
+function reset(idx) {
+  if (idx !== undefined) state.shapeIdx = ((idx % SHAPES.length) + SHAPES.length) % SHAPES.length;
+  const shape = currentShape();
+  state.broken = false; state.pressed = false; state.holdT = 0;
+  state.damage = 0; state.thIdx = 0; state.impact = null; state.cracks = [];
+  state.shards = []; state.crumbs = [];
+  state.sy = 1; state.vsy = 0; state.sx = 1;
+  state.dent = 0; state.vdent = 0;
+  state.pressU = 0.5; state.pressV = 0.45;
+  state.activeId = null;
+  // 软芯纹理
+  coreCtx.setTransform(1, 0, 0, 1, 0, 0);
+  coreCtx.clearRect(0, 0, TEX, TEX);
+  paintMaterial(coreCtx, shape, 'core', shape.path);
+  redrawShell();
+  syncChips();
+  updateHint();
+}
+
+function resize() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  view.W = W; view.H = H; view.dpr = dpr;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  view.cx = W / 2;
+  view.cy = H / 2 - Math.min(40, H * 0.04);
+  view.S = Math.min(W * 0.84, H * 0.54, 520);
+  render();
+}
+window.addEventListener('resize', resize);
+
+resize();
+reset(0);
+requestAnimationFrame(function (t) { lastT = t; requestAnimationFrame(frame); });
+
+})();
+</script>
+</body>
+</html>
