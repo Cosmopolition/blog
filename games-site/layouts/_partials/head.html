@@ -9,6 +9,8 @@
        没有就跟着浏览器语言走），避免先闪一下另一种语言。
        键和游戏本体、页面上的切换按钮共用同一个；老键名保留作兼容回退。 */ -}}
 {{- if .Params.bilingual }}
+{{- $titleZh := printf "%s · %s" .Params.zh.title site.Title -}}
+{{- if .IsHome }}{{ $titleZh = printf "%s — %s" site.Title .Params.zh.description }}{{ end -}}
 <script>
 (function () {
   var KEY = 'arcade_lang';
@@ -18,7 +20,7 @@
   var root = document.documentElement;
   root.setAttribute('data-lang', lang);
   root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
-  if (lang === 'zh') document.title = {{ printf "%s · %s" .Params.zh.title site.Title | jsonify }};
+  if (lang === 'zh') document.title = {{ $titleZh | jsonify }};
 })();
 </script>
 {{- end }}

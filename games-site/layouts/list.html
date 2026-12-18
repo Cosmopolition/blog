@@ -1,9 +1,29 @@
 {{- define "main" -}}
 <section class="page">
   <header class="page-head">
-    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="page-head-top">
+      <h1 class="page-title">
+        {{- if .Params.bilingual -}}
+          <span class="lang-block" data-lang-block="en">{{ .Title }}</span><span class="lang-block" data-lang-block="zh">{{ .Params.zh.title }}</span>
+        {{- else -}}
+          {{ .Title }}
+        {{- end -}}
+      </h1>
+      {{- if .Params.bilingual }}
+      <div class="lang-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+      </div>
+      {{- end }}
+    </div>
     {{- with .Description }}
-    <p class="page-deck">{{ . }}</p>
+    <p class="page-deck">
+      {{- if $.Params.bilingual -}}
+        <span data-lang-block="en">{{ . }}</span><span class="lang-inline" data-lang-block="zh">{{ $.Params.zh.description }}</span>
+      {{- else -}}
+        {{ . }}
+      {{- end -}}
+    </p>
     {{- end }}
   </header>
 
@@ -14,13 +34,21 @@
     <li class="entry">
       <a class="entry-link" href="{{ .RelPermalink }}">
         <span class="entry-head">
+          {{- if and .Params.bilingual .Params.zh.title -}}
+          <span class="entry-title" data-lang-block="en">{{ .Title }}</span>
+          <span class="entry-title lang-inline" data-lang-block="zh">{{ .Params.zh.title }}</span>
+          {{- else -}}
           <span class="entry-title">{{ .Title }}</span>
+          {{- end }}
           {{- with .Params.verb }}
           <span class="entry-type">{{ . }}</span>
           {{- end }}
         </span>
-        {{- with .Params.tagline }}
-        <span class="entry-tag">{{ . }}</span>
+        {{- if and .Params.bilingual .Params.zh.tagline -}}
+        <span class="entry-tag" data-lang-block="en">{{ .Params.tagline }}</span>
+        <span class="entry-tag lang-inline" data-lang-block="zh">{{ .Params.zh.tagline }}</span>
+        {{- else -}}
+        {{- with .Params.tagline }}<span class="entry-tag">{{ . }}</span>{{- end }}
         {{- end }}
         {{- if eq .Params.status "draft" }}
         <span class="entry-status">In progress</span>
@@ -35,7 +63,12 @@
 
   {{- with .Content }}
   <div class="prose">
+    {{- if $.Params.bilingual -}}
+    <div class="lang-block" data-lang-block="en">{{ . }}</div>
+    <div class="lang-block" data-lang-block="zh">{{ $.Params.zh.body | markdownify }}</div>
+    {{- else -}}
     {{ . }}
+    {{- end -}}
   </div>
   {{- end }}
 </section>

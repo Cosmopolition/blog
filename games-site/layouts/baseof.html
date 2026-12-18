@@ -1,14 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en">
+{{- $docEn := "" -}}
+{{- $docZh := "" -}}
+{{- if .IsHome -}}
+  {{- $docEn = printf "%s — %s" site.Title site.Params.description -}}
+  {{- if and .Params.bilingual .Params.zh.description -}}{{- $docZh = printf "%s — %s" site.Title .Params.zh.description -}}{{- end -}}
+{{- else -}}
+  {{- $docEn = printf "%s · %s" .Title site.Title -}}
+  {{- if and .Params.bilingual .Params.zh.title -}}{{- $docZh = printf "%s · %s" .Params.zh.title site.Title -}}{{- end -}}
+{{- end -}}
+<html lang="en" data-lang="en"{{ if and .Params.bilingual $docZh }} data-doc-en="{{ $docEn }}" data-doc-zh="{{ $docZh }}"{{ end }}>
 <head>
 {{ partial "head.html" . }}
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{{- if .Params.bilingual -}}<span data-lang-block="en">Skip to content</span><span class="lang-inline" data-lang-block="zh">跳到正文</span>{{- else -}}Skip to content{{- end -}}</a>
 {{ partial "header.html" . }}
 <main id="main">
 {{ block "main" . }}{{ end }}
 </main>
 {{ partial "footer.html" . }}
+{{- if .Params.bilingual }}{{ partial "lang.html" . }}{{ end }}
 </body>
 </html>

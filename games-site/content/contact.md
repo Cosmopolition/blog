@@ -1,6 +1,18 @@
 ---
 title: "Contact"
 description: "How to reach the person who runs this site."
+bilingual: true
+zh:
+  title: "联系"
+  description: "怎么联系运营这个站的人。"
+  body: |
+    邮箱：[peer2peer.wang@gmail.com](mailto:peer2peer.wang@gmail.com)
+
+    东西坏了、游戏在你的设备上表现古怪、或者你觉得哪一页写得不对，都可以写信告诉我。bug 报告是最有用的，而且不用客气。
+
+    如果是广告或合作的事，请在主题里写明，免得在收件箱里压上一个星期。
+
+    我没办法保证回得快。每一封都会看，需要回答的都会答。
 ---
 
 Email: [peer2peer.wang@gmail.com](mailto:peer2peer.wang@gmail.com)

@@ -41,6 +41,54 @@ steps:
   - title: "Stop when you want"
     body: "There is no timer pushing you, no energy bar, no daily reward to collect. You close the tab when you are done."
 next_note: "Pig Wash, Roll a Snowman, Knit a Scarf, Ice Fishing, Paper Snowflake, Sugar Shell, Daily Sort, Memory Lights, Rule Shift, Zen Sand, Cornhole and Lemonade Stand are the twelve games here. A thirteenth one starts when the twelfth has earned the time it took."
+bilingual: true
+zh:
+  title: "小游戏站"
+  description: "一个小游戏站。十二个游戏，一次只做一个，认真做。"
+  hero_headline: "一个小游戏站。"
+  hero_sub: "十二个游戏，一次只做一个，认真做。不用注册，没有弹窗，也没有东西挤在棋盘旁边。"
+  hero_points:
+    - "在浏览器里直接玩。不用安装，不用账号。"
+    - "竖屏，一只手，一局 30 到 90 秒。"
+    - "广告在页面下面，不会贴在游戏旁边。"
+  steps:
+    - title: "打开页面"
+      body: "游戏就在那儿。没有启动画面，不用下载，前面也没有账号墙。"
+    - title: "玩一局"
+      body: "一局 30 到 90 秒，一只手就够。一局接一局，中间不用等加载。"
+    - title: "想停就停"
+      body: "没有计时器催你，没有体力条，没有每日奖励要领。玩完了，关掉标签页就行。"
+  next_note: "给猪洗澡、堆雪人、织围巾、冰钓、剪纸雪花、糖衣炮弹、每日整理、记忆灯、换规矩、禅意沙盘、投沙包和柠檬水摊，就是这里的十二个游戏。第十三个，要等第十二个挣够了它花掉的时间才开始。"
+  body: |
+    ### 这是什么
+
+    Small Arcade 是一个人做的小游戏站。它不是那种首页挂着一百个缩略图的门户。上面有十二个游戏，每一个都会被认真打磨，直到它真的好玩为止。
+
+    大多数网页游戏站是反过来的：一次上架一大批几乎一模一样的游戏，一个换个皮就是下一个，靠数量显得热闹。这样做出来的页面，技术上能玩，玩过就忘；搜索引擎也早就学会了不把这些站当回事——一百页说同样的话、用同样的口气，并不能算一百页的内容。
+
+    所以这里的规矩很窄：一个游戏做好了，下一个才开始。前一个挣够了它花掉的时间，新的才会出现。
+
+    ### 为什么是竖屏
+
+    这里的每个游戏，都是给一只手握着、竖着拿的手机做的。浏览器游戏真正被玩的地方就在那儿——地铁上、排队时、等什么的时候。一个照着 16:9 桌面窗口设计出来的游戏，得为这件事重新想一遍，而不是直接缩小。
+
+    在电脑屏幕上，游戏也不会拉宽铺满窗口。它保持竖直的一列，就像把手机屏幕放在显示器上。这是故意选的：把竖着的棋盘硬拉成横的，棋子就都不对了，棋子不对，游戏就显得廉价。
+
+    ### 广告放在哪儿
+
+    广告只出现在页面文字内容的下面。它不会出现在游戏里，不会挨着棋盘，也不会盖住任何操作。广告位没有东西可放时就收起来，不会在页面中间留一个空盒子。
+
+    这件事很小，但要认真对待，因为它决定了一个站是靠游戏挣钱，还是一台塞了个游戏的吃角子老虎机。
+
+    ### 它不是什么
+
+    - 没有账号，没有要注册的东西。
+    - 没有必须登录才能看的排行榜。
+    - 没有体力系统、每日奖励、要守的连续签到。
+    - 没有评论区。
+    - 这里的每个游戏、每个页面都提供中文版——点一下语言切换，选完就会记住。
+
+    如果一个游戏要靠上面这些东西才能留住你，那它还没做完。
 ---
 
 ## What this is
@@ -87,8 +135,8 @@ that earns money and a site that is a slot machine with a game in it.
 - No leaderboards you have to log in to see.
 - No energy system, no daily rewards, no streak to protect.
 - No comment section.
-- Only one game so far has a Chinese version — Sugar Shell. Everything else
-  here is English.
+- Every game and every page here comes in Chinese as well — flip the 中文
+  switch and it stays that way.
 
 If a game here needs any of those to hold your attention, the game is not
 finished.

@@ -1,13 +1,38 @@
 {{- define "main" -}}
 <article class="page">
   <header class="page-head">
-    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="page-head-top">
+      <h1 class="page-title">
+        {{- if .Params.bilingual -}}
+          <span class="lang-block" data-lang-block="en">{{ .Title }}</span><span class="lang-block" data-lang-block="zh">{{ .Params.zh.title }}</span>
+        {{- else -}}
+          {{ .Title }}
+        {{- end -}}
+      </h1>
+      {{- if .Params.bilingual }}
+      <div class="lang-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+      </div>
+      {{- end }}
+    </div>
     {{- with .Description }}
-    <p class="page-deck">{{ . }}</p>
+    <p class="page-deck">
+      {{- if $.Params.bilingual -}}
+        <span data-lang-block="en">{{ . }}</span><span class="lang-inline" data-lang-block="zh">{{ $.Params.zh.description }}</span>
+      {{- else -}}
+        {{ . }}
+      {{- end -}}
+    </p>
     {{- end }}
   </header>
   <div class="prose">
+    {{- if .Params.bilingual -}}
+    <div class="lang-block" data-lang-block="en">{{ .Content }}</div>
+    <div class="lang-block" data-lang-block="zh">{{ .Params.zh.body | markdownify }}</div>
+    {{- else -}}
     {{ .Content }}
+    {{- end -}}
   </div>
 </article>
 {{- end -}}

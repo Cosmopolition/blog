@@ -1,16 +1,34 @@
 {{- define "main" -}}
+{{- $zh := .Params.zh -}}
+{{- $bi := .Params.bilingual -}}
 
 <section class="hero">
   <div class="hero-copy">
-    <h1 class="hero-title">{{ .Params.hero_headline }}</h1>
-    <p class="hero-sub">{{ .Params.hero_sub }}</p>
+    {{- if $bi }}
+    <div class="hero-lang">
+      <div class="lang-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+      </div>
+    </div>
+    {{- end }}
+    <h1 class="hero-title">{{- if $bi -}}<span class="lang-block" data-lang-block="en">{{ .Params.hero_headline }}</span><span class="lang-block" data-lang-block="zh">{{ $zh.hero_headline }}</span>{{- else -}}{{ .Params.hero_headline }}{{- end -}}</h1>
+    <p class="hero-sub">{{- if $bi -}}<span class="lang-block" data-lang-block="en">{{ .Params.hero_sub }}</span><span class="lang-block" data-lang-block="zh">{{ $zh.hero_sub }}</span>{{- else -}}{{ .Params.hero_sub }}{{- end -}}</p>
     <ul class="hero-points">
       {{- range .Params.hero_points }}
-      <li>{{ . }}</li>
+      <li{{ if $bi }} data-lang-block="en"{{ end }}>{{ . }}</li>
       {{- end }}
+      {{- if $bi }}{{- range $zh.hero_points }}
+      <li data-lang-block="zh">{{ . }}</li>
+      {{- end }}{{- end }}
     </ul>
     {{- with .Params.also }}
-    <p class="hero-also">Also here: {{ range $i, $g := . }}{{ if $i }}, {{ end }}<a class="link-arrow" href="/games/{{ $g.slug }}/">{{ $g.title }}</a>{{ end }}</p>
+    <p class="hero-also">
+      {{- if $bi -}}<span data-lang-block="en">Also here: </span><span class="lang-inline" data-lang-block="zh">还有：</span>{{- else -}}Also here: {{- end -}}
+      {{- range $i, $g := . }}{{ if $i }}, {{ end -}}
+      <a class="link-arrow" href="/games/{{ $g.slug }}/"><span data-lang-block="en">{{ $g.title }}</span><span class="lang-inline" data-lang-block="zh">{{ with site.GetPage (printf "/games/%s" $g.slug) }}{{ .Params.zh.title | default .Title }}{{ else }}{{ $g.title }}{{ end }}</span></a>
+      {{- end }}
+    </p>
     {{- end }}
   </div>
   <div class="hero-stage">
@@ -20,14 +38,20 @@
 
 {{- with .Params.steps }}
 <section class="band">
-  <h2 class="band-title">How it works</h2>
+  <h2 class="band-title">{{- if $bi -}}<span data-lang-block="en">How it works</span><span class="lang-inline" data-lang-block="zh">怎么玩</span>{{- else -}}How it works{{- end -}}</h2>
   <ol class="steps">
     {{- range . }}
-    <li class="step">
+    <li class="step"{{ if $bi }} data-lang-block="en"{{ end }}>
       <h3 class="step-title">{{ .title }}</h3>
       <p class="step-body">{{ .body }}</p>
     </li>
     {{- end }}
+    {{- if $bi }}{{- range $zh.steps }}
+    <li class="step" data-lang-block="zh">
+      <h3 class="step-title">{{ .title }}</h3>
+      <p class="step-body">{{ .body }}</p>
+    </li>
+    {{- end }}{{- end }}
   </ol>
 </section>
 {{- end }}
@@ -35,13 +59,18 @@
 {{- partial "adslot.html" (dict "slot" site.Params.adsense_slot_home) -}}
 
 <section class="band prose">
+  {{- if $bi -}}
+  <div class="lang-block" data-lang-block="en">{{ .Content }}</div>
+  <div class="lang-block" data-lang-block="zh">{{ $zh.body | markdownify }}</div>
+  {{- else -}}
   {{ .Content }}
+  {{- end -}}
 </section>
 
 <section class="band band--tight">
-  <h2 class="band-title">What comes next</h2>
-  <p class="band-lead">{{ .Params.next_note }}</p>
-  <p><a class="link-arrow" href="/games/">See the game list</a></p>
+  <h2 class="band-title">{{- if $bi -}}<span data-lang-block="en">What comes next</span><span class="lang-inline" data-lang-block="zh">接下来</span>{{- else -}}What comes next{{- end -}}</h2>
+  <p class="band-lead">{{- if $bi -}}<span class="lang-block" data-lang-block="en">{{ .Params.next_note }}</span><span class="lang-block" data-lang-block="zh">{{ $zh.next_note }}</span>{{- else -}}{{ .Params.next_note }}{{- end -}}</p>
+  <p><a class="link-arrow" href="/games/">{{- if $bi -}}<span data-lang-block="en">See the game list</span><span class="lang-inline" data-lang-block="zh">看看游戏列表</span>{{- else -}}See the game list{{- end -}}</a></p>
 </section>
 
 {{- end -}}

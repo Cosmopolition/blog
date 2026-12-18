@@ -1,0 +1,65 @@
+{{- /* 所有双语页面共用的语言切换脚本。
+     语言在 <head> 的早脚本里已经定好（<html data-lang>），这里负责：
+     按钮状态、document.title（读 <html data-doc-*>）、
+     以及页面 ↔ iframe 里游戏本体的双向同步。
+     游戏页的 MSG 是 <slug>-lang；首页舞台是 featured_slug + '-lang'。 */ -}}
+{{- $game := "" -}}
+{{- if and (eq .Kind "page") (eq .Section "games") -}}{{- $game = .Params.slug -}}{{- end -}}
+{{- if .IsHome -}}{{- $game = .Params.featured_slug -}}{{- end -}}
+<script>
+(function () {
+  var KEY = 'arcade_lang';
+  {{- if $game }}
+  var MSG = "{{ $game }}-lang";
+  {{- else }}
+  var MSG = '';
+  {{- end }}
+  /* 语言已经在 <head> 里定好并写进 <html data-lang>，这里只读结果 */
+  var root = document.documentElement;
+  var lang = root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+
+  function paint() {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    var doc = root.getAttribute('data-doc-' + lang);
+    if (doc) document.title = doc;
+    var buttons = document.querySelectorAll('.lang-switch button');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+    }
+    var sw = document.querySelector('.lang-switch');
+    if (sw) sw.setAttribute('aria-label', sw.getAttribute('data-aria-' + lang) || 'Language');
+  }
+
+  function set(next, tellGame) {
+    if (next !== 'zh' && next !== 'en') return;
+    lang = next;
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    paint();
+    /* 页面上的切换要同步给 iframe 里的游戏本体 */
+    if (tellGame && MSG) {
+      var frame = document.querySelector('.stage-iframe');
+      if (frame && frame.contentWindow) {
+        try { frame.contentWindow.postMessage({ type: MSG, lang: lang }, window.location.origin); } catch (e) {}
+      }
+    }
+  }
+
+  var buttons = document.querySelectorAll('.lang-switch button');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () { set(this.getAttribute('data-lang'), true); });
+  }
+
+  /* 游戏本体里切换语言时，页面这边跟着换 */
+  if (MSG) {
+    window.addEventListener('message', function (e) {
+      if (e.origin !== window.location.origin) return;
+      var d = e.data;
+      if (!d || d.type !== MSG) return;
+      if (d.lang !== lang) set(d.lang, false);
+    });
+  }
+
+  paint();
+})();
+</script>

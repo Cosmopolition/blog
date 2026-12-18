@@ -238,6 +238,11 @@ html.stage-locked, html.stage-locked body { overflow: hidden; }
 /* ── 普通页 ─────────────────────────────────────────────── */
 .page { padding: 28px 0 8px; }
 .page-head { padding-bottom: 28px; }
+.page-head-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.hero-lang { display: flex; }
+.hero-lang .lang-switch { margin-left: 0; }
+@media (max-width: 899px) { .hero-lang { order: 4; } }
+@media (min-width: 900px) { .hero-lang { margin-bottom: 18px; } }
 .page-title { font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem); letter-spacing: -0.03em; }
 .page-deck { margin-top: 12px; max-width: 60ch; font-size: 1.0625rem; color: var(--ink-2); }
 .page .prose { margin-top: 28px; }
@@ -312,6 +317,9 @@ html[data-lang="zh"] [data-lang-block="en"] { display: none; }
 html[data-lang="zh"] .lang-inline[data-lang-block="zh"] { display: inline; }
 /* 两份正文并排放在 .prose 里，别让藏起来的那份再顶一次上边距 */
 .prose > .lang-block[data-lang-block] { margin-top: 0; }
+/* 中文正文包在 .lang-block 里，段落间距要单独补（.prose > * + * 只管直接子元素） */
+.prose .lang-block > * + * { margin-top: 1.1em; }
+.prose .lang-block > h2:first-child, .prose .lang-block > h3:first-child { margin-top: 0; }
 
 /* ── 广告位：只在正文下方，标注清楚，无填充时不留空框 ─────── */
 .adslot {
