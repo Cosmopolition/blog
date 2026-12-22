@@ -1,8 +1,8 @@
 ---
 title: "Small Arcade"
-description: "A small games site. Twelve games, one at a time, built properly."
+description: "A small games site. Thirteen games, one at a time, built properly."
 hero_headline: "A small games site."
-hero_sub: "Twelve games, one at a time, built properly. No signups, no popups, nothing crowding the board."
+hero_sub: "Thirteen games, one at a time, built properly. No signups, no popups, nothing crowding the board."
 hero_points:
   - "Plays in the browser. No install, no account."
   - "Portrait, one thumb, 30 to 90 seconds a round."
@@ -33,6 +33,8 @@ also:
     slug: "cornhole"
   - title: "Lemonade Stand"
     slug: "lemonade-stand"
+  - title: "S'mores"
+    slug: "smores"
 steps:
   - title: "Open the page"
     body: "The game is right there. No splash screen, no download, no account wall in front of it."
@@ -40,13 +42,13 @@ steps:
     body: "Rounds run 30 to 90 seconds and one thumb is enough. Rounds stack without a loading screen between them."
   - title: "Stop when you want"
     body: "There is no timer pushing you, no energy bar, no daily reward to collect. You close the tab when you are done."
-next_note: "Pig Wash, Roll a Snowman, Knit a Scarf, Ice Fishing, Paper Snowflake, Sugar Shell, Daily Sort, Memory Lights, Rule Shift, Zen Sand, Cornhole and Lemonade Stand are the twelve games here. A thirteenth one starts when the twelfth has earned the time it took."
+next_note: "Pig Wash, Roll a Snowman, Knit a Scarf, Ice Fishing, Paper Snowflake, Sugar Shell, Daily Sort, Memory Lights, Rule Shift, Zen Sand, Cornhole, Lemonade Stand and S'mores are the thirteen games here. A fourteenth one starts when the thirteenth has earned the time it took."
 bilingual: true
 zh:
   title: "小游戏站"
-  description: "一个小游戏站。十二个游戏，一次只做一个，认真做。"
+  description: "一个小游戏站。十三个游戏，一次只做一个，认真做。"
   hero_headline: "一个小游戏站。"
-  hero_sub: "十二个游戏，一次只做一个，认真做。不用注册，没有弹窗，也没有东西挤在棋盘旁边。"
+  hero_sub: "十三个游戏，一次只做一个，认真做。不用注册，没有弹窗，也没有东西挤在棋盘旁边。"
   hero_points:
     - "在浏览器里直接玩。不用安装，不用账号。"
     - "竖屏，一只手，一局 30 到 90 秒。"
@@ -58,11 +60,11 @@ zh:
       body: "一局 30 到 90 秒，一只手就够。一局接一局，中间不用等加载。"
     - title: "想停就停"
       body: "没有计时器催你，没有体力条，没有每日奖励要领。玩完了，关掉标签页就行。"
-  next_note: "给猪洗澡、堆雪人、织围巾、冰钓、剪纸雪花、糖衣炮弹、每日整理、记忆灯、换规矩、禅意沙盘、投沙包和柠檬水摊，就是这里的十二个游戏。第十三个，要等第十二个挣够了它花掉的时间才开始。"
+  next_note: "给猪洗澡、堆雪人、织围巾、冰钓、剪纸雪花、糖衣炮弹、每日整理、记忆灯、换规矩、禅意沙盘、投沙包、柠檬水摊和烤棉花糖，就是这里的十三个游戏。第十四个，要等第十三个挣够了它花掉的时间才开始。"
   body: |
     ### 这是什么
 
-    Small Arcade 是一个人做的小游戏站。它不是那种首页挂着一百个缩略图的门户。上面有十二个游戏，每一个都会被认真打磨，直到它真的好玩为止。
+    Small Arcade 是一个人做的小游戏站。它不是那种首页挂着一百个缩略图的门户。上面有十三个游戏，每一个都会被认真打磨，直到它真的好玩为止。
 
     大多数网页游戏站是反过来的：一次上架一大批几乎一模一样的游戏，一个换个皮就是下一个，靠数量显得热闹。这样做出来的页面，技术上能玩，玩过就忘；搜索引擎也早就学会了不把这些站当回事——一百页说同样的话、用同样的口气，并不能算一百页的内容。
 
@@ -94,7 +96,7 @@ zh:
 ## What this is
 
 Small Arcade is a games site run by one person. It is not a portal with a
-hundred thumbnails on the front page. There are twelve games on it, and each one
+hundred thumbnails on the front page. There are thirteen games on it, and each one
 gets attention until it is actually good.
 
 Most browser game sites work the other way around. They publish a large

@@ -1,12 +1,12 @@
 ---
 title: "Games"
-description: "Twelve games. One at a time."
+description: "Thirteen games. One at a time."
 bilingual: true
 zh:
   title: "游戏"
-  description: "十二个游戏，一次只做一个。"
+  description: "十三个游戏，一次只做一个。"
   body: |
-    已经上线十二个游戏。第十三个，要等第十二个挣够了它花掉的时间才开始。
+    已经上线十三个游戏。第十四个，要等第十三个挣够了它花掉的时间才开始。
 
     一个游戏能上这个列表，得先过三道检查：用一只手在手机上能玩完；它有同类游戏没有的东西；它有自己写的说明，而不是套同一个模板。
 
@@ -19,11 +19,12 @@ zh:
     **Remember** 是看一串灯，再凭记忆按出来。**Switch** 是按一条规矩分类，直到牌子翻面，另一条规矩接手。
     **Rake** 是拿耙子拖过沙面，留下一排排平行的沟。**Toss** 是把沙包高高地抛向草坪上的木板，松手前先读懂风。
     **Pour** 是倾斜水壶倒水，在玻璃杯的粉笔线前收住水流。
+    **Roast** 是举着棉花糖在火上慢慢转，直到一圈都烤成金黄。
 
     这些动词不是题材分类，也不是难度等级。它们是你的拇指在做什么；这里没有两个游戏让拇指做同一件事。
 ---
 
-Twelve games are published. A thirteenth one starts when the twelfth has earned the
+Thirteen games are published. A fourteenth one starts when the thirteenth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -45,6 +46,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Rake** means you drag a comb through sand and leave parallel grooves behind.
 **Toss** means you send a bean bag in a high arc toward a board on the lawn and read the wind before letting go.
 **Pour** means you tip a pitcher and stop the stream right at the chalk line on the glass.
+**Roast** means you hold a marshmallow over the fire and keep turning it until it is golden all the way around.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
