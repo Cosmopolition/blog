@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
+<title>Pancake Flip</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;height:100%;background:#1b120a;overflow:hidden}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#3f2715;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;width:100%;height:100%}
+  .stage{position:relative;overflow:hidden;background:#f4e7d0;box-shadow:0 24px 70px rgba(30,14,4,.55)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+  canvas.dragging{cursor:grabbing}
+
+  .hud{position:absolute;inset:0;pointer-events:none}
+  .hud button{pointer-events:auto;font:inherit}
+
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0}
+  .brand{display:flex;align-items:center;gap:8px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:19px;letter-spacing:.02em;color:#3a2413;text-shadow:0 1px 0 rgba(255,250,236,.65)}
+  .brand i{width:9px;height:9px;border-radius:50%;background:#d98b24;box-shadow:0 0 0 3px rgba(217,139,36,.22)}
+  .tr{display:flex;align-items:center;gap:8px}
+
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 12px;
+    border-radius:999px;border:1px solid rgba(120,80,40,.24);
+    background:rgba(255,250,240,.80);color:#5a3c22;
+    font:inherit;font-size:12px;font-weight:650;letter-spacing:.02em;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  button.chip{cursor:pointer}
+  .streak{color:#a2510c;border-color:rgba(196,120,30,.45)}
+  .iconbtn{
+    width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(120,80,40,.24);background:rgba(255,250,240,.80);color:#4a2c16;cursor:pointer;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .iconbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn .muted-line{display:none}
+  .iconbtn.muted .wave{display:none}
+  .iconbtn.muted .muted-line{display:block}
+  .iconbtn.muted{color:rgba(74,44,22,.42)}
+
+  .modes{position:absolute;top:48px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;border-radius:999px;
+    background:rgba(255,250,240,.68);border:1px solid rgba(120,80,40,.20);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  .mode{
+    min-height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;
+    color:rgba(74,44,22,.72);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
+  }
+  .mode.on{background:#4a2c16;color:#fff1d8;box-shadow:0 2px 10px rgba(60,30,5,.28)}
+
+  .bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 14px}
+  .mcount{font-size:12px;font-weight:650;letter-spacing:.03em;color:rgba(246,234,212,.88);text-shadow:0 1px 8px rgba(0,0,0,.55);white-space:nowrap}
+  .br{display:flex;align-items:center;gap:8px}
+  .textbtn{
+    min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,235,200,.24);
+    background:rgba(20,12,6,.52);color:#f6ead4;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;
+  }
+  .textbtn:active{transform:translateY(1px)}
+  .langbtn{min-width:38px;padding:0 8px;font-weight:750}
+
+  .hint{
+    position:absolute;left:50%;bottom:62px;transform:translateX(-50%);
+    max-width:calc(100% - 24px);padding:7px 14px;border-radius:16px;pointer-events:none;text-align:center;
+    background:rgba(32,18,8,.80);color:#f6ead4;font-size:12px;line-height:1.35;letter-spacing:.02em;
+    transition:opacity .6s ease;
+  }
+  .hint.off{opacity:0}
+
+  .card{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(24,14,6,.55);pointer-events:auto;opacity:0;transition:opacity .25s ease;
+  }
+  .card[hidden]{display:none}
+  .card.show{opacity:1}
+  .card-in{
+    width:100%;max-width:332px;border-radius:16px;padding:20px 20px 14px;
+    background:linear-gradient(180deg,#f9efdb,#efdfc2);color:#2e2116;
+    box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(80,50,20,.22);
+    transform:translateY(12px) rotate(-.7deg);transition:transform .32s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .card.show .card-in{transform:translateY(0) rotate(-.7deg)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+  .card-kicker{font-size:11px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#96603a}
+  .stamp{
+    font-family:Georgia,serif;font-weight:700;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:#b03a26;border:2px solid #b03a26;border-radius:6px;padding:3px 8px;transform:rotate(7deg);opacity:.9;white-space:nowrap;
+  }
+  .stamp[hidden]{display:none}
+  .card-title{font-family:Georgia,"Times New Roman",serif;font-size:29px;line-height:1.08;font-weight:700;margin:8px 0 6px;color:#2a1c11;letter-spacing:-.01em}
+  .card-sub{font-size:13px;color:#6b5641}
+  .shareline{
+    margin:14px 0 0;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:650;color:#3a2a1b;
+    background:rgba(70,45,20,.08);border:1px dashed rgba(90,60,30,.38);word-break:break-word;
+  }
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;min-height:44px;padding:0 10px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;border:1px solid transparent}
+  .btn.ghost{background:transparent;border-color:rgba(70,45,20,.36);color:#4a3524}
+  .btn.solid{background:#3c2818;color:#f7ead2}
+  .btn:active{transform:translateY(1px)}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;min-height:24px;font-size:12px;color:#8a6f52}
+  .linkbtn{background:none;border:0;padding:6px 2px;color:#7a5c3e;font:inherit;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  .embedded .topbar{padding-right:58px}
+  @media (max-width:360px){
+    .card-title{font-size:25px}
+    .bottom{padding:0 10px 12px}
+    .textbtn{padding:0 9px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card,.card-in,.hint{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="A breakfast counter with a pancake in a cast-iron pan. Drag the pancake up and let go to flip it, or drag it onto the plate to serve." data-i18n-aria="canvas"></canvas>
+
+    <div class="hud">
+      <div class="topbar">
+        <div class="brand"><i></i><span data-i18n="brand">Pancake Flip</span></div>
+        <div class="tr">
+          <span class="chip streak" id="streakPill" hidden></span>
+          <button class="iconbtn" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/>
+              <path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>
+              <path class="muted-line" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modes" role="group" aria-label="Mode" data-i18n-aria="modeAria">
+        <button class="mode on" id="modeDaily" type="button" aria-pressed="true">Daily #1</button>
+        <button class="mode" id="modePractice" type="button" aria-pressed="false">Practice</button>
+      </div>
+
+      <div class="hint" id="hint">Drag up to flip · drag to the plate to serve</div>
+
+      <div class="bottom">
+        <div class="mcount" id="mcount">Pancake 1 of 3</div>
+        <div class="br">
+          <button class="textbtn langbtn" id="langBtn" type="button" aria-label="Switch to Chinese"><span id="langLabel">中</span></button>
+          <button class="textbtn" id="resetBtn" type="button" data-i18n="reset">Start over</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card" hidden>
+      <div class="card-in" id="cardIn" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+        <div class="card-top">
+          <div class="card-kicker" id="cardKicker">Daily #1</div>
+          <div class="stamp" id="stamp" hidden data-i18n="stamp">Golden stack</div>
+        </div>
+        <div class="card-title" id="cardTitle">Three golden pancakes</div>
+        <div class="card-sub" id="cardSub">Golden 3/3 · Pale 0/3 · Dark 0/3</div>
+        <div class="shareline" id="shareLine">Pancake Flip #1 · 3/3 golden</div>
+        <div class="card-actions">
+          <button class="btn ghost" id="copyBtn" type="button" data-i18n="copy">Copy result</button>
+          <button class="btn solid" id="againBtn" type="button">Flip again</button>
+        </div>
+        <div class="card-foot">
+          <span id="cardFoot"></span>
+          <button class="linkbtn" id="closeBtn" type="button" data-i18n="close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sr" id="live" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+if (window.parent !== window) document.documentElement.classList.add('embedded');
+let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+
+/* ── Strings (en / zh) ─────────────────────────────────────────────── */
+const STR = {
+  en: {
+    title: 'Pancake Flip', brand: 'Pancake Flip',
+    canvas: 'A breakfast counter with a pancake in a cast-iron pan. Drag the pancake up and let go to flip it, or drag it onto the plate to serve.',
+    modeAria: 'Mode',
+    hint0: 'Drag up to flip · drag to the plate to serve',
+    hint1: 'Drag up a little higher to flip',
+    hint2: 'Tap to cook another stack',
+    reset: 'Start over', copy: 'Copy result', copied: 'Copied ✓', close: 'Close',
+    stamp: 'Golden stack',
+    langAria: 'Switch to Chinese',
+    daily: 'Daily #', practice: 'Practice'
+  },
+  zh: {
+    title: '煎松饼', brand: '煎松饼',
+    canvas: '早餐台的铸铁煎锅里有一张松饼。把松饼往上拖再松手翻面，或者拖到盘子里装盘。',
+    modeAria: '模式',
+    hint0: '往上拖翻面 · 拖到盘子里装盘',
+    hint1: '往上再拖高一点才能翻面',
+    hint2: '点一下，再煎一摞',
+    reset: '重新开始', copy: '复制结果', copied: '已复制 ✓', close: '关闭',
+    stamp: '三层金黄',
+    langAria: '切换到英文',
+    daily: '每日 #', practice: '练习'
+  }
+};
+
+/* ── Helpers ───────────────────────────────────────────────────────── */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function fnv1a(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function localDateStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dateFromStr(ds) { const p = ds.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function yesterdayOf(ds) { const d = dateFromStr(ds); d.setDate(d.getDate() - 1); return localDateStr(d); }
+function rgbStr(c) {
+  return 'rgb(' + clamp(Math.round(c[0]), 0, 255) + ',' + clamp(Math.round(c[1]), 0, 255) + ',' + clamp(Math.round(c[2]), 0, 255) + ')';
+}
+function mulc(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
+function mixc(a, b, f) { return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; }
+
+/* ── Logical canvas 540×960 (9:16) ─────────────────────────────────── */
+const W = 540, H = 960;
+const CAKE_RX = 98, CAKE_RY = 60, CAKE_T = 20;
+const GRID_X = 204, GRID_Y = 628;
+const PLATE_X = 424, PLATE_Y = 746;
+const N_PANCAKE = 3;
+const RATE = 0.16, BROWN_CAP = 1.6, FLIP_MIN = 50;
+const STACK_SCALE = 0.64;
+const DAILY_EPOCH = Date.UTC(2026, 11, 22);   // Daily #1 = 2026-12-22
+const LS_KEY = 'pancake_flip_v1';
+const REDUCED = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+function stackY(i) { return PLATE_Y - 8 - i * 13; }
+function overPlate(x, y) {
+  const dx = (x - PLATE_X) / 108, dy = (y - (PLATE_Y - 4)) / 80;
+  return dx * dx + dy * dy <= 1;
+}
+function dayNumber(ds) {
+  const d = dateFromStr(ds);
+  return Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY_EPOCH) / 86400000) + 1);
+}
+function stoveFor(seedStr) {
+  const rnd = mulberry32(fnv1a(seedStr));
+  return { heat: 0.92 + rnd() * 0.16 };
+}
+
+/* ── Audio ─────────────────────────────────────────────────────────── */
+let actx = null, sizzle = null;
+let save = { lastPlayed: '', streak: 0, dailyDate: '', dailyResult: null, best: 0, sound: true };
+try {
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') save = Object.assign(save, o); }
+} catch (e) {}
+let soundOn = save.sound !== false;
+function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(save)); } catch (e) {} }
+
+function ensureAudio() {
+  if (!soundOn) return;
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { actx = new AC(); } catch (e) { return; }
+  }
+  if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+}
+function envGain(t0, peak, attack, dur) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + dur);
+  return g;
+}
+function tone(type, f0, f1, dur, vol, delay) {
+  if (!soundOn || !actx) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t0);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+  const g = envGain(t0, vol, 0.008, dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.06);
+}
+function noiseHit(dur, vol, ftype, f0, f1, q, delay) {
+  if (!soundOn || !actx) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(actx.sampleRate * (dur + 0.04)));
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const flt = actx.createBiquadFilter(); flt.type = ftype; flt.Q.value = q || 0.8;
+  flt.frequency.setValueAtTime(f0, t0);
+  if (f1 && f1 !== f0) flt.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+  const g = envGain(t0, vol, 0.006, dur);
+  src.connect(flt); flt.connect(g); g.connect(actx.destination);
+  src.start(t0); src.stop(t0 + dur + 0.06);
+}
+function initSizzle() {
+  if (sizzle || !actx || !soundOn) return;
+  try {
+    const len = Math.floor(actx.sampleRate * 1.5);
+    const buf = actx.createBuffer(1, len, actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const flt = actx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 1900;
+    const flt2 = actx.createBiquadFilter(); flt2.type = 'bandpass'; flt2.frequency.value = 2900; flt2.Q.value = 0.55;
+    const g = actx.createGain(); g.gain.value = 0;
+    src.connect(flt); flt.connect(flt2); flt2.connect(g); g.connect(actx.destination);
+    src.start();
+    sizzle = { g: g };
+  } catch (e) { sizzle = null; }
+}
+function updateSizzle(amp) {
+  if (!actx) return;
+  if (!sizzle) initSizzle();
+  if (!sizzle) return;
+  const target = (soundOn && amp > 0.03) ? (0.004 + 0.03 * amp) : 0;
+  sizzle.g.gain.setTargetAtTime(target, actx.currentTime, 0.06);
+}
+const sfx = {
+  crackle() {
+    noiseHit(0.02 + Math.random() * 0.03, 0.007 + Math.random() * 0.018, 'bandpass', 600 + Math.random() * 2600, 450 + Math.random() * 1900, 1.5);
+  },
+  pop() {
+    const f = 300 + Math.random() * 220;
+    tone('sine', f, f * 0.45, 0.05, 0.012);
+  },
+  dollop() {
+    tone('sine', 190, 90, 0.14, 0.04);
+    noiseHit(0.12, 0.03, 'lowpass', 800, 300, 0.7);
+  },
+  flip() {
+    noiseHit(0.24, 0.028, 'bandpass', 380, 1700, 0.8);
+    tone('sine', 240, 420, 0.18, 0.018);
+  },
+  land() {
+    tone('sine', 150, 70, 0.12, 0.05);
+    noiseHit(0.16, 0.03, 'lowpass', 1000, 350, 0.7);
+  },
+  slide() { noiseHit(0.2, 0.022, 'bandpass', 700, 1600, 1.0); },
+  place(v) {
+    tone('sine', 1320, 1320, 0.1, 0.022);
+    tone('sine', 1760, 1760, 0.08, 0.012, 0.02);
+    if (v === 0) {
+      tone('sine', 880, 880, 0.24, 0.035, 0.05);
+      tone('sine', 1318.5, 1318.5, 0.28, 0.028, 0.11);
+    } else if (v === 1) {
+      tone('triangle', 392, 330, 0.16, 0.03, 0.04);
+    } else {
+      tone('triangle', 233, 185, 0.2, 0.035, 0.04);
+      noiseHit(0.18, 0.014, 'bandpass', 1800, 900, 0.9, 0.04);
+    }
+  },
+  win(n) {
+    if (n <= 0) { tone('triangle', 392, 329.6, 0.32, 0.035, 0.1); return; }
+    const seq = [523.3, 659.3, 784, 1046.5];
+    for (let i = 0; i < Math.min(3, n); i++) tone('triangle', seq[i], seq[i], 0.3, 0.055, 0.08 + i * 0.09);
+    if (n >= 3) {
+      tone('sine', 1046.5, 1046.5, 0.36, 0.04, 0.35);
+      tone('sine', 1568, 1568, 0.4, 0.028, 0.44);
+      noiseHit(0.4, 0.014, 'highpass', 5600, 5600, 0.5, 0.44);
+    }
+  }
+};
+
+/* ── DOM ───────────────────────────────────────────────────────────── */
+const wrap = document.querySelector('.wrap');
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const hint = document.getElementById('hint');
+const mcount = document.getElementById('mcount');
+const modeDaily = document.getElementById('modeDaily');
+const modePractice = document.getElementById('modePractice');
+const resetBtn = document.getElementById('resetBtn');
+const soundBtn = document.getElementById('soundBtn');
+const streakPill = document.getElementById('streakPill');
+const card = document.getElementById('card');
+const cardKicker = document.getElementById('cardKicker');
+const cardTitle = document.getElementById('cardTitle');
+const cardSub = document.getElementById('cardSub');
+const shareLine = document.getElementById('shareLine');
+const copyBtn = document.getElementById('copyBtn');
+const againBtn = document.getElementById('againBtn');
+const closeBtn = document.getElementById('closeBtn');
+const cardFoot = document.getElementById('cardFoot');
+const stamp = document.getElementById('stamp');
+const live = document.getElementById('live');
+const langBtn = document.getElementById('langBtn');
+const langLabel = document.getElementById('langLabel');
+function say(t) { live.textContent = t; }
+
+/* ── Canvas size ───────────────────────────────────────────────────── */
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = W * DPR;
+canvas.height = H * DPR;
+function fit() {
+  const r = wrap.getBoundingClientRect();
+  const s = Math.min(r.width / W, r.height / H);
+  stage.style.width = Math.floor(W * s) + 'px';
+  stage.style.height = Math.floor(H * s) + 'px';
+}
+window.addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+/* ── Prerendered background (morning diner counter) ────────────────── */
+const bg = document.createElement('canvas');
+bg.width = W * 2; bg.height = H * 2;
+(function buildBg() {
+  const b = bg.getContext('2d');
+  b.scale(2, 2);
+  const rnd = mulberry32(20261223);
+
+  // ── tile wall (y 0..562)
+  b.fillStyle = '#cfb892'; b.fillRect(0, 0, W, 564);
+  const TW = 72, TH = 36;
+  for (let r = 0; r < 17; r++) {
+    const y = r * TH, off = (r % 2) ? -TW / 2 : 0;
+    for (let cc = -1; cc <= Math.ceil(W / TW); cc++) {
+      const x = cc * TW + off;
+      const v = rnd();
+      const c0 = 252 - Math.floor(v * 10), c1 = 240 - Math.floor(v * 12), c2 = 220 - Math.floor(v * 14);
+      b.fillStyle = 'rgb(' + c0 + ',' + c1 + ',' + c2 + ')';
+      rr(b, x + 1.4, y + 1.4, TW - 2.8, TH - 2.8, 3.5); b.fill();
+      b.fillStyle = 'rgba(255,255,252,0.35)';
+      rr(b, x + 4, y + 3.6, TW - 8, 4, 2); b.fill();
+      b.fillStyle = 'rgba(120,84,48,0.06)';
+      rr(b, x + 3, y + TH - 8, TW - 6, 4.5, 2); b.fill();
+    }
+  }
+  let g = b.createLinearGradient(0, 0, 0, 562);
+  g.addColorStop(0, 'rgba(255,244,222,0.35)');
+  g.addColorStop(0.5, 'rgba(255,244,222,0)');
+  g.addColorStop(0.86, 'rgba(120,80,40,0)');
+  g.addColorStop(1, 'rgba(90,55,25,0.22)');
+  b.fillStyle = g; b.fillRect(0, 0, W, 562);
+
+  // ── window on the left wall
+  const wx = 66, wy = 156, ww = 180, wh = 214;
+  b.fillStyle = 'rgba(70,40,15,0.18)';
+  rr(b, wx - 10, wy - 8, ww + 24, wh + 30, 6); b.fill();
+  g = b.createLinearGradient(0, wy - 12, 0, wy + wh + 16);
+  g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#ead6b8');
+  b.fillStyle = g;
+  rr(b, wx - 11, wy - 12, ww + 22, wh + 26, 5); b.fill();
+  b.strokeStyle = 'rgba(130,90,50,0.30)'; b.lineWidth = 1.2;
+  rr(b, wx - 11, wy - 12, ww + 22, wh + 26, 5); b.stroke();
+
+  b.save();
+  rr(b, wx, wy, ww, wh, 3); b.clip();
+  g = b.createLinearGradient(0, wy, 0, wy + wh);
+  g.addColorStop(0, '#a8d8f0');
+  g.addColorStop(0.5, '#cfeaf2');
+  g.addColorStop(0.78, '#f7ecd0');
+  b.fillStyle = g; b.fillRect(wx, wy, ww, wh);
+  const sx = wx + ww * 0.7, sy = wy + 56;
+  g = b.createRadialGradient(sx, sy, 4, sx, sy, 80);
+  g.addColorStop(0, 'rgba(255,246,200,1)');
+  g.addColorStop(0.25, 'rgba(255,232,150,0.75)');
+  g.addColorStop(1, 'rgba(255,220,120,0)');
+  b.fillStyle = g; b.beginPath(); b.arc(sx, sy, 80, 0, TAU); b.fill();
+  b.fillStyle = '#fff6cf'; b.beginPath(); b.arc(sx, sy, 22, 0, TAU); b.fill();
+  function cloud(cx, cy, s, a) {
+    b.fillStyle = 'rgba(255,255,255,' + a + ')';
+    for (const q of [[-26, 4, 18, 10], [-6, -4, 22, 13], [18, 2, 20, 11], [38, 6, 14, 8]]) {
+      b.beginPath(); b.ellipse(cx + q[0] * s, cy + q[1] * s, q[2] * s, q[3] * s, 0, 0, TAU); b.fill();
+    }
+  }
+  cloud(wx + 44, wy + 48, 0.72, 0.9);
+  cloud(wx + 128, wy + 96, 0.5, 0.72);
+  b.fillStyle = '#b7cda6';
+  b.beginPath(); b.moveTo(wx, wy + wh);
+  for (let x = wx; x <= wx + ww; x += 6) {
+    b.lineTo(x, wy + wh - 42 + Math.sin((x - wx) * 0.03 + 1.2) * 10 + Math.sin((x - wx) * 0.08) * 4);
+  }
+  b.lineTo(wx + ww, wy + wh); b.closePath(); b.fill();
+  b.fillStyle = '#96b183';
+  b.beginPath(); b.moveTo(wx, wy + wh);
+  for (let x = wx; x <= wx + ww; x += 6) {
+    b.lineTo(x, wy + wh - 24 + Math.sin((x - wx) * 0.045 + 4) * 7);
+  }
+  b.lineTo(wx + ww, wy + wh); b.closePath(); b.fill();
+  // little tree on the lawn
+  b.fillStyle = '#6f9461'; b.beginPath(); b.ellipse(wx + 38, wy + wh - 26, 14, 17, 0, 0, TAU); b.fill();
+  b.fillStyle = '#5a7d4f'; b.beginPath(); b.ellipse(wx + 44, wy + wh - 20, 11, 13, 0, 0, TAU); b.fill();
+  b.fillStyle = '#6b4a2a'; b.fillRect(wx + 36, wy + wh - 14, 4, 14);
+  // glass sheen
+  b.fillStyle = 'rgba(255,255,255,0.16)';
+  b.beginPath(); b.moveTo(wx + 10, wy); b.lineTo(wx + 60, wy); b.lineTo(wx + 20, wy + wh); b.lineTo(wx - 20, wy + wh); b.closePath(); b.fill();
+  b.restore();
+  // mullions
+  b.fillStyle = '#fbf3e4';
+  b.fillRect(wx + ww / 2 - 4, wy, 8, wh);
+  b.fillRect(wx, wy + wh * 0.42 - 4, ww, 8);
+  b.strokeStyle = 'rgba(120,85,50,0.35)'; b.lineWidth = 1.2;
+  b.strokeRect(wx + ww / 2 - 4, wy, 8, wh);
+  b.strokeRect(wx, wy + wh * 0.42 - 4, ww, 8);
+  rr(b, wx, wy, ww, wh, 3); b.stroke();
+  // sill
+  g = b.createLinearGradient(0, wy + wh + 8, 0, wy + wh + 24);
+  g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#dcc3a1');
+  b.fillStyle = g;
+  rr(b, wx - 22, wy + wh + 8, ww + 44, 14, 4); b.fill();
+  b.strokeStyle = 'rgba(120,85,50,0.28)'; b.lineWidth = 1; rr(b, wx - 22, wy + wh + 8, ww + 44, 14, 4); b.stroke();
+  b.fillStyle = 'rgba(70,40,15,0.20)';
+  b.fillRect(wx - 16, wy + wh + 22, ww + 32, 4);
+
+  // ── shelf on the right wall
+  const shX = 338, shW = 180, shY = 300;
+  b.fillStyle = 'rgba(70,40,15,0.16)';
+  rr(b, shX + 4, shY + 10, shW - 2, 16, 4); b.fill();
+  for (const bx of [shX + 28, shX + shW - 28]) {
+    b.fillStyle = '#6f4a2a';
+    b.beginPath(); b.moveTo(bx - 6, shY + 16); b.lineTo(bx + 6, shY + 16); b.lineTo(bx + 6, shY + 48); b.closePath(); b.fill();
+    b.strokeStyle = 'rgba(30,15,5,0.4)'; b.lineWidth = 1; b.stroke();
+  }
+  g = b.createLinearGradient(0, shY, 0, shY + 16);
+  g.addColorStop(0, '#b98048'); g.addColorStop(0.55, '#9c6636'); g.addColorStop(1, '#7a4d26');
+  b.fillStyle = g; rr(b, shX, shY, shW, 16, 3); b.fill();
+  b.fillStyle = 'rgba(255,225,180,0.35)'; rr(b, shX + 4, shY + 1.5, shW - 8, 2.4, 1.2); b.fill();
+  b.strokeStyle = 'rgba(60,35,12,0.45)'; b.lineWidth = 1; rr(b, shX, shY, shW, 16, 3); b.stroke();
+
+  // maple syrup bottle
+  (function syrupBottle(cx) {
+    const baseY = 302;
+    b.fillStyle = 'rgba(40,20,5,0.28)'; b.beginPath(); b.ellipse(cx + 3, baseY, 24, 5, 0, 0, TAU); b.fill();
+    function bottlePath() {
+      b.beginPath();
+      b.moveTo(cx - 16, baseY);
+      b.lineTo(cx - 16, baseY - 56);
+      b.quadraticCurveTo(cx - 16, baseY - 66, cx - 7, baseY - 72);
+      b.lineTo(cx - 7, baseY - 88);
+      b.lineTo(cx + 7, baseY - 88);
+      b.lineTo(cx + 7, baseY - 72);
+      b.quadraticCurveTo(cx + 16, baseY - 66, cx + 16, baseY - 56);
+      b.lineTo(cx + 16, baseY);
+      b.closePath();
+    }
+    b.save();
+    bottlePath(); b.clip();
+    let sg = b.createLinearGradient(0, baseY - 92, 0, baseY);
+    sg.addColorStop(0, '#f4c05c'); sg.addColorStop(0.45, '#d98a22'); sg.addColorStop(1, '#9a530f');
+    b.fillStyle = sg; b.fillRect(cx - 18, baseY - 92, 36, 92);
+    sg = b.createLinearGradient(cx - 16, 0, cx + 16, 0);
+    sg.addColorStop(0, 'rgba(80,35,5,0.45)'); sg.addColorStop(0.3, 'rgba(80,35,5,0)'); sg.addColorStop(0.72, 'rgba(80,35,5,0)'); sg.addColorStop(1, 'rgba(80,35,5,0.4)');
+    b.fillStyle = sg; b.fillRect(cx - 18, baseY - 92, 36, 92);
+    b.fillStyle = 'rgba(255,245,215,0.5)';
+    rr(b, cx - 11, baseY - 62, 4, 46, 2); b.fill();
+    b.fillStyle = '#fbf0d8'; rr(b, cx - 15, baseY - 52, 30, 28, 4); b.fill();
+    b.strokeStyle = 'rgba(110,70,30,0.5)'; b.lineWidth = 1; rr(b, cx - 15, baseY - 52, 30, 28, 4); b.stroke();
+    b.fillStyle = '#7a3f12'; b.font = '700 7px Georgia,serif'; b.textAlign = 'center'; b.textBaseline = 'middle';
+    b.fillText('MAPLE', cx, baseY - 40);
+    b.fillStyle = '#c2621a';
+    b.beginPath(); b.ellipse(cx, baseY - 31, 4, 2.4, 0, 0, TAU); b.fill();
+    b.restore();
+    b.strokeStyle = 'rgba(90,50,18,0.5)'; b.lineWidth = 1.4; bottlePath(); b.stroke();
+    b.fillStyle = '#6f3e1c'; rr(b, cx - 9, baseY - 96, 18, 9, 2.5); b.fill();
+    b.fillStyle = 'rgba(255,220,170,0.3)'; rr(b, cx - 6, baseY - 94.5, 12, 2, 1); b.fill();
+  })(382);
+
+  // coffee mug
+  (function mug(cx) {
+    const baseY = 302;
+    b.fillStyle = 'rgba(40,20,5,0.26)'; b.beginPath(); b.ellipse(cx + 2, baseY, 16, 4, 0, 0, TAU); b.fill();
+    b.strokeStyle = '#d9d2c4'; b.lineWidth = 5;
+    b.beginPath(); b.arc(cx + 12, baseY - 16, 9, -Math.PI * 0.42, Math.PI * 0.42); b.stroke();
+    let mg = b.createLinearGradient(cx - 13, 0, cx + 13, 0);
+    mg.addColorStop(0, '#fbf6ec'); mg.addColorStop(0.5, '#efe7d8'); mg.addColorStop(1, '#cfc4b1');
+    b.fillStyle = mg;
+    b.beginPath();
+    b.moveTo(cx - 13, baseY - 30); b.lineTo(cx + 13, baseY - 30);
+    b.lineTo(cx + 10, baseY - 2); b.quadraticCurveTo(cx, baseY + 2, cx - 10, baseY - 2); b.closePath(); b.fill();
+    b.strokeStyle = 'rgba(90,60,30,0.35)'; b.lineWidth = 1; b.stroke();
+    b.fillStyle = '#4b2a14'; b.beginPath(); b.ellipse(cx, baseY - 30, 13, 4, 0, 0, TAU); b.fill();
+    b.fillStyle = 'rgba(210,160,100,0.45)'; b.beginPath(); b.ellipse(cx - 3, baseY - 31, 6, 1.6, 0, 0, TAU); b.fill();
+    b.fillStyle = 'rgba(190,58,40,0.8)'; b.fillRect(cx - 12, baseY - 20, 24, 4);
+  })(424);
+
+  // potted plant
+  (function plant(cx) {
+    const baseY = 303;
+    b.fillStyle = 'rgba(40,20,5,0.26)'; b.beginPath(); b.ellipse(cx + 2, baseY, 20, 5, 0, 0, TAU); b.fill();
+    const leaves = [[-16, -34, -0.9, 26, 9], [16, -36, 0.9, 28, 9], [-7, -46, -0.45, 34, 10], [8, -48, 0.4, 36, 10], [0, -40, 0, 30, 11]];
+    for (const lf of leaves) {
+      b.save(); b.translate(cx + lf[0], baseY - 28 + lf[1] * 0.5); b.rotate(lf[2]);
+      const len = lf[3], wd = lf[4];
+      const lg = b.createLinearGradient(0, -len, 0, len);
+      lg.addColorStop(0, '#8fbf8a'); lg.addColorStop(1, '#5d8c5a');
+      b.fillStyle = lg;
+      b.beginPath(); b.ellipse(0, -len * 0.45, wd, len * 0.55, 0, 0, TAU); b.fill();
+      b.strokeStyle = 'rgba(40,70,35,0.35)'; b.lineWidth = 1; b.stroke();
+      b.restore();
+    }
+    const pg = b.createLinearGradient(cx - 18, 0, cx + 18, 0);
+    pg.addColorStop(0, '#c9713f'); pg.addColorStop(0.45, '#e08a52'); pg.addColorStop(1, '#a9582c');
+    b.fillStyle = pg;
+    b.beginPath(); b.moveTo(cx - 17, baseY - 29); b.lineTo(cx + 17, baseY - 29); b.lineTo(cx + 12, baseY); b.lineTo(cx - 12, baseY); b.closePath(); b.fill();
+    b.fillStyle = '#d67c46'; rr(b, cx - 20, baseY - 34, 40, 8, 3); b.fill();
+    b.fillStyle = 'rgba(255,220,180,0.35)'; rr(b, cx - 17, baseY - 32.5, 22, 2, 1); b.fill();
+    b.strokeStyle = 'rgba(80,35,12,0.35)'; b.lineWidth = 1; rr(b, cx - 20, baseY - 34, 40, 8, 3); b.stroke();
+  })(466);
+
+  // ── counter top (y 562..848)
+  g = b.createLinearGradient(0, 562, 0, 850);
+  g.addColorStop(0, '#6e4421');
+  g.addColorStop(0.05, '#8a582d');
+  g.addColorStop(0.14, '#c68e53');
+  g.addColorStop(0.55, '#b57a42');
+  g.addColorStop(1, '#9d6635');
+  b.fillStyle = g; b.fillRect(0, 562, W, 290);
+  // planks
+  for (let k = 1; k <= 4; k++) {
+    const yy = 562 + k * 57.2;
+    b.fillStyle = 'rgba(60,32,12,0.42)'; b.fillRect(0, yy - 1.2, W, 2.4);
+    b.fillStyle = 'rgba(255,220,170,0.18)'; b.fillRect(0, yy + 1.2, W, 1.2);
+  }
+  const joints = [150, 390, 90, 440, 260];
+  for (let k = 0; k < 5; k++) {
+    const y0 = 562 + k * 57.2;
+    const jx = joints[k] + (rnd() - 0.5) * 20;
+    b.fillStyle = 'rgba(55,30,10,0.34)'; b.fillRect(jx - 1.2, y0 + 1, 2.4, 55);
+    for (let i = 0; i < 4; i++) {
+      const yy = y0 + 8 + rnd() * 42;
+      b.strokeStyle = 'rgba(70,38,14,' + (0.06 + rnd() * 0.10).toFixed(3) + ')';
+      b.lineWidth = 0.8 + rnd() * 1.4;
+      b.beginPath(); b.moveTo(0, yy);
+      b.bezierCurveTo(140, yy + (rnd() - 0.5) * 7, 400, yy + (rnd() - 0.5) * 7, W, yy + (rnd() - 0.5) * 4);
+      b.stroke();
+    }
+  }
+  for (const kn of [[330, 600], [70, 742], [500, 604]]) {
+    b.strokeStyle = 'rgba(70,38,14,0.26)'; b.lineWidth = 1.4;
+    b.beginPath(); b.ellipse(kn[0], kn[1], 11, 4.5, 0, 0, TAU); b.stroke();
+    b.beginPath(); b.ellipse(kn[0], kn[1], 5, 2.2, 0, 0, TAU); b.stroke();
+  }
+  // window light pooling across the counter
+  b.fillStyle = 'rgba(255,238,200,0.10)';
+  b.beginPath(); b.moveTo(40, 566); b.lineTo(290, 566); b.lineTo(380, 846); b.lineTo(0, 846); b.closePath(); b.fill();
+  // counter front edge + darker apron (keeps the bottom HUD readable)
+  b.fillStyle = 'rgba(255,225,175,0.35)'; b.fillRect(0, 847, W, 2.5);
+  g = b.createLinearGradient(0, 850, 0, 960);
+  g.addColorStop(0, '#5e3c1f'); g.addColorStop(0.35, '#4b2e16'); g.addColorStop(1, '#321c0c');
+  b.fillStyle = g; b.fillRect(0, 850, W, 110);
+  for (const sx2 of [138, 402]) {
+    b.fillStyle = 'rgba(20,10,4,0.5)'; b.fillRect(sx2 - 1.2, 850, 2.4, 110);
+    b.fillStyle = 'rgba(255,220,170,0.10)'; b.fillRect(sx2 + 1.2, 850, 1.2, 110);
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * W, y0 = 858 + rnd() * 70, len = 14 + rnd() * 30;
+    b.strokeStyle = 'rgba(15,7,2,' + (0.10 + rnd() * 0.12).toFixed(3) + ')';
+    b.lineWidth = 1 + rnd() * 1.2;
+    b.beginPath(); b.moveTo(x, y0); b.lineTo(x + (rnd() - 0.5) * 3, y0 + len); b.stroke();
+  }
+
+  // ── cast-iron pan
+  (function pan() {
+    const cx = 204, cy = 640, rx = 176, ry = 126;
+    b.fillStyle = 'rgba(30,14,4,0.34)';
+    b.beginPath(); b.ellipse(cx + 10, cy + 22, rx + 4, ry, 0, 0, TAU); b.fill();
+    // handle (tucks under the rim)
+    b.save();
+    b.lineCap = 'round';
+    const hx0 = 100, hy0 = 552, hx1 = 36, hy1 = 490;
+    b.strokeStyle = '#262220'; b.lineWidth = 26;
+    b.beginPath(); b.moveTo(hx0, hy0); b.lineTo(hx1, hy1); b.stroke();
+    b.strokeStyle = '#3a3532'; b.lineWidth = 20;
+    b.beginPath(); b.moveTo(hx0, hy0); b.lineTo(hx1, hy1); b.stroke();
+    b.strokeStyle = 'rgba(150,140,128,0.42)'; b.lineWidth = 3.5;
+    b.beginPath(); b.moveTo(hx0 - 3, hy0 - 6); b.lineTo(hx1 - 3, hy1 - 6); b.stroke();
+    b.fillStyle = '#e8d5b8'; b.beginPath(); b.arc(hx1, hy1, 5, 0, TAU); b.fill();
+    b.strokeStyle = '#1c1815'; b.lineWidth = 2; b.beginPath(); b.arc(hx1, hy1, 5, 0, TAU); b.stroke();
+    b.restore();
+    // outer wall
+    b.fillStyle = '#151210';
+    b.beginPath(); b.ellipse(cx, cy + 16, rx, ry, 0, 0, TAU); b.fill();
+    // outer rim
+    let rg = b.createLinearGradient(0, cy - ry, 0, cy + ry);
+    rg.addColorStop(0, '#5c5751'); rg.addColorStop(0.35, '#3b3632'); rg.addColorStop(0.7, '#211d1a'); rg.addColorStop(1, '#151210');
+    b.fillStyle = rg;
+    b.beginPath(); b.ellipse(cx, cy, rx, ry, 0, 0, TAU); b.fill();
+    b.strokeStyle = 'rgba(205,192,175,0.55)'; b.lineWidth = 5;
+    b.beginPath(); b.ellipse(cx, cy, rx - 9, ry - 8, 0, Math.PI * 1.02, Math.PI * 1.98); b.stroke();
+    b.strokeStyle = 'rgba(0,0,0,0.55)'; b.lineWidth = 4;
+    b.beginPath(); b.ellipse(cx, cy - 2, rx - 12, ry - 11, 0, 0, TAU); b.stroke();
+    // cooking surface
+    const fx = cx, fy = 632, frx = 160, fry = 108;
+    rg = b.createRadialGradient(fx - 40, fy - 30, 10, fx, fy, 190);
+    rg.addColorStop(0, '#3a3531'); rg.addColorStop(0.55, '#26221f'); rg.addColorStop(1, '#161311');
+    b.fillStyle = rg;
+    b.beginPath(); b.ellipse(fx, fy, frx, fry, 0, 0, TAU); b.fill();
+    b.strokeStyle = 'rgba(255,240,220,0.07)'; b.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      b.beginPath(); b.ellipse(fx - 12 + i * 14, fy - 6 + i * 12, frx * (0.8 - i * 0.15), fry * (0.78 - i * 0.15), 0, 0.2, Math.PI * 0.85); b.stroke();
+    }
+    b.strokeStyle = 'rgba(255,245,225,0.28)'; b.lineWidth = 2.5;
+    b.beginPath(); b.ellipse(cx, cy - 1, rx - 4, ry - 3, 0, Math.PI * 1.08, Math.PI * 1.55); b.stroke();
+  })();
+
+  // ── diner plate with a blue rim
+  (function plate() {
+    const px = PLATE_X, py = PLATE_Y;
+    b.fillStyle = 'rgba(40,20,6,0.30)';
+    b.beginPath(); b.ellipse(px + 6, py + 16, 90, 56, 0, 0, TAU); b.fill();
+    let pg = b.createLinearGradient(0, py - 58, 0, py + 58);
+    pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.55, '#f4f1ea'); pg.addColorStop(1, '#d9d3c8');
+    b.fillStyle = pg;
+    b.beginPath(); b.ellipse(px, py, 88, 58, 0, 0, TAU); b.fill();
+    b.strokeStyle = '#3f6fa3'; b.lineWidth = 3.4;
+    b.beginPath(); b.ellipse(px, py, 78, 51, 0, 0, TAU); b.stroke();
+    b.strokeStyle = 'rgba(63,111,163,0.4)'; b.lineWidth = 1.2;
+    b.beginPath(); b.ellipse(px, py, 72, 47, 0, 0, TAU); b.stroke();
+    b.fillStyle = 'rgba(120,110,95,0.10)';
+    b.beginPath(); b.ellipse(px, py + 2, 64, 40, 0, 0, TAU); b.fill();
+    b.strokeStyle = 'rgba(255,255,255,0.9)'; b.lineWidth = 2.5;
+    b.beginPath(); b.ellipse(px, py, 84, 55, 0, Math.PI * 1.08, Math.PI * 1.46); b.stroke();
+    b.strokeStyle = 'rgba(110,95,80,0.35)'; b.lineWidth = 1.5;
+    b.beginPath(); b.ellipse(px, py, 88, 58, 0, 0, TAU); b.stroke();
+  })();
+
+  // ── folded striped towel, bottom-left
+  (function towel() {
+    const x0 = 22, y0 = 806, tw = 108, th = 40;
+    b.fillStyle = 'rgba(30,15,4,0.28)';
+    b.beginPath(); b.ellipse(x0 + tw / 2 + 3, y0 + th - 2, tw / 2 + 2, 7, 0, 0, TAU); b.fill();
+    b.save();
+    rr(b, x0, y0, tw, th, 7); b.clip();
+    b.fillStyle = '#f6ecd9'; b.fillRect(x0, y0, tw, th);
+    for (let i = 0; i < 6; i += 2) b.fillRect(x0 + 8 + i * 16, y0, 9, th);
+    b.fillStyle = 'rgba(190,58,40,0.85)';
+    for (let i = 1; i < 6; i += 2) b.fillRect(x0 + 8 + i * 16, y0, 9, th);
+    const tg = b.createLinearGradient(0, y0, 0, y0 + th);
+    tg.addColorStop(0, 'rgba(255,255,255,0.35)'); tg.addColorStop(0.45, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(60,30,10,0.22)');
+    b.fillStyle = tg; b.fillRect(x0, y0, tw, th);
+    b.restore();
+    b.strokeStyle = 'rgba(100,60,30,0.35)'; b.lineWidth = 1.2; rr(b, x0, y0, tw, th, 7); b.stroke();
+    b.strokeStyle = 'rgba(120,74,40,0.35)'; b.lineWidth = 1; b.setLineDash([3, 3]);
+    rr(b, x0 + 4, y0 + 4, tw - 8, th - 8, 5); b.stroke();
+    b.setLineDash([]);
+  })();
+})();
+
+/* ── State ─────────────────────────────────────────────────────────── */
+const state = {
+  mode: 'daily',
+  today: localDateStr(),
+  dayNo: 1,
+  stove: stoveFor('pancake-flip-daily:' + localDateStr()),
+  phase: 'cook',           // cook | drag | air | return | placing | stack | done
+  placed: 0,
+  results: [],             // [{v: 0 golden | 1 pale | 2 dark, m: mean}]
+  pancake: null,           // {x, y, s:[d0, d1], up, theta, appear, landT}
+  plate: [],               // [{s:[m,m], up:0, v}]
+  drag: null, air: null, ret: null, placing: null,
+  stackT: 0,
+  floats: [], steam: [],
+  hintKey: 'hint0',
+  cardOpen: false, lastCard: null,
+  roundStart: 0,
+  crackleAcc: 0, popT: 0.3, steamAcc: 0, steamAcc2: 0
+};
+state.today = localDateStr();
+state.dayNo = dayNumber(state.today);
+state.stove = stoveFor('pancake-flip-daily:' + state.today);
+
+/* ── Hints & HUD ───────────────────────────────────────────────────── */
+function setHint(key) {
+  state.hintKey = key;
+  if (!key) { hint.classList.add('off'); return; }
+  hint.textContent = STR[LANG][key];
+  hint.classList.remove('off');
+}
+function updatePills() {
+  const zh = LANG === 'zh';
+  modeDaily.textContent = (zh ? '每日 #' : 'Daily #') + state.dayNo;
+  modePractice.textContent = zh ? '练习' : 'Practice';
+  const daily = state.mode === 'daily';
+  modeDaily.classList.toggle('on', daily);
+  modeDaily.setAttribute('aria-pressed', daily ? 'true' : 'false');
+  modePractice.classList.toggle('on', !daily);
+  modePractice.setAttribute('aria-pressed', !daily ? 'true' : 'false');
+  const showStreak = daily && (save.streak || 0) >= 2 && !!save.dailyResult;
+  streakPill.hidden = !showStreak;
+  if (showStreak) streakPill.textContent = zh ? ('连续 ' + save.streak + ' 天') : ('Day streak ' + save.streak);
+}
+function updateHud() {
+  const zh = LANG === 'zh';
+  let txt;
+  if (state.phase === 'done' || state.placed >= N_PANCAKE) txt = zh ? '3 张都上桌了' : '3 of 3 stacked';
+  else txt = zh ? ('第 ' + (state.placed + 1) + ' 张，共 3 张') : ('Pancake ' + (state.placed + 1) + ' of 3');
+  mcount.textContent = txt;
+}
+function paintSound() {
+  soundBtn.classList.toggle('muted', !soundOn);
+  soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  soundBtn.setAttribute('aria-label', LANG === 'zh' ? (soundOn ? '关闭声音' : '打开声音') : (soundOn ? 'Mute sound' : 'Unmute sound'));
+}
+
+/* ── Verdicts ──────────────────────────────────────────────────────── */
+function meanOf(arr) { let s = 0; for (const x of arr) s += x; return s / arr.length; }
+function verdictOf(s) {
+  const a = s[0], b = s[1];
+  const mx = Math.max(a, b), mn = Math.min(a, b);
+  if (mx > 1.05) return 2;
+  if (mn < 0.5) return 1;
+  return 0;
+}
+const VERDICT_EN = ['Golden!', 'A bit pale', 'A bit dark'];
+const VERDICT_ZH = ['金黄！', '还有点浅', '有点深了'];
+const VERDICT_COLOR = ['#a55a0a', '#7c6a50', '#4a2c16'];
+function verdictText(v) { return (LANG === 'zh' ? VERDICT_ZH : VERDICT_EN)[v] || ''; }
+
+/* ── Round flow ────────────────────────────────────────────────────── */
+let shareText = '';
+function hideCard() {
+  card.classList.remove('show');
+  state.cardOpen = false;
+  setTimeout(() => { if (!state.cardOpen) card.hidden = true; }, 260);
+}
+function paintCard(p, l, c) {
+  const zh = LANG === 'zh';
+  const daily = state.mode === 'daily';
+  cardKicker.textContent = daily ? ((zh ? '每日 #' : 'Daily #') + state.dayNo) : (zh ? '练习' : 'Practice');
+  const tEn = { 3: 'Three golden pancakes', 2: 'Two golden pancakes', 1: 'One golden pancake', 0: 'A little uneven this time' };
+  const tZh = { 3: '三张都煎得金黄', 2: '两张金黄', 1: '一张金黄', 0: '这次有点不均匀' };
+  cardTitle.textContent = (zh ? tZh : tEn)[p] || '';
+  cardSub.textContent = zh
+    ? ('金黄 ' + p + '/3 · 偏浅 ' + l + '/3 · 偏深 ' + c + '/3')
+    : ('Golden ' + p + '/3 · Pale ' + l + '/3 · Dark ' + c + '/3');
+  shareText = zh
+    ? (daily ? '煎松饼 #' + state.dayNo : '煎松饼 · 练习') + ' · ' + p + '/3 金黄'
+    : (daily ? 'Pancake Flip #' + state.dayNo : 'Pancake Flip · Practice') + ' · ' + p + '/3 golden';
+  shareLine.textContent = shareText;
+  copyBtn.textContent = STR[LANG].copy;
+  againBtn.textContent = daily ? (zh ? '再煎一摞' : 'Flip again') : (zh ? '换一口锅' : 'New griddle');
+  stamp.textContent = STR[LANG].stamp;
+  stamp.hidden = (p !== 3);
+  let foot = '';
+  if (daily) {
+    if ((save.streak || 0) >= 1) foot = zh ? ('连续 ' + save.streak + ' 天') : ('Day streak: ' + save.streak);
+  } else if ((save.best || 0) > 0) {
+    foot = zh ? ('最好成绩：' + save.best + '/3 金黄') : ('Best round: ' + save.best + '/3 golden');
+  }
+  cardFoot.textContent = foot;
+}
+function showCard(p, l, c) {
+  state.lastCard = { p: p, l: l, c: c };
+  paintCard(p, l, c);
+  card.hidden = false;
+  state.cardOpen = true;
+  setHint(null);
+  requestAnimationFrame(() => { if (state.cardOpen) card.classList.add('show'); });
+}
+
+function newPancake() {
+  state.pancake = { x: GRID_X, y: GRID_Y, s: [0, 0], up: 1, theta: 0, appear: 0, landT: 0 };
+  state.phase = 'cook';
+  state.drag = null; state.air = null; state.ret = null; state.placing = null;
+  canvas.classList.remove('dragging');
+  sfx.dollop();
+  updateHud();
+}
+
+function startRound() {
+  state.placed = 0; state.results = []; state.plate = [];
+  state.drag = null; state.air = null; state.ret = null; state.placing = null;
+  state.stackT = 0;
+  state.floats = []; state.steam = [];
+  state.crackleAcc = 0; state.popT = 0.3; state.steamAcc = 0; state.steamAcc2 = 0;
+  state.pancake = null;
+  state.roundStart = performance.now();
+  if (state.mode === 'daily') {
+    state.dayNo = dayNumber(state.today);
+    state.stove = stoveFor('pancake-flip-daily:' + state.today);
+  } else {
+    state.stove = stoveFor('pancake-flip-practice:' + Date.now() + ':' + Math.random());
+  }
+  canvas.classList.remove('dragging');
+  hideCard();
+  newPancake();
+  setHint('hint0');
+  updateHud(); updatePills();
+  say(LANG === 'zh' ? '三张松饼。往上拖翻面，拖到盘子里装盘。' : 'Three pancakes. Drag up to flip, drag to the plate to serve.');
+}
+
+function enterMode() {
+  if (state.mode === 'daily') {
+    state.dayNo = dayNumber(state.today);
+    updatePills();
+    if (save.dailyDate === state.today && save.dailyResult) { restoreSaved(); return; }
+  } else {
+    updatePills();
+  }
+  startRound();
+}
+
+function landOnPlate() {
+  const pl = state.placing;
+  if (!pl) return;
+  state.placing = null;
+  state.plate.push({ s: pl.s, up: pl.up, v: pl.v });
+  state.results.push({ v: pl.v, m: pl.m });
+  state.placed = state.plate.length;
+  state.pancake = null;
+  state.phase = 'stack';
+  state.stackT = 0;
+  state.floats.push({ x: PLATE_X, y: PLATE_Y - 106, text: verdictText(pl.v), color: VERDICT_COLOR[pl.v], age: 0, life: 1.4 });
+  sfx.place(pl.v);
+  burstSteam(PLATE_X, stackY(pl.idx) - 26, 5);
+  say(verdictText(pl.v));
+  updateHud();
+}
+
+function completeRound() {
+  state.phase = 'done';
+  state.stackT = 0;
+  const r = state.results.slice(0, N_PANCAKE);
+  const p = r.filter(x => x && x.v === 0).length;
+  const l = r.filter(x => x && x.v === 1).length;
+  const c = r.filter(x => x && x.v === 2).length;
+  const res = { p: p, l: l, c: c, k: r.map(x => x.v), rounds: r.map(x => x.m) };
+  if (state.mode === 'daily') {
+    if (save.lastPlayed !== state.today) {
+      save.streak = (save.lastPlayed === yesterdayOf(state.today)) ? ((save.streak || 0) + 1) : 1;
+      save.lastPlayed = state.today;
+      save.dailyDate = state.today;
+      save.dailyResult = res;
+    } else if (!save.dailyResult || p > (save.dailyResult.p || 0)) {
+      save.dailyResult = res;
+    }
+    persist();
+  } else {
+    if (p > (save.best || 0)) { save.best = p; persist(); }
+  }
+  sfx.win(p);
+  showCard(p, l, c);
+  updateHud(); updatePills();
+  say(LANG === 'zh' ? ('三张里有 ' + p + ' 张金黄') : (p + ' of 3 golden'));
+  try {
+    if (window.parent && window.parent !== window)
+      window.parent.postMessage({ type: 'game-done', game: 'pancake-flip', seconds: Math.round((performance.now() - state.roundStart) / 1000) }, '*');
+  } catch (e) {}
+}
+
+function restoreSaved() {
+  const r = (save.dailyResult && typeof save.dailyResult === 'object') ? save.dailyResult : { p: 0, l: 0, c: 0, k: [], rounds: [] };
+  state.results = [];
+  state.plate = [];
+  const k = Array.isArray(r.k) ? r.k : [];
+  const rounds = Array.isArray(r.rounds) ? r.rounds : [];
+  for (let i = 0; i < N_PANCAKE; i++) {
+    if (i < k.length) {
+      const m = rounds[i] != null ? rounds[i] : 0.72;
+      state.results[i] = { v: k[i], m: m };
+      state.plate.push({ s: [m, m], up: 0, v: k[i] });
+    }
+  }
+  state.placed = state.plate.length;
+  state.phase = 'done';
+  state.pancake = null; state.drag = null; state.air = null; state.ret = null; state.placing = null;
+  state.stackT = 0;
+  state.floats = []; state.steam = [];
+  hint.classList.add('off'); state.hintKey = null;
+  updateHud(); updatePills();
+  showCard(r.p || 0, r.l || 0, r.c || 0);
+}
+
+/* ── Griddle control ───────────────────────────────────────────────── */
+function beginFlip(upDist) {
+  const p = state.pancake;
+  if (!p) return;
+  const dur = clamp(0.5 + upDist * 0.0014, 0.5, 0.78);
+  const h = clamp(120 + upDist * 0.55, 130, 300);
+  state.air = { t: 0, dur: dur, h: h, x0: p.x, y0: p.y };
+  state.phase = 'air';
+  setHint(null);
+  sfx.flip();
+}
+function beginReturn() {
+  const p = state.pancake;
+  if (!p) { state.phase = 'cook'; return; }
+  const dist = Math.hypot(p.x - GRID_X, p.y - GRID_Y);
+  state.ret = { t: 0, dur: clamp(dist * 0.0012, 0.12, 0.32), x0: p.x, y0: p.y };
+  state.phase = 'return';
+}
+function beginServe(x0, y0) {
+  const p = state.pancake;
+  if (!p) return;
+  const s = p.s.slice();
+  const v = verdictOf(s);
+  const m = Math.round((s[0] + s[1]) / 2 * 100) / 100;
+  state.placing = { t: 0, dur: 0.3, x0: x0, y0: y0, idx: state.placed, v: v, m: m, s: s, up: p.up };
+  state.phase = 'placing';
+  setHint(null);
+  sfx.slide();
+}
+function pointerStart(e) {
+  if (state.cardOpen) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  ensureAudio();
+  if (state.phase === 'done') { startRound(); return; }
+  if (state.phase !== 'cook' || !state.pancake || state.pancake.appear <= 0.55) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = state.pancake;
+  state.phase = 'drag';
+  state.drag = { id: e.pointerId, ox: e.clientX, oy: e.clientY, lx: 0, ly: 0, x0: p.x, y0: p.y };
+  canvas.classList.add('dragging');
+  setHint(null);
+}
+function pointerMove(e) {
+  if (state.phase !== 'drag' || !state.drag || e.pointerId !== state.drag.id) return;
+  const p = state.pancake;
+  if (!p) return;
+  const d = state.drag;
+  const r = canvas.getBoundingClientRect();
+  const lx = (e.clientX - d.ox) / r.width * W;
+  const ly = (e.clientY - d.oy) / r.height * H;
+  d.lx = lx; d.ly = ly;
+  p.x = clamp(d.x0 + lx, 48, 492);
+  p.y = clamp(d.y0 + ly, 330, 848);
+}
+function pointerEnd(e) {
+  if (state.phase !== 'drag' || !state.drag) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== state.drag.id) return;
+  const d = state.drag;
+  state.drag = null;
+  canvas.classList.remove('dragging');
+  const p = state.pancake;
+  if (!p) { state.phase = 'cook'; return; }
+  const len = Math.hypot(d.lx, d.ly);
+  if (overPlate(p.x, p.y) && len > 22) { beginServe(p.x, p.y); return; }
+  if (-d.ly >= FLIP_MIN) { beginFlip(-d.ly); return; }
+  beginReturn();
+  if (-d.ly > 14) setHint('hint1');
+}
+function pointerCancel() {
+  if (state.phase !== 'drag' || !state.drag) return;
+  state.drag = null;
+  canvas.classList.remove('dragging');
+  beginReturn();
+}
+canvas.addEventListener('pointerdown', pointerStart);
+canvas.addEventListener('pointermove', pointerMove);
+canvas.addEventListener('pointerup', pointerEnd);
+canvas.addEventListener('pointercancel', pointerCancel);
+window.addEventListener('blur', pointerCancel);
+
+window.addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'Escape') {
+    if (state.cardOpen) { hideCard(); if (state.phase === 'done') setHint('hint2'); }
+    return;
+  }
+  if (state.cardOpen) return;
+  if (k === ' ' || k === 'Enter') {
+    e.preventDefault();
+    if (state.phase === 'done') { if (!e.repeat) startRound(); return; }
+    if (e.repeat) return;
+    if (state.phase === 'cook' && state.pancake && state.pancake.appear > 0.55) {
+      ensureAudio();
+      state.pancake.y = GRID_Y - 40;
+      beginFlip(96);
+    }
+    return;
+  }
+  if (k === 's' || k === 'S') {
+    if (state.phase === 'cook' && state.pancake && state.pancake.appear > 0.55) {
+      ensureAudio();
+      beginServe(state.pancake.x, state.pancake.y);
+    }
+    return;
+  }
+  if (k === 'r' || k === 'R') { ensureAudio(); startRound(); }
+});
+
+/* ── HUD events ────────────────────────────────────────────────────── */
+modeDaily.addEventListener('click', () => {
+  modeDaily.blur();
+  if (state.mode === 'daily') return;
+  state.mode = 'daily';
+  ensureAudio();
+  enterMode();
+});
+modePractice.addEventListener('click', () => {
+  modePractice.blur();
+  if (state.mode === 'practice') return;
+  state.mode = 'practice';
+  ensureAudio();
+  enterMode();
+});
+resetBtn.addEventListener('click', () => {
+  resetBtn.blur();
+  ensureAudio();
+  startRound();
+});
+soundBtn.addEventListener('click', () => {
+  soundBtn.blur();
+  soundOn = !soundOn;
+  save.sound = soundOn;
+  persist();
+  if (soundOn) ensureAudio(); else { if (sizzle && actx) sizzle.g.gain.setTargetAtTime(0, actx.currentTime, 0.03); }
+  paintSound();
+});
+
+/* ── Card events ───────────────────────────────────────────────────── */
+copyBtn.addEventListener('click', () => {
+  const done = () => {
+    copyBtn.textContent = STR[LANG].copied;
+    setTimeout(() => { copyBtn.textContent = STR[LANG].copy; }, 1500);
+  };
+  const fallback = cb => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = shareText; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); ta.remove(); cb();
+    } catch (e) {}
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareText).then(done).catch(() => fallback(done));
+  } else fallback(done);
+});
+againBtn.addEventListener('click', () => { againBtn.blur(); ensureAudio(); startRound(); });
+closeBtn.addEventListener('click', () => {
+  closeBtn.blur();
+  hideCard();
+  if (state.phase === 'done') setHint('hint2');
+});
+card.addEventListener('click', e => { if (e.target === card) { hideCard(); if (state.phase === 'done') setHint('hint2'); } });
+
+/* ── Update ────────────────────────────────────────────────────────── */
+function burstSteam(x, y, n) {
+  if (REDUCED) return;
+  for (let i = 0; i < n; i++) {
+    state.steam.push({
+      x: x + (Math.random() * 2 - 1) * 34, y: y + (Math.random() * 2 - 1) * 8,
+      vx: (Math.random() * 2 - 1) * 16, vy: -(26 + Math.random() * 26),
+      r: 7 + Math.random() * 6, age: 0, life: 0.9 + Math.random() * 0.5
+    });
+  }
+}
+function update(dt, now) {
+  // floating verdict text
+  for (let i = state.floats.length - 1; i >= 0; i--) {
+    const f = state.floats[i];
+    f.age += dt;
+    if (f.age >= f.life) state.floats.splice(i, 1);
+  }
+
+  // pancake timers
+  const p = state.pancake;
+  if (p) {
+    if (p.appear < 1) p.appear = Math.min(1, p.appear + dt / 0.28);
+    if (p.landT > 0) p.landT = Math.max(0, p.landT - dt);
+  }
+
+  // browning only while resting on the griddle
+  if (state.phase === 'cook' && p && p.appear > 0.55) {
+    const down = 1 - p.up;
+    if (p.s[down] < BROWN_CAP) p.s[down] = Math.min(BROWN_CAP, p.s[down] + RATE * state.stove.heat * dt);
+  }
+
+  // flip arc
+  if (state.phase === 'air' && state.air && p) {
+    state.air.t += dt;
+    if (state.air.t >= state.air.dur) {
+      p.x = GRID_X; p.y = GRID_Y; p.theta = 0;
+      p.up = 1 - p.up;
+      p.landT = 0.24;
+      state.air = null;
+      state.phase = 'cook';
+      sfx.land();
+      burstSteam(p.x, p.y - 28, 4);
+    }
+  }
+
+  // snap back after a short drag
+  if (state.phase === 'return' && state.ret && p) {
+    state.ret.t += dt;
+    if (state.ret.t >= state.ret.dur) {
+      p.x = GRID_X; p.y = GRID_Y;
+      state.ret = null;
+      state.phase = 'cook';
+    }
+  }
+
+  // flight to the plate
+  if (state.phase === 'placing' && state.placing) {
+    state.placing.t += dt;
+    if (state.placing.t >= state.placing.dur) landOnPlate();
+  }
+
+  // settle after each pancake reaches the plate
+  if (state.phase === 'stack') {
+    state.stackT += dt;
+    const wait = state.placed >= N_PANCAKE ? 0.85 : 0.5;
+    if (state.stackT >= wait) {
+      state.stackT = 0;
+      if (state.placed >= N_PANCAKE) completeRound();
+      else newPancake();
+    }
+  }
+
+  // steam
+  if (!REDUCED) {
+    if (state.phase === 'cook' && p && p.appear > 0.6) {
+      const bd = p.s[1 - p.up];
+      if (bd > 0.12) {
+        state.steamAcc += dt * (2.2 + 4.0 * Math.min(1, bd));
+        while (state.steamAcc >= 1) {
+          state.steamAcc -= 1;
+          state.steam.push({
+            x: p.x + (Math.random() * 2 - 1) * 78, y: p.y - 26 - Math.random() * 12,
+            vx: (Math.random() * 2 - 1) * 10, vy: -(22 + Math.random() * 16),
+            r: 6 + Math.random() * 6, age: 0, life: 1.1 + Math.random() * 0.8
+          });
+        }
+      }
+    }
+    if (state.plate.length > 0) {
+      state.steamAcc2 += dt * 1.3;
+      while (state.steamAcc2 >= 1) {
+        state.steamAcc2 -= 1;
+        const topY = stackY(state.plate.length - 1);
+        state.steam.push({
+          x: PLATE_X + (Math.random() * 2 - 1) * 34, y: topY - 22,
+          vx: (Math.random() * 2 - 1) * 8, vy: -(18 + Math.random() * 12),
+          r: 5 + Math.random() * 5, age: 0, life: 1.0 + Math.random() * 0.6
+        });
+      }
+    }
+  }
+  for (let i = state.steam.length - 1; i >= 0; i--) {
+    const s = state.steam[i];
+    s.age += dt;
+    if (s.age >= s.life) { state.steam.splice(i, 1); continue; }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 11;
+  }
+
+  // audio beds
+  let sAmp = 0;
+  if (state.phase === 'cook' && p) sAmp = 0.4 + 0.45 * Math.min(1, p.s[1 - p.up]);
+  else if (state.phase === 'drag') sAmp = 0.15;
+  else if (state.phase === 'placing') sAmp = 0.1;
+  updateSizzle(sAmp);
+  state.crackleAcc += dt;
+  if (state.crackleAcc > 0.16) {
+    state.crackleAcc = 0;
+    if (soundOn && actx && Math.random() < 0.72) sfx.crackle();
+  }
+  state.popT -= dt;
+  if (state.popT <= 0) {
+    state.popT = 0.24 + Math.random() * 0.28;
+    if (state.phase === 'cook' && p) {
+      const bd = p.s[1 - p.up];
+      if (bd > 0.2 && bd < 1.0) sfx.pop();
+    }
+  }
+}
+
+/* ── Draw helpers ──────────────────────────────────────────────────── */
+function brownRGB(b) {
+  const stops = [
+    [0.10, 246, 224, 184],
+    [0.35, 238, 192, 128],
+    [0.62, 216, 155, 80],
+    [0.90, 182, 118, 60],
+    [1.20, 134, 78, 38],
+    [1.50, 48, 30, 20]
+  ];
+  if (b <= stops[0][0]) return [stops[0][1], stops[0][2], stops[0][3]];
+  for (let i = 1; i < stops.length; i++) {
+    if (b <= stops[i][0]) {
+      const a = stops[i - 1], c = stops[i], f = (b - a[0]) / (c[0] - a[0]);
+      return [Math.round(lerp(a[1], c[1], f)), Math.round(lerp(a[2], c[2], f)), Math.round(lerp(a[3], c[3], f))];
+    }
+  }
+  const z = stops[stops.length - 1];
+  return [z[1], z[2], z[3]];
+}
+const SPOTS = (function () {
+  const rnd = mulberry32(48151623);
+  const arr = [];
+  for (let i = 0; i < 16; i++) {
+    const a = rnd() * TAU;
+    const r = 0.10 + Math.sqrt(rnd()) * 0.66;
+    arr.push({
+      ux: Math.cos(a) * r, uy: Math.sin(a) * r * 0.86,
+      rx: 5.5 + rnd() * 5.0, ry: 3.8 + rnd() * 3.6,
+      th: 0.24 + rnd() * 0.62
+    });
+  }
+  arr.sort((p, q) => p.th - q.th);
+  return arr;
+})();
+
+function drawCake(c, x, y, s, up, theta, scale) {
+  const cs = Math.cos(theta);
+  const sq = Math.max(0.14, Math.abs(cs));
+  const face = cs >= 0 ? up : 1 - up;
+  const bTop = s[face], bDown = s[1 - face];
+  const rx = CAKE_RX * scale, ry = CAKE_RY * scale, rsy = ry * sq;
+  const t = CAKE_T * scale * (1 + 0.10 * clamp((bDown - 0.25) / 0.6, 0, 1));
+  const topC = brownRGB(bTop), downC = brownRGB(bDown);
+
+  // ── side wall
+  c.save();
+  c.beginPath();
+  c.ellipse(x, y + t, rx, rsy, 0, 0, Math.PI);
+  c.lineTo(x - rx, y);
+  c.lineTo(x + rx, y);
+  c.closePath();
+  const wg = c.createLinearGradient(0, y, 0, y + t + rsy);
+  wg.addColorStop(0, rgbStr([downC[0] * 0.98 + 6, downC[1] * 0.98 + 6, downC[2] * 0.98 + 6]));
+  wg.addColorStop(1, rgbStr(mulc(downC, 0.72)));
+  c.fillStyle = wg; c.fill();
+  c.save();
+  c.clip();
+  const hg = c.createLinearGradient(x - rx, 0, x + rx, 0);
+  hg.addColorStop(0, 'rgba(34,14,4,0.30)');
+  hg.addColorStop(0.22, 'rgba(34,14,4,0)');
+  hg.addColorStop(0.78, 'rgba(34,14,4,0)');
+  hg.addColorStop(1, 'rgba(34,14,4,0.34)');
+  c.fillStyle = hg; c.fillRect(x - rx, y, rx * 2, t + rsy + 2);
+  c.restore();
+  c.strokeStyle = 'rgba(52,28,10,0.45)'; c.lineWidth = 1.6;
+  c.beginPath(); c.ellipse(x, y + t, rx, rsy, 0, 0, Math.PI); c.stroke();
+  c.restore();
+
+  // ── top face
+  c.save();
+  c.beginPath(); c.ellipse(x, y, rx, rsy, 0, 0, TAU);
+  const tg = c.createRadialGradient(x - rx * 0.34, y - rsy * 0.4, rx * 0.06, x, y, rx * 1.08);
+  tg.addColorStop(0, rgbStr(mixc(topC, [255, 242, 208], 0.22)));
+  tg.addColorStop(0.58, rgbStr(topC));
+  tg.addColorStop(1, rgbStr(mulc(topC, 0.82)));
+  c.fillStyle = tg; c.fill();
+  c.save();
+  c.clip();
+  if (sq > 0.3) {
+    if (bTop < 0.24 && bDown > 0.2) {
+      // raw top: bubbles rising from the heated bottom
+      for (const sp of SPOTS) {
+        if (bDown < sp.th) continue;
+        const k2 = clamp((bDown - sp.th) / 0.28, 0, 1);
+        const bx = x + sp.ux * rx, by = y + sp.uy * rsy;
+        const brx = sp.rx * scale * (0.55 + 0.45 * k2), bry = sp.ry * scale * (0.55 + 0.45 * k2) * Math.max(0.35, sq);
+        c.beginPath(); c.ellipse(bx, by, brx, bry, 0, 0, TAU);
+        c.fillStyle = 'rgba(255,252,244,0.94)'; c.fill();
+        c.strokeStyle = 'rgba(176,128,78,0.55)'; c.lineWidth = 1.3; c.stroke();
+      }
+    } else if (bTop > 0.26) {
+      // cooked top: pore rings
+      for (const sp of SPOTS) {
+        if (bTop < sp.th + 0.04) continue;
+        const k2 = clamp((bTop - sp.th) / 0.5, 0, 1);
+        const bx = x + sp.ux * rx, by = y + sp.uy * rsy;
+        c.beginPath(); c.ellipse(bx, by, sp.rx * scale, sp.ry * scale * Math.max(0.35, sq), 0, 0, TAU);
+        c.fillStyle = 'rgba(92,52,20,' + (0.08 + 0.10 * k2).toFixed(3) + ')'; c.fill();
+        c.strokeStyle = 'rgba(64,34,12,' + (0.16 + 0.22 * k2).toFixed(3) + ')'; c.lineWidth = 1.3; c.stroke();
+      }
+    }
+  }
+  if (bTop < 0.35 && sq > 0.3) {
+    const a = 0.34 * (1 - bTop / 0.35);
+    const hl = c.createRadialGradient(x - rx * 0.34, y - rsy * 0.42, 1, x - rx * 0.34, y - rsy * 0.42, rx * 0.66);
+    hl.addColorStop(0, 'rgba(255,255,255,' + a.toFixed(3) + ')');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = hl; c.fillRect(x - rx, y - rsy, rx * 2, rsy * 2);
+  }
+  c.restore();
+  c.strokeStyle = 'rgba(96,54,20,0.42)'; c.lineWidth = 1.6;
+  c.beginPath(); c.ellipse(x, y, rx, rsy, 0, 0, TAU); c.stroke();
+  c.restore();
+}
+
+function drawButter(cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = 'rgba(90,45,10,0.25)';
+  ctx.beginPath(); ctx.ellipse(1.5, 6, 20, 6.5, 0, 0, TAU); ctx.fill();
+  rr(ctx, -15, -8, 30, 14, 4);
+  const g = ctx.createLinearGradient(0, -8, 0, 6);
+  g.addColorStop(0, '#fff7cc'); g.addColorStop(0.5, '#ffe486'); g.addColorStop(1, '#edb947');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(150,95,20,0.42)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; rr(ctx, -11, -5.6, 18, 2.2, 1.1); ctx.fill();
+  ctx.restore();
+}
+
+function drawSyrup(t, topY) {
+  ctx.save();
+  const g = ctx.createRadialGradient(PLATE_X - 10, topY - 8, 4, PLATE_X, topY + 2, 52);
+  g.addColorStop(0, 'rgba(236,160,54,0.92)');
+  g.addColorStop(0.6, 'rgba(190,108,24,0.82)');
+  g.addColorStop(1, 'rgba(150,80,14,0.42)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(PLATE_X, topY + 2, 44, 23, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,226,160,0.55)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(PLATE_X - 6, topY - 2, 24, 11, -0.2, Math.PI * 0.9, Math.PI * 1.75); ctx.stroke();
+  const drips = [[-36, 26, 4.2], [-12, 34, 4.8], [14, 30, 4.4], [36, 24, 4.0]];
+  for (const dr of drips) {
+    const x = PLATE_X + dr[0], len = dr[1], r = dr[2];
+    const wob = REDUCED ? 0 : Math.sin(t * 1.8 + dr[0]) * 0.6;
+    const gr = ctx.createLinearGradient(0, topY, 0, topY + len + 8);
+    gr.addColorStop(0, 'rgba(196,116,28,0.92)');
+    gr.addColorStop(1, 'rgba(150,80,14,0.88)');
+    ctx.fillStyle = gr;
+    rr(ctx, x - r, topY, r * 2, len + wob, r); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, topY + len + wob, r * 1.08, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,236,180,0.5)';
+    rr(ctx, x - r * 0.55, topY + 3, 1.8, len * 0.55, 1); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPlateTarget(t) {
+  const p = state.pancake;
+  if (state.phase !== 'drag' || !p) return;
+  if (!overPlate(p.x, p.y)) return;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+  const rx = 107 + 4 * pulse, ry = 69 + 3 * pulse;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,248,230,' + (0.62 + 0.25 * pulse).toFixed(3) + ')';
+  ctx.lineWidth = 8 + 2 * pulse;
+  ctx.beginPath(); ctx.ellipse(PLATE_X, PLATE_Y - 5, rx, ry, 0, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(222,142,20,' + (0.78 + 0.2 * pulse).toFixed(3) + ')';
+  ctx.lineWidth = 4 + 1.5 * pulse;
+  ctx.beginPath(); ctx.ellipse(PLATE_X, PLATE_Y - 5, rx, ry, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPlateStack(t) {
+  const n = state.plate.length;
+  for (let i = 0; i < n; i++) {
+    const ly = stackY(i);
+    ctx.fillStyle = 'rgba(50,25,8,0.18)';
+    ctx.beginPath(); ctx.ellipse(PLATE_X + 2, ly + 8, 64, 38, 0, 0, TAU); ctx.fill();
+    const pk = state.plate[i];
+    drawCake(ctx, PLATE_X, ly, pk.s, pk.up, 0, STACK_SCALE);
+  }
+  if (n > 0) {
+    const topY = stackY(n - 1);
+    if (n >= 3) drawSyrup(t, topY);
+    drawButter(PLATE_X - 3, topY - 3);
+  }
+}
+
+function drawActivePancake() {
+  const p = state.pancake;
+  if (!p) return;
+  if (state.phase === 'air' && state.air) {
+    const a = state.air;
+    const e = easeInOut(clamp(a.t / a.dur, 0, 1));
+    const x = lerp(a.x0, GRID_X, e);
+    const y = lerp(a.y0, GRID_Y, e) - Math.sin(e * Math.PI) * a.h;
+    const hgt = Math.max(0, a.y0 - GRID_Y) * (1 - e) + Math.sin(e * Math.PI) * a.h;
+    const sa = clamp(1 - hgt / 280, 0.3, 1);
+    ctx.fillStyle = 'rgba(25,12,4,' + (0.26 * sa).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(GRID_X + 5, GRID_Y + 26, 96 * (0.82 + 0.18 * sa), 58 * (0.82 + 0.18 * sa), 0, 0, TAU); ctx.fill();
+    drawCake(ctx, x, y, p.s, p.up, e * Math.PI, 1);
+    return;
+  }
+  if (state.phase === 'return' && state.ret) {
+    const r = state.ret;
+    const e = easeInOut(clamp(r.t / r.dur, 0, 1));
+    const x = lerp(r.x0, GRID_X, e), y = lerp(r.y0, GRID_Y, e);
+    ctx.fillStyle = 'rgba(25,12,4,0.16)';
+    ctx.beginPath(); ctx.ellipse(x + 5, y + 44, 92, 58, 0, 0, TAU); ctx.fill();
+    drawCake(ctx, x, y, p.s, p.up, 0, 1);
+    return;
+  }
+  if (state.phase === 'drag') {
+    ctx.fillStyle = 'rgba(25,12,4,0.16)';
+    ctx.beginPath(); ctx.ellipse(p.x + 6, p.y + 46, 94, 58, 0, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.translate(p.x, p.y - 6);
+    ctx.scale(1.03, 1.03);
+    drawCake(ctx, 0, 0, p.s, p.up, 0, 1);
+    ctx.restore();
+    return;
+  }
+  // cook
+  const ap = easeOut(clamp(p.appear, 0, 1));
+  const k = p.landT > 0 ? p.landT / 0.24 : 0;
+  const m = 0.86 + 0.14 * ap;
+  const sy = 1 - 0.09 * k;
+  const oy = -14 * (1 - ap) - 6 * k;
+  ctx.fillStyle = 'rgba(25,12,4,' + (0.28 * ap).toFixed(3) + ')';
+  ctx.beginPath(); ctx.ellipse(p.x + 5, p.y + 24, 100 * m, 62 * m, 0, 0, TAU); ctx.fill();
+  ctx.save();
+  ctx.translate(p.x, p.y + oy);
+  ctx.scale(m, m * sy);
+  drawCake(ctx, 0, 0, p.s, p.up, 0, 1);
+  ctx.restore();
+}
+
+function drawPlacing() {
+  if (state.phase !== 'placing' || !state.placing) return;
+  const pl = state.placing;
+  const e = easeInOut(clamp(pl.t / pl.dur, 0, 1));
+  const x = lerp(pl.x0, PLATE_X, e);
+  const y = lerp(pl.y0, stackY(pl.idx), e) - Math.sin(e * Math.PI) * 26;
+  const sc = lerp(1, STACK_SCALE, e);
+  drawCake(ctx, x, y, pl.s, pl.up, 0, sc);
+}
+
+function drawSteam() {
+  if (!state.steam.length) return;
+  ctx.save();
+  for (const s of state.steam) {
+    const a = clamp(1 - s.age / s.life, 0, 1);
+    const al = a * 0.30;
+    const g = ctx.createRadialGradient(s.x, s.y, s.r * 0.15, s.x, s.y, s.r);
+    g.addColorStop(0, 'rgba(255,255,255,' + al.toFixed(3) + ')');
+    g.addColorStop(0.6, 'rgba(255,255,255,' + (al * 0.5).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFloats() {
+  if (!state.floats.length) return;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 20px Georgia,"Times New Roman",serif';
+  ctx.lineJoin = 'round';
+  for (const f of state.floats) {
+    const p = f.age / f.life;
+    const y = f.y - 30 * easeInOut(Math.min(1, p * 1.4));
+    const a = p < 0.72 ? 1 : clamp(1 - (p - 0.72) / 0.28, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,248,232,.86)';
+    ctx.strokeText(f.text, f.x, y);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, y);
+  }
+  ctx.restore();
+}
+
+function drawVignette() {
+  const g = ctx.createRadialGradient(270, 470, 250, 270, 470, 690);
+  g.addColorStop(0, 'rgba(70,36,10,0)');
+  g.addColorStop(1, 'rgba(70,36,10,.26)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* ── Render ────────────────────────────────────────────────────────── */
+function render(now) {
+  const t = now / 1000;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, H);
+
+  drawPlateStack(t);
+  drawActivePancake();
+  drawPlateTarget(t);
+  drawPlacing();
+  drawSteam();
+  drawFloats();
+  drawVignette();
+}
+
+/* ── Main loop ─────────────────────────────────────────────────────── */
+let lastNow = 0;
+function frame() {
+  const now = performance.now();
+  if (!lastNow) { lastNow = now; requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+  lastNow = now;
+  update(dt, now);
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ── Language switch (shared key with the parent page) ─────────────── */
+function applyLang() {
+  document.documentElement.setAttribute('data-lang', LANG);
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = STR[LANG].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+  });
+  langLabel.textContent = LANG === 'zh' ? 'EN' : '中';
+  langBtn.setAttribute('aria-label', STR[LANG].langAria);
+  paintSound();
+  if (state.hintKey) hint.textContent = STR[LANG][state.hintKey];
+  updatePills();
+  updateHud();
+  if (state.cardOpen && state.lastCard) paintCard(state.lastCard.p, state.lastCard.l, state.lastCard.c);
+}
+function setLang(next, fromParent) {
+  if (next !== 'zh' && next !== 'en') return;
+  if (next === LANG && fromParent) return;
+  LANG = next;
+  try { localStorage.setItem('arcade_lang', LANG); } catch (e) {}
+  applyLang();
+  if (!fromParent) {
+    try {
+      if (window.parent && window.parent !== window)
+        window.parent.postMessage({ type: 'pancake-flip-lang', lang: LANG }, '*');
+    } catch (e) {}
+  }
+}
+langBtn.addEventListener('click', () => {
+  langBtn.blur();
+  ensureAudio();
+  setLang(LANG === 'zh' ? 'en' : 'zh', false);
+});
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'pancake-flip-lang') return;
+  setLang(d.lang, true);
+});
+
+/* ── Boot ──────────────────────────────────────────────────────────── */
+fit();
+paintSound();
+applyLang();
+if (save.dailyDate === state.today && save.dailyResult) restoreSaved();
+else startRound();
+requestAnimationFrame(frame);
+window.__flip = { state: state, verdictOf: verdictOf, meanOf: meanOf, overPlate: overPlate };
+})();
+</script>
+</body>
+</html>

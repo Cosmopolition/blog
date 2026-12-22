@@ -1,12 +1,12 @@
 ---
 title: "Games"
-description: "Thirteen games. One at a time."
+description: "Fourteen games. One at a time."
 bilingual: true
 zh:
   title: "游戏"
-  description: "十三个游戏，一次只做一个。"
+  description: "十四个游戏，一次只做一个。"
   body: |
-    已经上线十三个游戏。第十四个，要等第十三个挣够了它花掉的时间才开始。
+    已经上线十四个游戏。第十五个，要等第十四个挣够了它花掉的时间才开始。
 
     一个游戏能上这个列表，得先过三道检查：用一只手在手机上能玩完；它有同类游戏没有的东西；它有自己写的说明，而不是套同一个模板。
 
@@ -20,11 +20,12 @@ zh:
     **Rake** 是拿耙子拖过沙面，留下一排排平行的沟。**Toss** 是把沙包高高地抛向草坪上的木板，松手前先读懂风。
     **Pour** 是倾斜水壶倒水，在玻璃杯的粉笔线前收住水流。
     **Roast** 是举着棉花糖在火上慢慢转，直到一圈都烤成金黄。
+    **Flip** 是把锅里的东西往上拖，松手让它在空中翻个面。
 
     这些动词不是题材分类，也不是难度等级。它们是你的拇指在做什么；这里没有两个游戏让拇指做同一件事。
 ---
 
-Thirteen games are published. A fourteenth one starts when the thirteenth has earned the
+Fourteen games are published. A fifteenth one starts when the fourteenth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -47,6 +48,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Toss** means you send a bean bag in a high arc toward a board on the lawn and read the wind before letting go.
 **Pour** means you tip a pitcher and stop the stream right at the chalk line on the glass.
 **Roast** means you hold a marshmallow over the fire and keep turning it until it is golden all the way around.
+**Flip** means you drag something upward in a pan and let go so it turns over in the air.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
