@@ -1,7 +1,7 @@
 {{- define "main" }}
 
-{{- /* —— 取最新 5 篇博客 —— */ -}}
-{{- $latestPosts := first 5 (where site.RegularPages "Section" "posts") -}}
+{{- /* —— 取最新 8 篇博客 —— */ -}}
+{{- $latestPosts := first 8 (where site.RegularPages "Section" "posts") -}}
 
 {{- /* —— 取最近 3 期 Qurious —— */ -}}
 {{- $qurIssues := first 3 (where site.RegularPages "Section" "qurious") -}}
@@ -26,45 +26,55 @@
       <span>野蛮其身体，文明其精神</span>
     </div>
 
-    <!-- ====== FOCAL: MANUSCRIPT + BOOKCASE ====== -->
-    <section class="home-stage">
+    <!-- ====== INTRO · 这站写什么 ====== -->
+    <section class="home-intro">
+      <h1 class="home-intro-title">王铭鑫的笔记本</h1>
+      {{- /* 与 config.yaml 的 params.description 同一句，改文案时两处一起改 */}}
+      <p class="home-intro-lede">写产品分析、AI 观察与独立开发复盘，也写杭州的摄影与生活。更新不固定，不写教程。</p>
+    </section>
 
-      <!-- ===== Left: Manuscript (3D tilt) ===== -->
-      <div class="manuscript-wrap" id="manuscriptWrap">
-        <article class="manuscript" id="manuscript">
-          <header class="ms-head">
-            <span class="chapter">序章 <em>Prologue</em></span>
-            <span class="folio">第一页 · {{ now.Format "2006" }}</span>
-          </header>
+    <!-- ====== POSTS · 近期笔记（首屏主体） ====== -->
+    <section class="home-posts">
+      <header class="recent-head">
+        <h2>近期笔记</h2>
+        <a href="/posts/" class="all"><span class="all-mark">·</span> 查看全部 <span class="all-arrow">→</span></a>
+      </header>
 
-          <div class="ms-body">
-            <h1 class="ms-lede">
-              我叫王铭鑫。
-            </h1>
-            <p>
-              这是我的笔记本，写产品、<em>AI</em>、独立开发的想法，也写一些生活里<em>值得记下来的东西</em>。
-            </p>
-            <p class="ms-last">
-              更新不固定，不写教程。
-            </p>
-          </div>
-
-          <footer class="ms-sig">
-            <span>· MingXin Wang · Hangzhou ·</span>
-            <span class="right">
-              <span>{{ now.Format "2006.01.02" }}</span>
-              <span class="arrow">→</span>
+      <ul class="home-post-list">
+        {{- range $page := $latestPosts }}
+        {{- $excerpt := .Description | default (.Summary | plainify | htmlUnescape) -}}
+        {{- /* 正文里常重复写一遍标题，摘要开头会带上它；连同残留的标点空白一起去掉 */ -}}
+        {{- $t := .Title -}}
+        {{- if and (ge (len $excerpt) (len $t)) (eq (substr $excerpt 0 (len $t)) $t) -}}
+          {{- $excerpt = substr $excerpt (len $t) -}}
+        {{- end -}}
+        {{- $excerpt = replaceRE `^[\s·—\-]+` "" $excerpt 1 -}}
+        <li class="home-post">
+          <a href="{{ $page.RelPermalink }}">
+            <span class="hp-meta">
+              <span class="hp-date">{{ $page.Date.Format "01.02" }} · {{ $page.Date.Format "2006" }}</span>
+              {{- with index $page.Params.tags 0 }}
+              <span class="hp-tag">{{ . }}</span>
+              {{- end }}
             </span>
-          </footer>
-        </article>
-      </div>
+            <span class="hp-body">
+              <h3 class="hp-title">{{ $page.Title }}</h3>
+              <p class="hp-excerpt">{{ $excerpt | truncate 88 }}</p>
+            </span>
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
 
-      <!-- ===== Right: Bookcase (Atelier Shelf) ===== -->
+    <!-- ====== SHELF · 作品集（第二屏） ====== -->
+    <section class="home-shelf">
+
       <div class="shelf-section">
 
         <div class="shelf-meta">
           <span class="shelf-eyebrow">作品集</span>
-          <span class="shelf-total"><em>{{ len $works }}</em> works</span>
+          <span class="shelf-total"><em>{{ add (len $topWorks) (len $gameWorks) }}</em> works</span>
         </div>
 
         <div class="bookcase">
@@ -79,12 +89,12 @@
 
               <!-- 立着的书 = data/works.yaml 里 shelf: top 的作品 -->
               {{- range $w := $topWorks }}
-              {{- $hasLink := ne $w.link "" }}
-              {{- $latin := and $hasLink (or (hasPrefix $w.link "http") (hasPrefix $w.link "/")) }}
+              {{- /* 只有 http(s) 或站内路径才渲染成链接；微信小程序 scheme 等无法在网页打开的链接渲染成不可点卡片，避免 href 被 sanitize 成 #ZgotmplZ 坏链 */ -}}
+              {{- $hasLink := or (hasPrefix $w.link "http") (hasPrefix $w.link "/") }}
               {{- if $hasLink }}
-              <a href="{{ $w.link }}"{{ if $latin }} target="_blank" rel="noopener"{{ end }} class="bk w-{{ $w.id }}" aria-label="{{ $w.title }}{{ with $w.en }} {{ . }}{{ end }}">
+              <a href="{{ $w.link }}" target="_blank" rel="noopener" class="bk w-{{ $w.id }}" aria-label="{{ $w.title }}{{ with $w.en }} {{ . }}{{ end }}">
               {{- else }}
-              <div class="bk w-{{ $w.id }} bk-soon" tabindex="0" aria-label="{{ $w.title }}（{{ $w.status }}）">
+              <div class="bk w-{{ $w.id }}{{ if eq $w.kind "soon" }} bk-soon{{ end }}" tabindex="0" aria-label="{{ $w.title }}（{{ $w.status }}）">
               {{- end }}
                 <div class="bk-spine">
                   <span class="bk-title">{{ $w.spine }}{{ with $w.spine_en }}<em>·{{ . }}</em>{{ end }}</span>
@@ -132,7 +142,7 @@
               <a href="/tags/ai/" class="nbk nbk-2">
                 <div class="nbk-cover"><span class="nbk-label">AI Notes</span></div>
               </a>
-              <a href="/tags/%E4%BA%A7%E5%93%81/" class="nbk nbk-3">
+              <a href="/tags/%E4%BA%A7%E5%93%81%E5%88%86%E6%9E%90/" class="nbk nbk-3">
                 <div class="nbk-cover"><span class="nbk-label">Product</span></div>
               </a>
               <a href="/tags/%E6%97%85%E8%A1%8C/" class="nbk nbk-4">
@@ -193,42 +203,6 @@
           </div>
         </div>
 
-      </div>
-    </section>
-
-    <!-- ====== RECENT ESSAYS (不对称瀑布) ====== -->
-    <section class="recent">
-      <header class="recent-head">
-        <h2>近期笔记</h2>
-        <a href="/posts/" class="all"><span class="all-mark">·</span> 查看全部 <span class="all-arrow">→</span></a>
-      </header>
-
-      <div class="recent-grid">
-        {{- range $i, $page := $latestPosts }}
-        {{- $n := add $i 1 -}}
-        {{- $excerpt := .Description | default (.Summary | plainify | htmlUnescape) -}}
-        {{- /* 正文里常重复写一遍标题，摘要开头会带上它；连同残留的标点空白一起去掉 */ -}}
-        {{- $t := .Title -}}
-        {{- if and (ge (len $excerpt) (len $t)) (eq (substr $excerpt 0 (len $t)) $t) -}}
-          {{- $excerpt = substr $excerpt (len $t) -}}
-        {{- end -}}
-        {{- $excerpt = replaceRE `^[\s·—\-]+` "" $excerpt 1 -}}
-        <article class="note n-{{ $n }}{{ if eq $i 0 }} note-featured{{ end }}">
-          <div class="note-head">
-            <time class="note-date">{{ $page.Date.Format "01.02" }} · {{ $page.Date.Format "2006" }}</time>
-            {{- with index $page.Params.tags 0 }}
-            <span class="note-tag">{{ . }}</span>
-            {{- end }}
-          </div>
-          <h3 class="note-title">{{ $page.Title }}</h3>
-          <p class="note-excerpt">{{ $excerpt | truncate 90 }}</p>
-          <div class="note-foot">
-            <span>{{ if $page.ReadingTime }}{{ $page.ReadingTime }} min · {{ end }}{{ $page.WordCount }} 字</span>
-            <span class="read">Read →</span>
-          </div>
-          <a class="note-link" href="{{ $page.RelPermalink }}" aria-label="阅读全文：{{ $page.Title }}"></a>
-        </article>
-        {{- end }}
       </div>
     </section>
 

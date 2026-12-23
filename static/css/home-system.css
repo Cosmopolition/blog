@@ -109,7 +109,7 @@
 .home-wrap {
   max-width: var(--hm-w);
   margin: 0 auto;
-  padding: clamp(24px, 4vw, 56px) var(--hm-pad) clamp(64px, 10vh, 120px);
+  padding: clamp(20px, 2.6vw, 36px) var(--hm-pad) clamp(64px, 10vh, 120px);
 }
 
 /* ==========================================================
@@ -125,22 +125,15 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--hm-ink-faded);
-  margin-bottom: 32px;
-  opacity: 0;
-  animation: hmFadeIn 0.8s var(--hm-ease-out) 0.4s forwards;
+  margin-bottom: 16px;
 }
-@keyframes hmFadeIn { to { opacity: 1; } }
 
 .home-eyebrow::before, .home-eyebrow::after {
   content: '';
   flex: 1;
   height: 1px;
   background: rgba(74, 62, 44, 0.2);
-  transform: scaleX(0);
-  animation: hmExpandLine 1.2s var(--hm-ease-out) 0.5s forwards;
 }
-.home-eyebrow::after { animation-delay: 0.7s; }
-@keyframes hmExpandLine { to { transform: scaleX(1); } }
 
 /* ==========================================================
    Home stage · 5:7 网格
@@ -407,9 +400,6 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  opacity: 0;
-  transform: translateY(30px);
-  animation: hmRiseIn 0.9s var(--hm-ease-out) 0.8s forwards;
 }
 
 .shelf-meta {
@@ -569,26 +559,8 @@
   transform-origin: bottom center;
   transition: transform 0.45s var(--hm-ease-out), z-index 0s 0.2s;
   z-index: 1;
-  opacity: 0;
-  animation: hmBookDropIn 0.7s var(--hm-ease-out) forwards;
-}
-@keyframes hmBookDropIn {
-  from { opacity: 0; transform: translateY(-30px) rotate(-3deg); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
-.bk:nth-child(1) { animation-delay: 1.00s; }
-.bk:nth-child(2) { animation-delay: 1.08s; }
-.bk:nth-child(3) { animation-delay: 1.16s; }
-.bk:nth-child(4) { animation-delay: 1.24s; }
-.bk:nth-child(5) { animation-delay: 1.32s; }
-.bk:nth-child(6) { animation-delay: 1.40s; }
-.bk:nth-child(7) { animation-delay: 1.48s; }
-.bk:nth-child(8) { animation-delay: 1.56s; }
-.bk:nth-child(9) { animation-delay: 1.64s; }
-.bk:nth-child(10) { animation-delay: 1.72s; }
-.bk:nth-child(11) { animation-delay: 1.80s; }
-.bk:nth-child(12) { animation-delay: 1.88s; }
 
 .bk:hover {
   transform: translateY(-14px) rotate(0deg) scale(1.03) !important;
@@ -740,12 +712,6 @@
   margin-left: 6px;
   margin-bottom: 0;
   gap: 0;
-  opacity: 0;
-  animation: hmStackIn 0.7s var(--hm-ease-out) 1.45s forwards;
-}
-@keyframes hmStackIn {
-  from { opacity: 0; transform: translateX(20px); }
-  to   { opacity: 1; transform: translateX(0); }
 }
 .stack-book {
   width: 90px;
@@ -794,10 +760,7 @@
 .glasses {
   width: 48px; height: 24px;
   position: relative;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.6s forwards;
 }
-@keyframes hmKnickFadeIn { to { opacity: 1; } }
 .glasses::before, .glasses::after {
   content: '';
   position: absolute;
@@ -825,8 +788,6 @@
   align-self: flex-end;
   position: relative;
   z-index: 1;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.5s forwards;
 }
 
 /* 小盆栽 */
@@ -905,19 +866,12 @@
   align-self: flex-end;
   cursor: pointer;
   transition: transform 0.35s var(--hm-ease-out);
-  opacity: 0;
-  animation: hmNbkRise 0.7s var(--hm-ease-out) forwards;
   text-decoration: none;
   color: inherit;
 }
-@keyframes hmNbkRise {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.nbk:nth-child(1) { animation-delay: 1.55s; }
-.nbk:nth-child(2) { animation-delay: 1.62s; transform: rotate(0.8deg); }
-.nbk:nth-child(3) { animation-delay: 1.69s; transform: rotate(-1deg); }
-.nbk:nth-child(4) { animation-delay: 1.76s; transform: rotate(0.5deg); }
+.nbk:nth-child(2) { transform: rotate(0.8deg); }
+.nbk:nth-child(3) { transform: rotate(-1deg); }
+.nbk:nth-child(4) { transform: rotate(0.5deg); }
 
 .nbk-cover {
   width: 100%;
@@ -1029,8 +983,6 @@
   position: relative;
   margin-left: 6px;
   align-self: flex-end;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.7s forwards;
   cursor: pointer;
   transition: transform 0.35s var(--hm-ease-out);
 }
@@ -1069,12 +1021,7 @@
   bottom: 30px;
   transform: rotate(25deg);
   pointer-events: none;
-  opacity: 0;
-  animation: hmQuillIn 1s var(--hm-ease-out) 1.8s forwards;
-}
-@keyframes hmQuillIn {
-  from { opacity: 0; transform: rotate(25deg) translateY(-20px); }
-  to   { opacity: 0.9; transform: rotate(25deg) translateY(0); }
+  opacity: 0.9;
 }
 .quill::before {
   content: '';
@@ -1111,8 +1058,6 @@
     inset 0 1px 0 rgba(255, 220, 160, 0.4),
     0 3px 6px rgba(0, 0, 0, 0.35);
   transform: rotate(2deg);
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.85s forwards;
   cursor: pointer;
   transition: transform 0.35s var(--hm-ease-out);
 }
@@ -1154,8 +1099,6 @@
   position: relative;
   align-self: flex-end;
   margin-left: 4px;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.65s forwards;
   cursor: pointer;
   transition: transform 0.35s var(--hm-ease-out);
 }
@@ -1199,8 +1142,6 @@
   position: relative;
   align-self: flex-end;
   margin-left: 6px;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.75s forwards;
   cursor: pointer;
   transition: transform 0.3s var(--hm-ease-out);
 }
@@ -1255,8 +1196,6 @@
   position: relative;
   align-self: flex-end;
   margin-left: 4px;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.8s forwards;
   cursor: pointer;
   transition: transform 0.3s var(--hm-ease-out);
 }
@@ -1302,8 +1241,6 @@
   position: relative;
   align-self: flex-end;
   margin-left: 2px;
-  opacity: 0;
-  animation: hmKnickFadeIn 0.8s var(--hm-ease-out) 1.72s forwards;
 }
 .plant-sm::before {
   content: '';
@@ -1861,3 +1798,61 @@
   }
   .candle-light { display: none; }
 }
+
+/* ==========================================================
+   Home intro · 首屏一句话定位
+   ========================================================== */
+.home-intro { max-width: 860px; margin: 0 0 24px; }
+.home-intro-title {
+  font-family: var(--hm-cn-display); font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 40px); line-height: 1.25; letter-spacing: .01em;
+  margin: 0 0 8px;
+}
+.home-intro-lede {
+  font-family: var(--hm-cn-serif); font-size: clamp(16px, 1.45vw, 19px);
+  color: var(--hm-ink-2); margin: 0; max-width: 36em; text-wrap: balance;
+}
+
+/* ==========================================================
+   Home posts · 近期笔记列表（首屏主体）
+   —— 不用 opacity:0 + 入场动画：内容默认可见，脚本不跑也读得到
+   ========================================================== */
+.home-posts { max-width: 880px; margin: 0 0 clamp(64px, 10vh, 96px); }
+.home-posts .recent-head { margin-bottom: 0; padding-bottom: 10px; }
+.home-posts .recent-head h2 { font-size: clamp(22px, 2.2vw, 28px); }
+
+.home-post-list { list-style: none; margin: 0; padding: 0; }
+.home-post { border-bottom: 1px solid rgba(74, 62, 44, .18); }
+.home-post > a {
+  display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 24px;
+  padding: 14px 10px; transition: background .3s var(--hm-ease-out);
+}
+.home-post > a:hover { background: rgba(241, 234, 215, .75); }
+.hp-meta {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  font-family: var(--hm-mono); font-size: 11px; letter-spacing: .08em;
+  color: var(--hm-ink-faded); padding-top: 7px; white-space: nowrap;
+}
+.hp-tag {
+  display: inline-block; padding: 1px 7px;
+  border: 1px solid rgba(74, 62, 44, .25); border-radius: 1px;
+  font-family: var(--hm-cn-sans); font-size: 11px; letter-spacing: .04em; color: var(--hm-ink-soft);
+}
+.hp-title {
+  font-family: var(--hm-cn-serif); font-weight: 600; margin: 0 0 4px;
+  font-size: clamp(18px, 1.65vw, 21px); line-height: 1.45;
+}
+.hp-excerpt {
+  font-family: var(--hm-cn-serif); font-size: 15px; line-height: 1.65; color: var(--hm-ink-2);
+  margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (max-width: 640px) {
+  .home-post > a { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 4px; }
+  .hp-meta { padding-top: 0; flex-direction: row; align-items: center; gap: 10px; }
+  .hp-excerpt { -webkit-line-clamp: 2; }
+}
+
+/* ==========================================================
+   Home shelf · 书架容器（第二屏）
+   ========================================================== */
+.home-shelf { max-width: 880px; margin: 0; }
