@@ -40,16 +40,18 @@
 
     <p class="qr-intro">{{ .Params.intro | default .Title }}</p>
 
-    <!-- 音频条(预留) -->
-    <div class="qr-audio">
+    <!-- 音频条：有音频才显示播放按钮；没有音频时只标注「文字版」，不写「即将上线」这类未完成文案 -->
+    <div class="qr-audio{{ if not .Params.audio_url }} qr-audio--text{{ end }}">
+      {{- with .Params.audio_url }}
       <div class="play-btn" aria-label="播放">▶</div>
+      {{- end }}
       <div class="meta">
         {{- if .Params.audio_url }}
           <strong>收听本期内文</strong>
           <span>{{ .Params.duration | default "18 min" }} · 中文</span>
         {{- else }}
           <strong>本期为文字版</strong>
-          <span class="placeholder">音频版即将上线 · 预计阅读时间 {{ .Params.duration | default "18 min" }}</span>
+          <span>预计阅读时间 {{ .Params.duration | default "18 min" }}</span>
         {{- end }}
       </div>
     </div>

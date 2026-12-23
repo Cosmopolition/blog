@@ -369,6 +369,7 @@
   color: var(--qr-ink-faded);
   font-style: italic;
 }
+.qr-audio--text { border-style: solid; }
 
 /* 问题列表 */
 .qr-question {

@@ -83,6 +83,7 @@
   spine: 日子成页
   title: 日子成页照片手记
   en: Photo Note
+  # 微信小程序 scheme，浏览器打不开。模板只把 http(s)/站内路径渲染成链接，这张卡片渲染为不可点卡片。
   link: "#小程序://照片手记/ExUxH01uDt8dMam"
   kind: live
   status: "微信小程序 · 已上线"
@@ -103,7 +104,8 @@
   go: "打开牌局"
 
 - id: inspirebox
-  shelf: top
+  # 未上线作品：审核期间先不摆在首页书架上（shelf: hidden = 不进首页），上线后把 hidden 改回 top
+  shelf: hidden
   spine: 异想盒
   title: 异想盒
   en: InspireBox

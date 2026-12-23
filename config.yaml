@@ -26,9 +26,9 @@ buildFuture: true
 
 params:
   env: production
-  title: '我的博客'
+  title: 'MingXin Wang'
   author: 'MingXin Wang'  # 供主题 schema_json.html 的 BlogPosting.author 使用
-  description: '个人技术博客 - 分享技术、生活与思考'
+  description: '王铭鑫（MingXin Wang）的个人博客：写产品分析、AI 观察与独立开发复盘，也写杭州的摄影与生活。更新不固定，不写教程。'
   mainSections: ['posts']
   images: []  # 全局图片配置，设为空数组避免模板错误
   defaultTheme: light  # 强制浅色(避免 OS 暗色模式把页面变黑)
@@ -94,6 +94,10 @@ menu:
       name: 首页
       url: /
       weight: 10
+    - identifier: posts
+      name: 文章
+      url: /posts/
+      weight: 12
     - identifier: about
       name: 关于
       url: /about/
