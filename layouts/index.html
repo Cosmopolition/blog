@@ -3,8 +3,9 @@
 {{- /* —— 取最新 8 篇博客 —— */ -}}
 {{- $latestPosts := first 8 (where site.RegularPages "Section" "posts") -}}
 
-{{- /* —— 取最近 3 期 Qurious —— */ -}}
-{{- $qurIssues := first 3 (where site.RegularPages "Section" "qurious") -}}
+{{- /* —— Qurious：全部期数 + 最近 3 期 —— */ -}}
+{{- $qurAll := where site.RegularPages "Section" "qurious" -}}
+{{- $qurIssues := first 3 $qurAll -}}
 
 {{- /* —— 书架作品：data/works.yaml —— */ -}}
 {{- $works := site.Data.works -}}
@@ -26,12 +27,7 @@
       <span>野蛮其身体，文明其精神</span>
     </div>
 
-    <!-- ====== INTRO · 这站写什么 ====== -->
-    <section class="home-intro">
-      <h1 class="home-intro-title">王铭鑫的笔记本</h1>
-      {{- /* 与 config.yaml 的 params.description 同一句，改文案时两处一起改 */}}
-      <p class="home-intro-lede">写产品分析、AI 观察与独立开发复盘，也写杭州的摄影与生活。更新不固定，不写教程。</p>
-    </section>
+    <div class="home-cols">
 
     <!-- ====== POSTS · 近期笔记（首屏主体） ====== -->
     <section class="home-posts">
@@ -66,6 +62,83 @@
         {{- end }}
       </ul>
     </section>
+
+    <!-- ====== RAIL · 侧栏（作者 / 作品 / Qurious / 栏目） ====== -->
+    <aside class="home-rail" aria-label="侧栏">
+
+      <section class="rail-author">
+        <div class="rail-author-top">
+          <span class="rail-name">王铭鑫</span><span class="rail-en">MINGXIN WANG</span>
+        </div>
+        <p class="rail-role">独立开发者 · 产品 / 设计 / 代码</p>
+        <p class="rail-bio">在杭州，做 App，写产品与 AI 观察。</p>
+        <div class="rail-links">
+          <a href="/about/">关于</a>
+          <a href="/contact/">联系</a>
+          <a href="mailto:peer2peer.wang@gmail.com">Email</a>
+        </div>
+      </section>
+
+      <section class="rail-block">
+        <header class="rail-head">
+          <h3>作品</h3>
+          <a href="/resume/?lang=zh">全部 →</a>
+        </header>
+        <ul class="rail-posters">
+          {{- range $i, $id := (slice "awaken" "ask" "dream" "onperson") }}
+          {{- range where site.Data.works "id" $id }}
+          <li>
+            <a class="rail-poster p-{{ $id }}" href="{{ .link }}" target="_blank" rel="noopener" aria-label="{{ .title }}">
+              <span class="poster-num">{{ printf "%02d" (add $i 1) }}</span>
+              <span class="poster-name">{{ .spine }}</span>
+            </a>
+          </li>
+          {{- end }}
+          {{- end }}
+        </ul>
+      </section>
+
+      <section class="rail-block">
+        <header class="rail-head">
+          <h3>Qurious 周刊</h3>
+          <span>{{ printf "%02d" (len $qurAll) }} 期</span>
+        </header>
+        <ol class="rail-qlist">
+          {{- range $qurIssues }}
+          <li class="rail-q">
+            <a href="{{ .RelPermalink }}">
+              <span class="q-no">{{ .Params.issue_number }}</span>
+              <span>
+                <span class="q-title">{{ .Params.intro | default .Title }}</span>
+                <span class="q-date">{{ .Date.Format "2006.01.02" }}</span>
+              </span>
+            </a>
+          </li>
+          {{- end }}
+        </ol>
+        <a class="rail-more" href="/qurious/">全部 →</a>
+      </section>
+
+      <section class="rail-block rail-block-last">
+        <header class="rail-head">
+          <h3>栏目</h3>
+          <span>05</span>
+        </header>
+        <ul class="rail-cats">
+          {{- $cats := where (site.Taxonomies.tags.ByCount) "Term" "!=" "2026" -}}
+          {{- range first 5 $cats }}
+          <li>
+            <a href="{{ .Page.RelPermalink }}">
+              <span class="c-name">{{ .Page.Title }}</span>
+              <span class="c-dots"></span>
+              <span class="c-cnt">{{ .Count }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </section>
+
+    </aside>
 
     <!-- ====== SHELF · 作品集（第二屏） ====== -->
     <section class="home-shelf">
@@ -205,6 +278,8 @@
 
       </div>
     </section>
+
+    </div><!-- /home-cols -->
 
   </div>
 

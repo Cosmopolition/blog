@@ -1800,24 +1800,10 @@
 }
 
 /* ==========================================================
-   Home intro · 首屏一句话定位
-   ========================================================== */
-.home-intro { max-width: 860px; margin: 0 0 24px; }
-.home-intro-title {
-  font-family: var(--hm-cn-display); font-weight: 700;
-  font-size: clamp(28px, 3.4vw, 40px); line-height: 1.25; letter-spacing: .01em;
-  margin: 0 0 8px;
-}
-.home-intro-lede {
-  font-family: var(--hm-cn-serif); font-size: clamp(16px, 1.45vw, 19px);
-  color: var(--hm-ink-2); margin: 0; max-width: 36em; text-wrap: balance;
-}
-
-/* ==========================================================
    Home posts · 近期笔记列表（首屏主体）
    —— 不用 opacity:0 + 入场动画：内容默认可见，脚本不跑也读得到
    ========================================================== */
-.home-posts { max-width: 880px; margin: 0 0 clamp(64px, 10vh, 96px); }
+.home-posts { margin: 0 0 clamp(44px, 6vh, 64px); }
 .home-posts .recent-head { margin-bottom: 0; padding-bottom: 10px; }
 .home-posts .recent-head h2 { font-size: clamp(22px, 2.2vw, 28px); }
 
@@ -1855,4 +1841,117 @@
 /* ==========================================================
    Home shelf · 书架容器（第二屏）
    ========================================================== */
-.home-shelf { max-width: 880px; margin: 0; }
+.home-shelf { margin: 0; }
+
+/* ==========================================================
+   Home columns · 主列 + 右侧栏（≤1180px 收成单列）
+   ========================================================== */
+.home-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  column-gap: 48px;
+  align-items: start;
+}
+.home-cols > .home-posts,
+.home-cols > .home-shelf { grid-column: 1; }
+.home-cols > .home-rail {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-family: var(--hm-cn-sans);
+  color: var(--hm-ink);
+}
+/* 注：侧栏不吸顶——它约 780px 高，比 720 视口还高，吸顶会把底部「栏目」挡在屏外；
+   .home-scope 上的 overflow-x:hidden 也会让 sticky 失效。 */
+
+/* 作者卡：像一张夹在书里的藏书票 */
+.rail-author {
+  background: var(--hm-paper-light);
+  border: 1px solid rgba(74, 62, 44, .22);
+  border-radius: 2px;
+  padding: 20px 20px 14px;
+  margin: 0 0 30px;
+  box-shadow: 0 14px 28px -22px rgba(34, 27, 20, .6), 0 1px 0 rgba(255, 255, 255, .65) inset;
+}
+.rail-author-top { display: block; }
+.rail-name { display: block; font-family: var(--hm-cn-display); font-size: 21px; font-weight: 700; line-height: 1.15; }
+.rail-en { display: block; margin-top: 4px; font-family: var(--hm-mono); font-size: 9.5px; letter-spacing: .18em; color: var(--hm-ink-faded); }
+.rail-role { margin: 14px 0 0; font-size: 13px; color: var(--hm-ink-2); letter-spacing: .02em; }
+.rail-bio { margin: 6px 0 0; font-family: var(--hm-cn-serif); font-size: 14px; line-height: 1.7; color: var(--hm-ink-2); }
+.rail-links {
+  display: flex; gap: 16px; margin: 14px 0 0; padding-top: 12px;
+  border-top: 1px solid rgba(74, 62, 44, .14);
+  font-family: var(--hm-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--hm-ink-soft);
+}
+.rail-links a { padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color .25s, border-color .25s; }
+.rail-links a:hover { color: var(--hm-ink); border-color: var(--hm-gold); }
+
+/* 块标题：呼应作品集的 shelf-meta */
+.rail-block { margin: 0 0 30px; }
+.rail-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 10px; margin-bottom: 14px;
+  border-bottom: 1px solid rgba(74, 62, 44, .2);
+}
+.rail-head h3 { margin: 0; font-family: var(--hm-cn-serif); font-size: 15px; font-weight: 600; font-style: italic; letter-spacing: .02em; }
+.rail-head a, .rail-head > span { font-family: var(--hm-mono); font-size: 10px; letter-spacing: .1em; color: var(--hm-ink-faded); }
+.rail-head a:hover { color: var(--hm-ink); }
+
+/* 作品：迷你海报片（配色取自 resume 的作品海报） */
+.rail-posters { list-style: none; margin: 0; padding: 4px 2px 2px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.rail-poster {
+  position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 2px;
+  border: 1px solid rgba(34, 27, 20, .22);
+  box-shadow: 0 8px 16px -10px rgba(34, 27, 20, .55);
+  transition: transform .3s var(--hm-ease-out), box-shadow .3s var(--hm-ease-out);
+}
+.rail-poster:hover { transform: translateY(-4px) rotate(0deg) !important; box-shadow: 0 14px 22px -12px rgba(34, 27, 20, .6); }
+.poster-name {
+  position: absolute; left: 7px; bottom: 8px;
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--hm-cn-display); font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1;
+}
+.poster-num { position: absolute; top: 6px; right: 7px; font-family: var(--hm-mono); font-size: 9px; letter-spacing: .06em; opacity: .75; }
+.p-awaken   { background: #d4dfa9; color: #1f2a12; transform: rotate(-2deg); }
+.p-ask      { background: #ed522f; color: #fff4e6; transform: rotate(1.6deg); }
+.p-dream    { background: #272d40; color: #e9e3cf; transform: rotate(-1.2deg); }
+.p-onperson { background: #e3b04b; color: #2a1f0a; transform: rotate(2deg); }
+
+/* Qurious：期号 + 标题 + 日期 */
+.rail-qlist { list-style: none; margin: 0; padding: 0; }
+.rail-q { border-bottom: 1px solid rgba(74, 62, 44, .12); }
+.rail-q:last-child { border-bottom: 0; }
+.rail-q a { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 10px 0; }
+.rail-q .q-no { font-family: var(--hm-mono); font-size: 10px; letter-spacing: .08em; color: var(--hm-gold-deep); padding-top: 3px; }
+.rail-q .q-title { display: block; font-family: var(--hm-cn-serif); font-size: 14px; line-height: 1.55; color: var(--hm-ink); transition: color .25s; }
+.rail-q .q-date { display: block; margin-top: 4px; font-family: var(--hm-mono); font-size: 10px; letter-spacing: .06em; color: var(--hm-ink-faded); }
+.rail-q a:hover .q-title { color: var(--hm-qur); }
+.rail-more { display: inline-block; margin-top: 8px; font-family: var(--hm-mono); font-size: 10px; letter-spacing: .1em; color: var(--hm-ink-soft); }
+.rail-more:hover { color: var(--hm-ink); }
+
+/* 栏目：目录式点线 */
+.rail-cats { list-style: none; margin: 0; padding: 0; }
+.rail-cats li { border-bottom: 1px solid rgba(74, 62, 44, .12); }
+.rail-cats li:last-child { border-bottom: 0; }
+.rail-cats a { display: flex; align-items: baseline; padding: 9px 0; }
+.rail-cats .c-name { font-family: var(--hm-cn-serif); font-size: 14px; transition: color .25s; }
+.rail-cats .c-dots { flex: 1; margin: 0 8px 5px; border-bottom: 1px dotted rgba(74, 62, 44, .38); }
+.rail-cats .c-cnt { font-family: var(--hm-mono); font-size: 11px; color: var(--hm-ink-faded); }
+.rail-cats a:hover .c-name { color: var(--hm-accent); }
+
+/* 平板及以下：单列；侧栏落到文章列表之后、书架之前 */
+@media (max-width: 1180px) {
+  .home-cols { grid-template-columns: minmax(0, 1fr); }
+  .home-cols > .home-rail { grid-column: auto; grid-row: auto; margin-top: 4px; }
+}
+/* 手机：收纳侧栏间距，作品仍是四片一行 */
+@media (max-width: 640px) {
+  .home-rail { padding-top: 22px; border-top: 1px solid rgba(74, 62, 44, .18); }
+  .rail-author { padding: 16px 16px 12px; margin-bottom: 26px; }
+  .rail-block { margin-bottom: 26px; }
+  .rail-bio { font-size: 13.5px; }
+  .rail-posters { gap: 8px; }
+  .poster-name { font-size: 13px; }
+  .rail-cats a { padding: 11px 0; }
+}
