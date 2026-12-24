@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
+<title>Lighthouse</title>
+<meta name="theme-color" content="#081226">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;height:100%;background:#050b18;overflow:hidden}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#f4ead4;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;width:100%;height:100%}
+  .stage{position:relative;overflow:hidden;background:#081226;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+
+  .hud{position:absolute;inset:0;pointer-events:none}
+  .hud button{pointer-events:auto;font:inherit}
+
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0}
+  .brand{display:flex;align-items:center;gap:8px;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;letter-spacing:.02em;color:#f6edd8;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .brand i{width:9px;height:9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.22),0 0 10px rgba(255,211,107,.8);flex:none}
+  .tr{display:flex;align-items:center;gap:8px}
+
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 11px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(8,18,36,.55);color:#f3e8ce;
+    font-size:12px;font-weight:650;letter-spacing:.02em;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .chip svg{width:13px;height:13px;flex:none}
+  .streak{color:#ffd9a0;border-color:rgba(255,190,110,.4)}
+  .best{color:#ffe3a6;border-color:rgba(255,220,140,.4)}
+  .iconbtn{
+    width:36px;height:36px;padding:0;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.18);background:rgba(8,18,36,.55);color:#f0e6d0;cursor:pointer;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .iconbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn .muted-line{display:none}
+  .iconbtn.muted .wave{display:none}
+  .iconbtn.muted .muted-line{display:block}
+  .iconbtn.muted{color:rgba(240,230,208,.45)}
+
+  .modes{position:absolute;top:50px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;border-radius:999px;
+    background:rgba(8,18,36,.55);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  .mode{
+    min-height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;
+    color:rgba(244,236,216,.75);font-size:12.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
+  }
+  .mode.on{background:#ffd36b;color:#15203a;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+
+  .hint{
+    position:absolute;left:50%;top:98px;transform:translateX(-50%);
+    max-width:calc(100% - 28px);padding:7px 14px;border-radius:16px;pointer-events:none;text-align:center;
+    background:rgba(6,14,28,.78);color:#f4ead4;font-size:12px;line-height:1.35;letter-spacing:.02em;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  .bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 14px}
+  .prog{font-size:12px;font-weight:650;letter-spacing:.03em;color:rgba(244,234,212,.9);text-shadow:0 1px 8px rgba(0,0,0,.6);white-space:nowrap}
+  .br{display:flex;align-items:center;gap:8px}
+  .textbtn{
+    min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,235,200,.24);
+    background:rgba(6,14,28,.6);color:#f6ead4;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;
+  }
+  .textbtn:active{transform:translateY(1px)}
+  .langbtn{min-width:38px;padding:0 8px;font-weight:750}
+
+  .card{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(4,10,22,.62);pointer-events:auto;opacity:0;transition:opacity .25s ease;
+  }
+  .card[hidden]{display:none}
+  .card.show{opacity:1}
+  .card-in{
+    width:100%;max-width:332px;border-radius:16px;padding:20px 20px 14px;
+    background:linear-gradient(180deg,#f9efdb,#efdfc2);color:#2e2116;
+    box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(80,50,20,.22);
+    transform:translateY(12px) rotate(-.7deg);transition:transform .32s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .card.show .card-in{transform:translateY(0) rotate(-.7deg)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;min-height:28px;gap:8px}
+  .card-kicker{font-size:11px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#96603a;white-space:nowrap}
+  .stamp{
+    font-family:Georgia,serif;font-weight:700;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:#b03a26;border:2px solid #b03a26;border-radius:6px;padding:3px 8px;transform:rotate(7deg);opacity:.9;white-space:nowrap;
+  }
+  .card-title{font-family:Georgia,"Times New Roman",serif;font-size:29px;line-height:1.08;font-weight:700;margin:8px 0 6px;color:#2a1c11;letter-spacing:-.01em}
+  .card-sub{font-size:13px;color:#6b5641}
+  .shareline{
+    margin:14px 0 0;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:650;color:#3a2a1b;
+    background:rgba(70,45,20,.08);border:1px dashed rgba(90,60,30,.38);word-break:break-word;
+  }
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;min-height:44px;padding:0 10px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;border:1px solid transparent}
+  .btn.ghost{background:transparent;border-color:rgba(70,45,20,.36);color:#4a3524}
+  .btn.solid{background:#3c2818;color:#f7ead2}
+  .btn:active{transform:translateY(1px)}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;min-height:24px;font-size:12px;color:#8a6f52}
+  .linkbtn{background:none;border:0;padding:6px 2px;color:#7a5c3e;font:inherit;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  .embedded .topbar{padding-right:58px}
+  @media (max-width:360px){
+    .card-title{font-size:25px}
+    .bottom{padding:0 10px 12px}
+    .textbtn{padding:0 9px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card,.card-in{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="A night harbor with a lighthouse on the left. Boats drift by from the right: tap the boats whose bow lantern is lit, and let the fog boats pass." data-i18n-aria="canvas"></canvas>
+
+    <div class="hud">
+      <div class="topbar">
+        <div class="brand"><i></i><span data-i18n="brand">Lighthouse</span></div>
+        <div class="tr">
+          <span class="chip streak" id="streakPill" hidden title="Day streak" data-i18n-title="streakTitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.6c.6 3-1.1 4.4-2.4 6C8.7 10.4 8 11.8 8 13.5a4 4 0 0 0 8 0c0-1.3-.5-2.5-1.3-3.4-.2 1.2-.8 2-1.6 2.5.5-2.9-.1-6.4-.5-10z" fill="#D98A4B"/></svg>
+            <span id="streakN">0</span>
+          </span>
+          <span class="chip best" id="bestPill" hidden title="Best clean run" data-i18n-title="bestTitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="#F5C25B"/></svg>
+            <span id="bestN">0</span>
+          </span>
+          <button class="iconbtn" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/>
+              <path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>
+              <path class="muted-line" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modes" role="group" aria-label="Mode" data-i18n-aria="modeAria">
+        <button class="mode on" id="modeDaily" type="button" aria-pressed="true">Daily #1</button>
+        <button class="mode" id="modePractice" type="button" aria-pressed="false">Practice</button>
+      </div>
+
+      <div class="hint" id="hint">Tap a lit boat · let fog boats pass</div>
+
+      <div class="bottom">
+        <div class="prog" id="prog">Boat 1 of 20</div>
+        <div class="br">
+          <button class="textbtn langbtn" id="langBtn" type="button" aria-label="Switch to Chinese"><span id="langLabel">中</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card" hidden>
+      <div class="card-in" id="cardIn" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+        <div class="card-top">
+          <div class="card-kicker" id="cardKicker">Daily #1</div>
+          <div class="stamp" id="stamp">Keeper</div>
+        </div>
+        <div class="card-title" id="cardTitle">A clean watch</div>
+        <div class="card-sub" id="cardSub">20 boats · 0 slips · 0 missed</div>
+        <div class="shareline" id="shareLine">Lighthouse #1 · 20 boats · 0 slips</div>
+        <div class="card-actions">
+          <button class="btn ghost" id="copyBtn" type="button">Copy result</button>
+          <button class="btn solid" id="againBtn" type="button">Practice →</button>
+        </div>
+        <div class="card-foot">
+          <span id="cardFoot"></span>
+          <button class="linkbtn" id="closeBtn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sr" id="live" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+if (window.parent !== window) document.documentElement.classList.add('embedded');
+let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+
+/* ── Strings (en / zh) ─────────────────────────────────────────────── */
+const STR = {
+  en: {
+    title: 'Lighthouse', brand: 'Lighthouse',
+    canvas: 'A night harbor with a lighthouse on the left. Boats drift by from the right: tap the boats whose bow lantern is lit, and let the fog boats pass.',
+    modeAria: 'Mode', daily: 'Daily', practice: 'Practice',
+    hintBase: 'Tap a lit boat · let fog boats pass',
+    hintLit: 'Lamp lit — safe passage',
+    hintSlip: 'That was a fog boat — let it pass',
+    hintMissed: 'Missed one — it will circle back',
+    hintLevel: 'Level up — more fog boats',
+    hintDone: 'All twenty are in',
+    streakTitle: 'Day streak', bestTitle: 'Best clean run',
+    soundOn: 'Mute sound', soundOff: 'Unmute sound',
+    langAria: 'Switch to Chinese',
+    copy: 'Copy result', copied: 'Copied ✓', close: 'Close', again: 'Practice →',
+    stampPerfect: 'Keeper', stampSteady: 'Steady',
+    titlePerfect: 'A clean watch',
+    titleNoSlip: 'Not a slip all night',
+    titleCleared: 'Harbor cleared'
+  },
+  zh: {
+    title: '守灯人', brand: '守灯人',
+    canvas: '夜晚的港口，左边是一座灯塔，小船从右边一艘艘漂过。船头亮着灯的船点一下放行，拖着雾的船别碰，让它漂过去。',
+    modeAria: '模式', daily: '每日', practice: '练习',
+    hintBase: '亮灯的船点一下 · 起雾的船别碰',
+    hintLit: '灯塔亮了——放行',
+    hintSlip: '那是雾船——让它过去',
+    hintMissed: '错过一艘——它会绕回来',
+    hintLevel: '升级了——雾船更多',
+    hintDone: '二十艘都进港了',
+    streakTitle: '连续天数', bestTitle: '最长零失误',
+    soundOn: '关闭声音', soundOff: '打开声音',
+    langAria: '切换到英文',
+    copy: '复制结果', copied: '已复制 ✓', close: '关闭', again: '练习 →',
+    stampPerfect: '守灯人', stampSteady: '稳稳的',
+    titlePerfect: '干净的一夜',
+    titleNoSlip: '一整夜没点错',
+    titleCleared: '港口都清空了'
+  }
+};
+
+/* ── Constants ─────────────────────────────────────────────────────── */
+const W = 540, H = 960;
+const LANE_Y = 742;
+const DAILY_N = 20;
+const DAY0 = Date.UTC(2026, 11, 24);        /* launch day = Lighthouse #1 */
+const DAY_MS = 86400000;
+const STORE_KEY = 'lighthouse_v1';
+const HORIZON = 590;
+const LAMP_X = 120, LAMP_Y = 306;
+const FX_COLORS = ['#FFD36B', '#FFE7B8', '#F2A54A', '#FFF4D9', '#9CC7E8'];
+const REDUCE = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+/* ── Small helpers ─────────────────────────────────────────────────── */
+const pad2 = n => (n < 10 ? '0' : '') + n;
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function parseYMD(s) { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function dayShift(s, delta) {
+  const d = parseYMD(s); d.setDate(d.getDate() + delta);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function dayNumFor(s) {
+  const d = parseYMD(s);
+  const utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(1, Math.round((utc - DAY0) / DAY_MS) + 1);
+}
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function countdownText() {
+  const now = new Date();
+  const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0).getTime();
+  const left = Math.max(0, Math.floor((mid - now.getTime()) / 1000));
+  return pad2(Math.floor(left / 3600)) + ':' + pad2(Math.floor((left % 3600) / 60)) + ':' + pad2(left % 60);
+}
+function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* Daily: 20 boats, 4–5 fog boats, first boat always lit, no two fog boats in a row. */
+function buildDaily(dateStr) {
+  const rnd = mulberry32(hashStr('lighthouse:' + dateStr));
+  const fogN = 4 + (rnd() < 0.5 ? 0 : 1);
+  const fogPos = [];
+  let guard = 0;
+  while (fogPos.length < fogN && guard++ < 600) {
+    const p = 1 + Math.floor(rnd() * (DAILY_N - 1));
+    if (fogPos.indexOf(p) >= 0) continue;
+    if (fogPos.some(q => Math.abs(q - p) <= 1)) continue;
+    fogPos.push(p);
+  }
+  const arr = [];
+  for (let i = 0; i < DAILY_N; i++) arr.push(fogPos.indexOf(i) < 0);
+  return arr;
+}
+
+/* ── Persistence ───────────────────────────────────────────────────── */
+let store = { days: {}, best: 0, sound: true };
+function loadStore() {
+  const out = { days: {}, best: 0, sound: true };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        if (p.days && typeof p.days === 'object') out.days = p.days;
+        if (typeof p.best === 'number' && p.best > 0) out.best = Math.floor(p.best);
+        if (p.sound === false) out.sound = false;
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ days: store.days, best: store.best, sound: store.sound })); } catch (e) {}
+}
+function hasDay(d) { return Object.prototype.hasOwnProperty.call(store.days, d); }
+function streakCount() {
+  let d = todayStr();
+  if (!hasDay(d)) d = dayShift(d, -1);
+  let n = 0;
+  while (hasDay(d) && n < 9999) { n++; d = dayShift(d, -1); }
+  return n;
+}
+
+/* ── Audio (all synthesised, no files) ─────────────────────────────── */
+let AC = null, master = null, ambientStarted = false;
+function ensureAudio() {
+  if (!store.sound) return null;
+  try {
+    if (!AC) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      AC = new Ctx();
+      master = AC.createGain();
+      master.gain.value = 0.5;
+      master.connect(AC.destination);
+      startAmbient();
+    }
+    if (AC.state === 'suspended') AC.resume();
+    if (master) master.gain.value = 0.5;
+    return AC;
+  } catch (e) { return null; }
+}
+function startAmbient() {
+  if (ambientStarted || !AC) return;
+  ambientStarted = true;
+  try {
+    const len = Math.floor(AC.sampleRate * 3);
+    const buf = AC.createBuffer(1, len, AC.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      d[i] = last * 3.0;
+    }
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 360; lp.Q.value = 0.4;
+    const g = AC.createGain(); g.gain.value = 0.045;
+    src.connect(lp); lp.connect(g); g.connect(master); src.start();
+  } catch (e) {}
+}
+function tone(freq, dur, opt) {
+  opt = opt || {};
+  const ac = ensureAudio(); if (!ac) return;
+  try {
+    const t = ac.currentTime + (opt.when || 0);
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = opt.type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + dur);
+    const vol = opt.gain == null ? 0.2 : opt.gain;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.04);
+  } catch (e) {}
+}
+function sClick() { tone(660, 0.05, { type: 'square', gain: 0.05 }); }
+function sBell() {
+  tone(784, 0.5, { type: 'triangle', gain: 0.2 });
+  tone(1174.7, 0.45, { gain: 0.11, when: 0.05 });
+  tone(1568, 0.35, { gain: 0.05, when: 0.1 });
+}
+function sSlip() { tone(155, 0.28, { to: 95, gain: 0.26 }); }
+function sMiss() { tone(330, 0.3, { to: 247, type: 'triangle', gain: 0.13 }); }
+function sResolve() { tone(392, 0.16, { type: 'triangle', gain: 0.08 }); tone(523, 0.14, { gain: 0.05, when: 0.06 }); }
+function sLevel() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, { type: 'triangle', gain: 0.12, when: i * 0.09 }));
+}
+function sFinale() {
+  [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.95, { type: 'triangle', gain: 0.13, when: i * 0.07 }));
+  tone(1046.5, 1.2, { gain: 0.09, when: 0.3 });
+  tone(1318.5, 1.1, { gain: 0.05, when: 0.36 });
+}
+
+/* ── Canvas ────────────────────────────────────────────────────────── */
+const wrap = document.querySelector('.wrap');
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = W * DPR;
+canvas.height = H * DPR;
+function fit() {
+  const r = wrap.getBoundingClientRect();
+  const s = Math.min(r.width / W, r.height / H);
+  stage.style.width = Math.floor(W * s) + 'px';
+  stage.style.height = Math.floor(H * s) + 'px';
+}
+
+const STARS = [];
+
+function buildBg() {
+  const bg = document.createElement('canvas');
+  bg.width = W * DPR; bg.height = H * DPR;
+  const g = bg.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  /* sky */
+  const sky = g.createLinearGradient(0, 0, 0, HORIZON);
+  sky.addColorStop(0, '#050b18'); sky.addColorStop(0.5, '#0b1c38');
+  sky.addColorStop(0.86, '#193656'); sky.addColorStop(1, '#254a6b');
+  g.fillStyle = sky; g.fillRect(0, 0, W, HORIZON);
+
+  /* stars (deterministic) */
+  let sd = 7;
+  const sr = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  for (let i = 0; i < 150; i++) {
+    const x = sr() * W, y = sr() * 500, r = 0.5 + sr() * 1.3, a = 0.25 + sr() * 0.65;
+    if (i < 30) STARS.push({ x: x, y: y, r: r, a: a, ph: sr() * 6.28 });
+    g.fillStyle = 'rgba(230,240,255,' + a.toFixed(2) + ')';
+    g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+  }
+
+  /* moon */
+  const mx = 428, my = 128;
+  const halo = g.createRadialGradient(mx, my, 20, mx, my, 132);
+  halo.addColorStop(0, 'rgba(244,236,214,.22)'); halo.addColorStop(0.4, 'rgba(228,222,200,.08)'); halo.addColorStop(1, 'rgba(228,222,200,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(mx, my, 132, 0, 6.283); g.fill();
+  g.fillStyle = '#f3ebd6'; g.beginPath(); g.arc(mx, my, 38, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(176,166,146,.28)';
+  g.beginPath(); g.arc(mx - 11, my - 8, 7, 0, 6.283); g.fill();
+  g.beginPath(); g.arc(mx + 12, my + 10, 5, 0, 6.283); g.fill();
+  g.beginPath(); g.arc(mx - 2, my + 18, 3.6, 0, 6.283); g.fill();
+
+  /* distant headland */
+  g.fillStyle = '#0a1930';
+  g.beginPath();
+  g.moveTo(300, HORIZON); g.lineTo(340, HORIZON - 16); g.lineTo(382, HORIZON - 9);
+  g.lineTo(420, HORIZON - 20); g.lineTo(470, HORIZON - 11); g.lineTo(505, HORIZON - 24);
+  g.lineTo(540, HORIZON - 15); g.lineTo(540, HORIZON); g.closePath(); g.fill();
+
+  /* sea */
+  const sea = g.createLinearGradient(0, HORIZON, 0, H);
+  sea.addColorStop(0, '#1b4162'); sea.addColorStop(0.22, '#123049');
+  sea.addColorStop(0.6, '#0a2136'); sea.addColorStop(1, '#05111f');
+  g.fillStyle = sea; g.fillRect(0, HORIZON, W, H - HORIZON);
+  g.fillStyle = 'rgba(160,200,225,.16)'; g.fillRect(0, HORIZON - 1, W, 2);
+  const refl = g.createLinearGradient(0, HORIZON, 0, HORIZON + 180);
+  refl.addColorStop(0, 'rgba(230,225,200,.16)'); refl.addColorStop(1, 'rgba(230,225,200,0)');
+  g.fillStyle = refl; g.fillRect(mx - 46, HORIZON, 92, 180);
+
+  /* rocky island */
+  g.fillStyle = '#0d1a2c';
+  g.beginPath();
+  g.moveTo(-20, 700); g.lineTo(14, 664); g.lineTo(48, 648); g.lineTo(86, 636);
+  g.lineTo(150, 640); g.lineTo(196, 650); g.lineTo(232, 668); g.lineTo(252, 702);
+  g.lineTo(222, 722); g.lineTo(176, 712); g.lineTo(132, 734); g.lineTo(84, 716);
+  g.lineTo(40, 734); g.lineTo(-20, 720); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(120,150,180,.16)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(14, 664); g.lineTo(48, 648); g.lineTo(86, 638); g.stroke();
+  g.beginPath(); g.moveTo(196, 652); g.lineTo(230, 668); g.lineTo(250, 700); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.035)';
+  g.beginPath(); g.ellipse(110, 690, 90, 26, 0, 0, 6.283); g.fill();
+
+  /* lighthouse tower */
+  const bx = LAMP_X, baseY = 652, topY = 338, hwB = 33, hwT = 24;
+  const body = g.createLinearGradient(bx - hwB, 0, bx + hwB, 0);
+  body.addColorStop(0, '#a9a394'); body.addColorStop(0.32, '#efe9db');
+  body.addColorStop(0.62, '#ddd6c6'); body.addColorStop(1, '#8f897a');
+  g.save();
+  g.beginPath();
+  g.moveTo(bx - hwB, baseY); g.lineTo(bx - hwT, topY); g.lineTo(bx + hwT, topY); g.lineTo(bx + hwB, baseY);
+  g.closePath(); g.fillStyle = body; g.fill(); g.clip();
+  g.fillStyle = '#b5453c';
+  [[352, 398], [486, 532], [610, 652]].forEach(bd => g.fillRect(bx - 46, bd[0], 92, bd[1] - bd[0]));
+  /* cylindrical light shade on the bands */
+  const shade = g.createLinearGradient(bx - hwB, 0, bx + hwB, 0);
+  shade.addColorStop(0, 'rgba(255,255,255,.10)'); shade.addColorStop(0.4, 'rgba(255,255,255,0)'); shade.addColorStop(1, 'rgba(0,0,0,.22)');
+  g.fillStyle = shade; g.fillRect(bx - 46, topY, 92, baseY - topY);
+  g.restore();
+
+  /* door + windows */
+  g.fillStyle = '#231d2b';
+  g.beginPath();
+  g.moveTo(bx - 10, baseY); g.lineTo(bx - 10, baseY - 28); g.quadraticCurveTo(bx, baseY - 42, bx + 10, baseY - 28);
+  g.lineTo(bx + 10, baseY); g.closePath(); g.fill();
+  g.fillStyle = '#22344f';
+  [[442, 16], [560, 16]].forEach(wd => {
+    g.beginPath(); g.roundRect(bx - 4.5, wd[0], 9, wd[1] + 2, 4); g.fill();
+    g.strokeStyle = 'rgba(40,30,20,.45)'; g.lineWidth = 1.2; g.stroke();
+  });
+
+  /* gallery + railing */
+  g.fillStyle = '#1d2c44'; g.fillRect(bx - 44, topY - 12, 88, 12);
+  g.strokeStyle = '#24354f'; g.lineWidth = 2;
+  for (let rx = bx - 40; rx <= bx + 40; rx += 10) { g.beginPath(); g.moveTo(rx, topY - 12); g.lineTo(rx, topY - 26); g.stroke(); }
+  g.beginPath(); g.moveTo(bx - 42, topY - 26); g.lineTo(bx + 42, topY - 26); g.stroke();
+
+  /* lamp room frame + glass */
+  g.fillStyle = '#16243a'; g.fillRect(bx - 21, topY - 54, 42, 42);
+  g.fillStyle = '#2c405c'; g.fillRect(bx - 17, topY - 50, 34, 36);
+  g.strokeStyle = '#16243a'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(bx, topY - 50); g.lineTo(bx, topY - 14); g.stroke();
+  g.beginPath(); g.moveTo(bx - 17, topY - 32); g.lineTo(bx + 17, topY - 32); g.stroke();
+
+  /* roof dome + finial */
+  g.fillStyle = '#8f342f';
+  g.beginPath();
+  g.moveTo(bx - 25, topY - 54); g.quadraticCurveTo(bx - 18, topY - 86, bx, topY - 92);
+  g.quadraticCurveTo(bx + 18, topY - 86, bx + 25, topY - 54); g.closePath(); g.fill();
+  g.strokeStyle = '#1d2c44'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(bx, topY - 92); g.lineTo(bx, topY - 106); g.stroke();
+  g.fillStyle = '#1d2c44'; g.beginPath(); g.arc(bx, topY - 108, 3.5, 0, 6.283); g.fill();
+
+  /* keeper's house */
+  g.fillStyle = '#1d2a40'; g.fillRect(160, 614, 58, 38);
+  g.fillStyle = '#7c3430'; g.beginPath(); g.moveTo(152, 616); g.lineTo(189, 588); g.lineTo(226, 616); g.closePath(); g.fill();
+  const wg = g.createRadialGradient(189, 632, 2, 189, 632, 36);
+  wg.addColorStop(0, 'rgba(255,213,135,.5)'); wg.addColorStop(1, 'rgba(255,213,135,0)');
+  g.fillStyle = wg; g.beginPath(); g.arc(189, 632, 36, 0, 6.283); g.fill();
+  g.fillStyle = '#ffd587'; g.fillRect(181, 624, 16, 16);
+  g.strokeStyle = '#7c5a2c'; g.lineWidth = 1.5; g.strokeRect(181, 624, 16, 16);
+  g.beginPath(); g.moveTo(189, 624); g.lineTo(189, 640); g.moveTo(181, 632); g.lineTo(197, 632); g.stroke();
+
+  /* depth shading at the bottom */
+  const fg = g.createLinearGradient(0, 800, 0, H);
+  fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.38)');
+  g.fillStyle = fg; g.fillRect(0, 800, W, H - 800);
+
+  return bg;
+}
+
+/* ── Game state ────────────────────────────────────────────────────── */
+const state = {
+  mode: 'daily', phase: 'gap',       /* gap | sailing | done */
+  dateStr: '', dayNum: 1, gen: 0,
+  queue: [], resolved: 0, slips: 0, missed: 0,
+  clean: 0, level: 1, crossSec: 3.4,
+  boat: null, nextAt: 0, startTs: 0,
+  lampFlash: 0, lampDim: 0,
+  hintKey: 'hintBase', adSent: false,
+  lastCard: null, lastFog: false
+};
+
+function practiceParams(level) {
+  return {
+    fogProb: Math.min(0.45, 0.18 + 0.06 * (level - 1)),
+    crossSec: Math.max(2.3, 3.5 - 0.2 * (level - 1))
+  };
+}
+function rollPracticeGo() {
+  if (state.resolved === 0) { state.lastFog = false; return true; }
+  const p = practiceParams(state.level).fogProb;
+  let go = !(Math.random() < p);
+  if (!go && state.lastFog) go = true;
+  state.lastFog = !go;
+  return go;
+}
+
+/* ── DOM refs ──────────────────────────────────────────────────────── */
+const elStreakPill = document.getElementById('streakPill');
+const elStreakN = document.getElementById('streakN');
+const elBestPill = document.getElementById('bestPill');
+const elBestN = document.getElementById('bestN');
+const soundBtn = document.getElementById('soundBtn');
+const modeDaily = document.getElementById('modeDaily');
+const modePractice = document.getElementById('modePractice');
+const elHint = document.getElementById('hint');
+const elProg = document.getElementById('prog');
+const langBtn = document.getElementById('langBtn');
+const langLabel = document.getElementById('langLabel');
+const elCard = document.getElementById('card');
+const elCardIn = document.getElementById('cardIn');
+const elCardKicker = document.getElementById('cardKicker');
+const elStamp = document.getElementById('stamp');
+const elCardTitle = document.getElementById('cardTitle');
+const elCardSub = document.getElementById('cardSub');
+const elShareLine = document.getElementById('shareLine');
+const elCopyBtn = document.getElementById('copyBtn');
+const elAgainBtn = document.getElementById('againBtn');
+const elCardFoot = document.getElementById('cardFoot');
+const elCloseBtn = document.getElementById('closeBtn');
+const elLive = document.getElementById('live');
+
+/* ── Hint / announcements ──────────────────────────────────────────── */
+let hintTok = 0;
+function setHint(key) {
+  state.hintKey = key;
+  elHint.textContent = STR[LANG][key];
+}
+function flashHint(key, ms) {
+  setHint(key);
+  const tok = ++hintTok;
+  window.setTimeout(function () {
+    if (tok !== hintTok) return;
+    setHint(state.phase === 'done' ? 'hintDone' : 'hintBase');
+  }, ms || 1500);
+}
+function announce(msg) {
+  elLive.textContent = '';
+  window.setTimeout(function () { elLive.textContent = msg; }, 20);
+}
+
+/* ── HUD ───────────────────────────────────────────────────────────── */
+function paintTabs() {
+  const daily = state.mode === 'daily';
+  modeDaily.classList.toggle('on', daily);
+  modePractice.classList.toggle('on', !daily);
+  modeDaily.setAttribute('aria-pressed', daily ? 'true' : 'false');
+  modePractice.setAttribute('aria-pressed', daily ? 'false' : 'true');
+}
+function updateHud() {
+  modeDaily.textContent = STR[LANG].daily + ' #' + state.dayNum;
+  modePractice.textContent = STR[LANG].practice;
+  if (state.mode === 'daily') {
+    const n = Math.min(state.resolved + (state.phase === 'done' ? 0 : 1), DAILY_N);
+    elProg.textContent = LANG === 'zh' ? ('第 ' + n + ' / ' + DAILY_N + ' 艘') : ('Boat ' + n + ' of ' + DAILY_N);
+  } else {
+    elProg.textContent = LANG === 'zh'
+      ? ('第 ' + (state.resolved + 1) + ' 艘 · 第 ' + state.level + ' 级')
+      : ('Boat ' + (state.resolved + 1) + ' · Level ' + state.level);
+  }
+}
+function updatePills() {
+  if (state.mode === 'daily') {
+    const n = streakCount();
+    elStreakPill.hidden = !(n > 0);
+    if (n > 0) {
+      elStreakN.textContent = String(n);
+      elStreakPill.setAttribute('aria-label', LANG === 'zh' ? ('连续 ' + n + ' 天') : (n + '-day streak'));
+    }
+    elBestPill.hidden = true;
+  } else {
+    elStreakPill.hidden = true;
+    const b = store.best;
+    elBestPill.hidden = !(b > 0);
+    if (b > 0) {
+      elBestN.textContent = String(b);
+      elBestPill.setAttribute('aria-label', LANG === 'zh' ? ('最长零失误 ' + b + ' 艘') : ('Best clean run: ' + b + ' boats'));
+    }
+  }
+}
+function paintSound() {
+  soundBtn.classList.toggle('muted', !store.sound);
+  soundBtn.setAttribute('aria-pressed', store.sound ? 'true' : 'false');
+  soundBtn.setAttribute('aria-label', store.sound ? STR[LANG].soundOn : STR[LANG].soundOff);
+}
+
+/* ── Result card ───────────────────────────────────────────────────── */
+function slipsWord(n) { return n === 1 ? 'slip' : 'slips'; }
+function paintCardFoot() {
+  const c = state.lastCard; if (!c) return;
+  const streak = streakCount();
+  elCardFoot.textContent = LANG === 'zh'
+    ? ('连续 ' + streak + ' 天 · 下一轮每日还有 ' + countdownText())
+    : ('Day streak ' + streak + ' · Next daily in ' + countdownText());
+}
+function paintCard() {
+  const c = state.lastCard; if (!c) return;
+  elCardKicker.textContent = STR[LANG].daily + ' #' + c.dayNum;
+  const perfect = c.slips === 0 && c.missed === 0;
+  elStamp.textContent = perfect ? STR[LANG].stampPerfect : STR[LANG].stampSteady;
+  elCardTitle.textContent = perfect ? STR[LANG].titlePerfect : (c.slips === 0 ? STR[LANG].titleNoSlip : STR[LANG].titleCleared);
+  elCardSub.textContent = LANG === 'zh'
+    ? (c.boats + ' 艘船 · 点错 ' + c.slips + ' 次 · 错过 ' + c.missed + ' 艘')
+    : (c.boats + ' boats · ' + c.slips + ' ' + slipsWord(c.slips) + ' · ' + c.missed + ' missed');
+  elShareLine.textContent = 'Lighthouse #' + c.dayNum + ' \u00B7 ' + c.boats + ' boats \u00B7 ' + c.slips + ' ' + slipsWord(c.slips);
+  elCopyBtn.textContent = STR[LANG].copy;
+  elAgainBtn.textContent = STR[LANG].again;
+  elCloseBtn.textContent = STR[LANG].close;
+  paintCardFoot();
+}
+function showCard() {
+  paintCard();
+  elCard.hidden = false;
+  requestAnimationFrame(function () { elCard.classList.add('show'); });
+}
+function hideCard() {
+  elCard.classList.remove('show');
+  elCard.hidden = true;
+}
+function copyShare() {
+  const txt = elShareLine.textContent;
+  const ok = () => {
+    elCopyBtn.textContent = STR[LANG].copied;
+    sClick();
+    window.setTimeout(function () { if (!elCard.hidden) elCopyBtn.textContent = STR[LANG].copy; }, 1600);
+  };
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); ok();
+    } catch (e) {}
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback);
+  else fallback();
+}
+
+/* ── Flow ──────────────────────────────────────────────────────────── */
+function enterMode(mode) {
+  state.gen++;
+  state.mode = mode;
+  state.dateStr = todayStr();
+  state.dayNum = dayNumFor(state.dateStr);
+  state.resolved = 0; state.slips = 0; state.missed = 0;
+  state.clean = 0; state.level = 1; state.lastFog = false;
+  state.boat = null;
+  state.phase = 'gap';
+  state.nextAt = performance.now() + 800;
+  state.startTs = performance.now();
+  state.lastCard = null;
+  state.lampFlash = 0; state.lampDim = 0;
+  hintTok++;
+  setHint('hintBase');
+  if (mode === 'daily') {
+    state.queue = buildDaily(state.dateStr);
+    state.crossSec = 3.4;
+  } else {
+    state.queue = [];
+    state.crossSec = practiceParams(1).crossSec;
+  }
+  hideCard();
+  parts.length = 0;
+  paintTabs(); updateHud(); updatePills();
+}
+function setMode(mode) {
+  if (mode === state.mode) return;
+  ensureAudio(); sClick();
+  enterMode(mode);
+}
+function spawnBoat() {
+  const go = state.mode === 'daily' ? (state.queue[state.resolved] !== false) : rollPracticeGo();
+  state.boat = { go: !!go, x: W + 84, phase: 'sail', seed: Math.random() * 10 };
+  state.phase = 'sailing';
+}
+function signal() {
+  if (state.phase !== 'sailing' || !state.boat || state.boat.phase !== 'sail') return;
+  const b = state.boat;
+  ensureAudio();
+  if (b.go) {
+    b.phase = 'signaled';
+    state.lampFlash = 1;
+    sBell(); vibrate(8);
+    spawnBurst(b.x, LANE_Y - 46, 14, FX_COLORS, 1.15);
+    flashHint('hintLit', 1000);
+    announce(LANG === 'zh' ? '灯塔亮了，小船进港。' : 'Lamp lit — the boat is through.');
+  } else {
+    state.lampDim = 1;
+    state.slips++;
+    state.clean = 0;
+    b.phase = 'startled';
+    sSlip(); vibrate([10, 30, 10]);
+    spawnBurst(b.x, LANE_Y - 10, 6, ['#9CC7E8', '#C9D8E8'], 0.7);
+    flashHint('hintSlip', 1400);
+    announce(LANG === 'zh' ? '这是一艘雾船，别碰它，让它漂过去。' : 'That was a fog boat. Let it pass.');
+  }
+}
+function sendGameDone(secs) {
+  if (state.adSent) return;
+  state.adSent = true;
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'game-done', game: 'lighthouse', seconds: secs || 0, mode: state.mode }, '*');
+    }
+  } catch (e) {}
+}
+function resolveBoat() {
+  const b = state.boat;
+  if (!b) return;
+  state.boat = null;
+  state.resolved++;
+  state.clean++;
+  const wasFog = !b.go;
+  if (state.mode === 'practice') {
+    if (state.clean > store.best) { store.best = state.clean; saveStore(); }
+    const nl = Math.min(9, 1 + Math.floor(state.resolved / 8));
+    if (nl > state.level) {
+      state.level = nl;
+      state.crossSec = practiceParams(nl).crossSec;
+      sLevel();
+      spawnBurst(LAMP_X, LAMP_Y - 10, 16, FX_COLORS, 1.2);
+      flashHint('hintLevel', 1300);
+    }
+    if (state.resolved >= 8) sendGameDone(0);
+  }
+  if (wasFog) { sResolve(); vibrate(4); }
+  updateHud(); updatePills();
+  if (state.mode === 'daily' && state.resolved >= DAILY_N) { finishDaily(); return; }
+  state.phase = 'gap';
+  state.nextAt = performance.now() + (wasFog ? 420 : 480);
+}
+function finishDaily() {
+  state.phase = 'done';
+  const gen = state.gen;
+  const secs = Math.round((performance.now() - state.startTs) / 1000);
+  const prev = store.days[state.dateStr];
+  if (!prev || state.slips < prev.slips || (state.slips === prev.slips && state.missed < prev.missed)) {
+    store.days[state.dateStr] = { slips: state.slips, missed: state.missed };
+  }
+  saveStore();
+  state.lastCard = { dayNum: state.dayNum, boats: DAILY_N, slips: state.slips, missed: state.missed };
+  sFinale(); vibrate([12, 40, 14]);
+  spawnBurst(W / 2, 360, 46, FX_COLORS, 2.0);
+  sendGameDone(secs);
+  updateHud(); updatePills();
+  setHint('hintDone');
+  announce(LANG === 'zh' ? '每日完成。二十艘船都进港了。' : 'Daily complete. All twenty boats are in.');
+  window.setTimeout(function () {
+    if (gen === state.gen && state.phase === 'done') showCard();
+  }, REDUCE ? 200 : 700);
+}
+
+/* ── Particles ─────────────────────────────────────────────────────── */
+const parts = [];
+function spawnBurst(x, y, n, colors, power) {
+  if (REDUCE) return;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = (0.35 + Math.random() * 0.85) * power * 220;
+    parts.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp - 60 * power,
+      life: 0, max: 0.55 + Math.random() * 0.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: 1.8 + Math.random() * 2.6
+    });
+  }
+}
+function updateParts(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life += dt;
+    if (p.life >= p.max) { parts.splice(i, 1); continue; }
+    p.vy += 460 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.985;
+  }
+}
+function drawParts() {
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    const a = Math.max(0, 1 - p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ── Update ────────────────────────────────────────────────────────── */
+function update(now, dt) {
+  if (state.lampFlash > 0) state.lampFlash = Math.max(0, state.lampFlash - dt / 1.35);
+  if (state.lampDim > 0) state.lampDim = Math.max(0, state.lampDim - dt / 0.65);
+
+  if (state.phase === 'gap' && now >= state.nextAt) state.phase = 'sailing';
+  if (state.phase === 'sailing' && !state.boat) spawnBoat();
+  if (state.phase === 'sailing' && state.boat) {
+    const b = state.boat;
+    const v = (W + 170) / state.crossSec;
+    if (b.phase === 'sail') {
+      b.x -= v * dt;
+      if (b.x <= -88) {
+        if (b.go) {
+          state.missed++;
+          state.clean = 0;
+          b.phase = 'return';
+          b.x = -88;
+          sMiss(); vibrate(6);
+          flashHint('hintMissed', 1400);
+          announce(LANG === 'zh' ? '错过了一艘亮灯的船，它会绕一圈回来。' : 'Missed a lit boat. It will circle back around.');
+        } else {
+          resolveBoat();
+        }
+      }
+    } else if (b.phase === 'signaled') {
+      b.x -= v * 2.3 * dt;
+      if (b.x <= -104) resolveBoat();
+    } else if (b.phase === 'return' || b.phase === 'startled') {
+      b.x += v * 2.4 * dt;
+      if (b.x >= W + 92) { b.x = W + 84; b.phase = 'sail'; }
+    }
+  }
+  updateParts(dt);
+}
+
+/* ── Render ────────────────────────────────────────────────────────── */
+let bgCanvas = null;
+
+function drawStar(c, cx, cy, rOuter, points, color) {
+  c.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const rad = i % 2 === 0 ? rOuter : rOuter * 0.36;
+    const ang = -Math.PI / 2 + i * Math.PI / points;
+    const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath();
+  c.fillStyle = color; c.fill();
+}
+
+function drawTwinkle(now) {
+  if (REDUCE) return;
+  const t = now / 1000;
+  for (let i = 0; i < STARS.length; i++) {
+    const s = STARS[i];
+    const a = s.a * (0.5 + 0.5 * Math.sin(t * 1.5 + s.ph));
+    if (a <= 0.03) continue;
+    ctx.fillStyle = 'rgba(235,244,255,' + a.toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+  }
+}
+function drawMoonShimmer(now) {
+  const t = REDUCE ? 0 : now / 1000;
+  for (let i = 0; i < 14; i++) {
+    const yy = 600 + i * 11;
+    const w = 26 + ((i * 7) % 3) * 10;
+    const x = 428 + (REDUCE ? 0 : Math.sin(t * 1.1 + i * 0.9) * (6 + i * 0.5));
+    const a = 0.05 + 0.09 * Math.abs(Math.sin(t * 0.9 + i * 1.3));
+    ctx.fillStyle = 'rgba(240,234,214,' + a.toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(x, yy, w / 2, 1.6, 0, 0, 6.283); ctx.fill();
+  }
+}
+function drawWaves(now) {
+  const t = REDUCE ? 0 : now / 1000;
+  for (let i = 0; i < 7; i++) {
+    const yy = 618 + i * 47;
+    ctx.beginPath();
+    for (let x = -10; x <= W + 10; x += 20) {
+      const y = yy + Math.sin(x * 0.019 + t * (0.55 + i * 0.07) + i * 1.7) * (2.2 + i * 0.35);
+      if (x === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(150,200,235,' + (0.045 + i * 0.011).toFixed(3) + ')';
+    ctx.lineWidth = 1.3; ctx.stroke();
+  }
+}
+function drawLight(now) {
+  const t = now / 1000;
+  const flash = state.lampFlash, dim = state.lampDim;
+  let glow = 0.42 + 0.10 * Math.sin(t * 1.35);
+  if (dim > 0) glow *= (0.20 + 0.30 * Math.abs(Math.sin(t * 46)));
+  if (flash > 0) glow = Math.min(1.25, glow + flash * 0.85);
+
+  /* glass */
+  ctx.fillStyle = dim > 0
+    ? 'rgba(150,128,86,' + (0.55 + 0.3 * (1 - dim)).toFixed(2) + ')'
+    : 'rgba(255,226,150,' + Math.min(1, 0.55 + 0.4 * glow).toFixed(2) + ')';
+  ctx.fillRect(LAMP_X - 16, LAMP_Y - 16, 32, 34);
+
+  /* halo */
+  const hr = 44 + 52 * Math.min(1.2, glow);
+  const g = ctx.createRadialGradient(LAMP_X, LAMP_Y, 4, LAMP_X, LAMP_Y, hr);
+  g.addColorStop(0, 'rgba(255,236,178,' + Math.min(0.95, 0.55 * glow).toFixed(3) + ')');
+  g.addColorStop(0.4, 'rgba(255,205,115,' + Math.min(0.5, 0.25 * glow).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(255,190,90,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(LAMP_X, LAMP_Y, hr, 0, 6.283); ctx.fill();
+
+  /* beam sweep */
+  if (flash > 0) {
+    const f = flash;
+    const sweep = REDUCE ? 0 : Math.sin((1 - f) * Math.PI) * 0.10;
+    const ang = 0.01 + sweep;
+    const len = 620;
+    ctx.save();
+    ctx.translate(LAMP_X, LAMP_Y);
+    ctx.rotate(ang);
+    const grad = ctx.createLinearGradient(0, 0, len, 0);
+    grad.addColorStop(0, 'rgba(255,232,170,' + (0.36 * f).toFixed(3) + ')');
+    grad.addColorStop(0.5, 'rgba(255,225,150,' + (0.16 * f).toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(255,225,150,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, -2); ctx.lineTo(len, -len * 0.075); ctx.lineTo(len, len * 0.075); ctx.lineTo(0, 2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    /* reflection on the water */
+    const wr = ctx.createLinearGradient(0, 612, 0, 760);
+    wr.addColorStop(0, 'rgba(255,228,160,' + (0.20 * f).toFixed(3) + ')');
+    wr.addColorStop(1, 'rgba(255,228,160,0)');
+    ctx.fillStyle = wr; ctx.fillRect(LAMP_X - 30, 612, 60, 148);
+  }
+}
+
+function drawBoat(c, b, now) {
+  const t = now / 1000;
+  const bob = REDUCE ? 0 : Math.sin(t * 2.1 + b.seed) * 3.2;
+  const tilt = REDUCE ? 0 : Math.sin(t * 1.5 + b.seed * 1.7) * 0.022;
+  const bx = b.x, by = LANE_Y + bob;
+
+  c.save();
+  c.translate(bx, by);
+  c.rotate(tilt);
+
+  /* fog trail behind the boat */
+  if (!b.go) {
+    const fa = 0.10 + 0.03 * Math.sin(t * 1.8 + b.seed);
+    c.fillStyle = 'rgba(196,216,236,' + fa.toFixed(3) + ')';
+    c.beginPath(); c.ellipse(26, 7, 38, 11, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(74, 5, 30, 9, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(-2, 10, 62, 13, 0, 0, 6.283); c.fill();
+  }
+
+  /* wake */
+  c.strokeStyle = 'rgba(190,222,245,.30)'; c.lineWidth = 1.6; c.lineCap = 'round';
+  const wk = REDUCE ? 0 : Math.sin(t * 2.4 + b.seed) * 4;
+  c.beginPath(); c.moveTo(30, 18); c.quadraticCurveTo(46, 20 + wk * 0.3, 62, 17); c.stroke();
+  c.beginPath(); c.moveTo(20, 23); c.quadraticCurveTo(40, 26 - wk * 0.3, 58, 23); c.stroke();
+
+  /* hull */
+  c.beginPath();
+  c.moveTo(-60, -4);
+  c.quadraticCurveTo(-54, 12, -30, 17);
+  c.lineTo(30, 17);
+  c.quadraticCurveTo(54, 13, 64, -5);
+  c.closePath();
+  c.fillStyle = b.go ? '#22314e' : '#2a3648';
+  c.fill();
+  c.strokeStyle = b.go ? '#d9b477' : '#8f9eae';
+  c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(-60, -4); c.quadraticCurveTo(0, 2, 64, -5); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-40, 8); c.quadraticCurveTo(0, 12, 44, 7); c.stroke();
+
+  /* mast */
+  c.strokeStyle = '#cbb58f'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(6, -8); c.lineTo(6, -90); c.stroke();
+
+  /* sail */
+  c.beginPath();
+  c.moveTo(6, -88);
+  c.lineTo(6, -20);
+  c.quadraticCurveTo(-22, -22, -48, -28);
+  c.closePath();
+
+  if (b.go) {
+    const sg = c.createLinearGradient(-48, -70, 8, -24);
+    sg.addColorStop(0, '#fff4d6'); sg.addColorStop(0.55, '#ffe3a6'); sg.addColorStop(1, '#f7bd62');
+    c.fillStyle = sg; c.fill();
+    c.strokeStyle = 'rgba(140,95,40,.45)'; c.lineWidth = 1.5; c.stroke();
+    drawStar(c, -16, -54, 9, 4, '#c9641f');
+
+    /* bow lantern (lit) */
+    c.strokeStyle = '#8a6b3a'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-44, -26); c.lineTo(-56, -20); c.stroke();
+    const lg = c.createRadialGradient(-58, -13, 1, -58, -13, 26);
+    lg.addColorStop(0, 'rgba(255,229,150,.65)'); lg.addColorStop(1, 'rgba(255,229,150,0)');
+    c.fillStyle = lg; c.beginPath(); c.arc(-58, -13, 26, 0, 6.283); c.fill();
+    c.fillStyle = '#ffe5a0'; c.beginPath(); c.arc(-58, -13, 5.4, 0, 6.283); c.fill();
+    c.strokeStyle = '#8a6b3a'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(-58, -13, 6.4, 0, 6.283); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath(); c.arc(-59.6, -15, 1.6, 0, 6.283); c.fill();
+  } else {
+    const fg = c.createLinearGradient(-48, -70, 8, -24);
+    fg.addColorStop(0, '#a9b9cc'); fg.addColorStop(0.6, '#7f93aa'); fg.addColorStop(1, '#5c7089');
+    c.fillStyle = fg; c.fill();
+    c.strokeStyle = 'rgba(225,236,248,.55)'; c.lineWidth = 2;
+    [-66, -52, -38].forEach(function (yy) {
+      c.beginPath();
+      c.moveTo(-40, yy);
+      c.quadraticCurveTo(-26, yy - 6, -12, yy);
+      c.quadraticCurveTo(0, yy + 5, 5, yy);
+      c.stroke();
+    });
+    /* bow lantern (unlit) */
+    c.strokeStyle = '#5d6f84'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(-44, -26); c.lineTo(-56, -20); c.stroke();
+    c.fillStyle = '#1f2c40'; c.beginPath(); c.arc(-58, -13, 5, 0, 6.283); c.fill();
+    c.strokeStyle = '#78899e'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(-58, -13, 6, 0, 6.283); c.stroke();
+  }
+  c.restore();
+
+  if (b.phase === 'signaled') {
+    const pulse = REDUCE ? 0.5 : (0.5 + 0.5 * Math.sin(t * 14));
+    ctx.strokeStyle = 'rgba(255,224,150,' + (0.35 + 0.25 * pulse).toFixed(2) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(bx, by + 16, 74, 20, 0, 0, 6.283); ctx.stroke();
+  }
+}
+
+function render(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bgCanvas, 0, 0, W, H);
+  drawTwinkle(now);
+  drawMoonShimmer(now);
+  drawWaves(now);
+  drawLight(now);
+  if (state.boat) drawBoat(ctx, state.boat, now);
+  drawParts();
+}
+
+/* ── Input ─────────────────────────────────────────────────────────── */
+canvas.addEventListener('pointerdown', function (e) {
+  if (e.button && e.button !== 0) return;
+  e.preventDefault();
+  ensureAudio();
+  if (!elCard.hidden) return;
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * W;
+  const y = (e.clientY - r.top) / r.height * H;
+  const b = state.boat;
+  if (!b || state.phase !== 'sailing' || b.phase !== 'sail') return;
+  if (x >= b.x - 84 && x <= b.x + 74 && y >= LANE_Y - 124 && y <= LANE_Y + 48) signal();
+});
+
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (!elCard.hidden) { hideCard(); e.preventDefault(); }
+    return;
+  }
+  if (!elCard.hidden) return;
+  const tag = e.target && e.target.tagName ? e.target.tagName : '';
+  if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+    if (state.phase === 'sailing' && state.boat && state.boat.phase === 'sail') {
+      e.preventDefault();
+      ensureAudio();
+      signal();
+    }
+  }
+});
+
+/* ── Wiring ────────────────────────────────────────────────────────── */
+soundBtn.addEventListener('click', function () {
+  soundBtn.blur();
+  store.sound = !store.sound;
+  saveStore();
+  paintSound();
+  ensureAudio();
+  if (store.sound) sClick();
+  else if (master) master.gain.value = 0;
+});
+modeDaily.addEventListener('click', function () { modeDaily.blur(); setMode('daily'); });
+modePractice.addEventListener('click', function () { modePractice.blur(); setMode('practice'); });
+elAgainBtn.addEventListener('click', function () { sClick(); hideCard(); setMode('practice'); });
+elCloseBtn.addEventListener('click', function () { sClick(); hideCard(); });
+elCopyBtn.addEventListener('click', copyShare);
+
+/* ── Language ──────────────────────────────────────────────────────── */
+function applyLang() {
+  document.documentElement.setAttribute('data-lang', LANG);
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = STR[LANG].title;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+    el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+    el.title = STR[LANG][el.getAttribute('data-i18n-title')];
+  });
+  langLabel.textContent = LANG === 'zh' ? 'EN' : '中';
+  langBtn.setAttribute('aria-label', STR[LANG].langAria);
+  paintSound();
+  paintTabs(); updateHud(); updatePills();
+  elHint.textContent = STR[LANG][state.hintKey || 'hintBase'];
+  if (!elCard.hidden) paintCard();
+}
+function setLang(next, fromParent) {
+  if (next !== 'zh' && next !== 'en') return;
+  if (next === LANG && fromParent) return;
+  LANG = next;
+  try { localStorage.setItem('arcade_lang', LANG); } catch (e) {}
+  applyLang();
+  if (!fromParent) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'lighthouse-lang', lang: LANG }, '*');
+      }
+    } catch (e) {}
+  }
+}
+langBtn.addEventListener('click', function () {
+  langBtn.blur();
+  ensureAudio();
+  setLang(LANG === 'zh' ? 'en' : 'zh', false);
+});
+window.addEventListener('message', function (e) {
+  const d = e.data;
+  if (!d || d.type !== 'lighthouse-lang') return;
+  setLang(d.lang, true);
+});
+
+/* ── Main loop ─────────────────────────────────────────────────────── */
+let lastNow = 0;
+function frame() {
+  const now = performance.now();
+  if (!lastNow) { lastNow = now; requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+  lastNow = now;
+  update(now, dt);
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ── Boot ──────────────────────────────────────────────────────────── */
+store = loadStore();
+bgCanvas = buildBg();
+fit();
+window.addEventListener('resize', fit);
+paintSound();
+enterMode('daily');
+applyLang();
+requestAnimationFrame(frame);
+window.setInterval(function () { if (!elCard.hidden) paintCardFoot(); }, 500);
+
+/* tiny hook for the site's own smoke tests (not used by gameplay) */
+window.__lighthouse = {
+  state: state,
+  store: store,
+  signal: signal,
+  enterMode: enterMode,
+  buildDaily: buildDaily
+};
+})();
+</script>
+</body>
+</html>
