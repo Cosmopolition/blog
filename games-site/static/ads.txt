@@ -1,4 +1,4 @@
-# ads.txt — games.mingxinwang.com
+# ads.txt — small-arcade.pages.dev（同时也挂在 games.mingxinwang.com）
 #
 # 与根域 mingxinwang.com 用同一个发布商 ID，两处内容一致。
 # 拿到新 ID 或换账号时，两处一起改。

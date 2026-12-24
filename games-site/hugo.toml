@@ -1,4 +1,8 @@
-baseURL = 'https://games.mingxinwang.com'
+# 规范地址用 small-arcade.pages.dev：
+# pages.dev 在公共后缀表（PSL）里，small-arcade.pages.dev 可以单独作为站点加进 AdSense 审核；
+# 普通子域 games.mingxinwang.com 不能单独送审，必须等根域 mingxinwang.com 过审。
+# canonical / sitemap 都由 baseURL 生成，改回来只需改这一行（robots.txt 里 Sitemap 同步改）。
+baseURL = 'https://small-arcade.pages.dev/'
 languageCode = 'en-us'
 defaultContentLanguage = 'en'
 title = 'Small Arcade'

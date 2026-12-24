@@ -20,7 +20,7 @@
   var root = document.documentElement;
   root.setAttribute('data-lang', lang);
   root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
-  if (lang === 'zh') document.title = {{ $titleZh | jsonify }};
+  if (lang === 'zh') document.title = {{ $titleZh }};
 })();
 </script>
 {{- end }}

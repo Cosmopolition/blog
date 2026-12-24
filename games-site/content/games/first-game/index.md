@@ -2,8 +2,8 @@
 title: "First game"
 description: "Draft page — structure example for the game page template."
 slug: "first-game"
-# 游戏本体还没做出来，先指向占位舞台；本体落盘后删掉这一行
-stage_src: "/play/stage-preview/"
+# 草稿模板：游戏本体做出来之后把这里换成 /play/<slug>/
+stage_src: "/play/pig-wash/"
 tagline: "Tagline goes here — one line, says what the game actually does."
 status: "draft"
 draft: true
