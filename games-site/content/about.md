@@ -29,7 +29,7 @@ Small Arcade is built and run by one person — MingXin Wang, a product engineer
 based in Hangzhou. It is a side project, not a company.
 
 The site exists because building a game properly is more interesting than
-publishing a catalogue, and because a small site that treats its one game
+publishing a catalogue, and because a small site that treats each game
 seriously is a thing worth having on the internet.
 
 ## How the games are made
