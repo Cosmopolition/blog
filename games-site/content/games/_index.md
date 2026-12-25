@@ -1,12 +1,12 @@
 ---
 title: "Games"
-description: "Sixteen games. One at a time."
+description: "Seventeen games. One at a time."
 bilingual: true
 zh:
   title: "游戏"
-  description: "十六个游戏，一次只做一个。"
+  description: "十七个游戏，一次只做一个。"
   body: |
-    已经上线十六个游戏。第十七个，要等第十六个挣够了它花掉的时间才开始。
+    已经上线十七个游戏。第十八个，要等第十七个挣够了它花掉的时间才开始。
 
     一个游戏能上这个列表，得先过三道检查：用一只手在手机上能玩完；它有同类游戏没有的东西；它有自己写的说明，而不是套同一个模板。
 
@@ -23,11 +23,12 @@ zh:
     **Flip** 是把锅里的东西往上拖，松手让它在空中翻个面。
     **Hold** 是看清船头的灯：亮灯的点一下放行，起雾的忍住不碰。
     **Plan** 是先看清陈列图，再一次挪一只罐子，把四格货架摆成它的样子。
+    **Spot** 是凑近一幅线稿，把藏在笔线里的东西一样一样找出来。
 
     这些动词不是题材分类，也不是难度等级。它们是你的拇指在做什么；这里没有两个游戏让拇指做同一件事。
 ---
 
-Sixteen games are published. A seventeenth one starts when the sixteenth has earned the
+Seventeen games are published. An eighteenth one starts when the seventeenth has earned the
 time it took.
 
 A game goes on this list only after it clears three checks: it can be finished
@@ -53,6 +54,7 @@ time. **Fish** means you wait for a single signal and decide when to act.
 **Flip** means you drag something upward in a pan and let go so it turns over in the air.
 **Hold** means you read a boat's lantern, signal the lit ones, and hold back on the fog.
 **Plan** means you read the display card first, then move one jar at a time until the four shelves match it.
+**Spot** means you look closely at a line drawing and pick out the things hidden in its lines.
 
 The verbs are not genres and they are not difficulty levels. They are what your
 thumb is doing, and no two games here ask it to do the same thing.
