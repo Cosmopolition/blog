@@ -41,3 +41,9 @@ _plans/
 static/_design/
 docs/game-design/
 
+# 兴趣卡工程与原型（独立工程，不属于博客仓库）
+/art-magnifier-card/
+/cat-mood-card/
+/hidden-pictures/
+/persona-quiz-card/
+/prototypes/
