@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+(function(){var k=null;try{k=localStorage.getItem('arcade_lang')||localStorage.getItem('sugar_shell_lang')}catch(e){}
+if(k!=='zh'&&k!=='en')k=/^zh/i.test(navigator.language||'')?'zh':'en';
+var r=document.documentElement;r.setAttribute('data-lang',k);r.setAttribute('lang',k==='zh'?'zh-CN':'en');})();
+</script>
+<title>Shuck</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;height:100%;background:#17210f;overflow:hidden}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#2f2a1a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;width:100%;height:100%}
+  .stage{position:relative;overflow:hidden;background:#f1e4cc;box-shadow:0 24px 70px rgba(10,18,4,.6)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+  canvas.dragging{cursor:grabbing}
+
+  .hud{position:absolute;inset:0;pointer-events:none}
+  .hud button{pointer-events:auto;font:inherit}
+
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0}
+  .brand{display:flex;align-items:center;gap:8px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:19px;letter-spacing:.02em;color:#33401c;text-shadow:0 1px 0 rgba(255,250,236,.7)}
+  .brand i{width:9px;height:9px;border-radius:50%;background:#d2a02c;box-shadow:0 0 0 3px rgba(210,160,44,.24)}
+  .tr{display:flex;align-items:center;gap:8px}
+
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 12px;
+    border-radius:999px;border:1px solid rgba(92,104,52,.28);
+    background:rgba(255,250,238,.82);color:#4c5a2c;
+    font:inherit;font-size:12px;font-weight:650;letter-spacing:.02em;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  button.chip{cursor:pointer}
+  .streak{color:#8c5b12;border-color:rgba(180,128,34,.45)}
+  .iconbtn{
+    width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(92,104,52,.28);background:rgba(255,250,238,.82);color:#3d4a1f;cursor:pointer;
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .iconbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn .muted-line{display:none}
+  .iconbtn.muted .wave{display:none}
+  .iconbtn.muted .muted-line{display:block}
+  .iconbtn.muted{color:rgba(61,74,31,.42)}
+
+  .modes{position:absolute;top:48px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;border-radius:999px;
+    background:rgba(255,250,238,.72);border:1px solid rgba(92,104,52,.22);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  .mode{
+    min-height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;
+    color:rgba(61,74,31,.74);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
+  }
+  .mode.on{background:#3c4a22;color:#f7f1dc;box-shadow:0 2px 10px rgba(30,42,10,.3)}
+
+  .bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 14px}
+  .mcount{font-size:12px;font-weight:650;letter-spacing:.03em;color:rgba(250,240,220,.92);text-shadow:0 1px 8px rgba(30,16,4,.6);white-space:nowrap}
+  .br{display:flex;align-items:center;gap:8px}
+  .textbtn{
+    min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,235,200,.24);
+    background:rgba(24,16,8,.52);color:#f6ead4;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;
+  }
+  .textbtn:active{transform:translateY(1px)}
+  .langbtn{min-width:38px;padding:0 8px;font-weight:750}
+
+  .hint{
+    position:absolute;left:50%;bottom:62px;transform:translateX(-50%);
+    width:max-content;max-width:calc(100% - 24px);padding:7px 14px;border-radius:16px;pointer-events:none;text-align:center;
+    background:rgba(30,22,10,.82);color:#f6ead4;font-size:12px;line-height:1.35;letter-spacing:.02em;
+    transition:opacity .6s ease;
+  }
+  .hint.off{opacity:0}
+
+  .card{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(20,18,8,.55);pointer-events:auto;opacity:0;transition:opacity .25s ease;
+  }
+  .card[hidden]{display:none}
+  .card.show{opacity:1}
+  .card-in{
+    width:100%;max-width:332px;border-radius:16px;padding:20px 20px 14px;
+    background:linear-gradient(180deg,#f9efdb,#efdfc2);color:#2e2516;
+    box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(80,60,20,.22);
+    transform:translateY(12px) rotate(-.7deg);transition:transform .32s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .card.show .card-in{transform:translateY(0) rotate(-.7deg)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+  .card-kicker{font-size:11px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#7d6a38}
+  .stamp{
+    font-family:Georgia,serif;font-weight:700;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:#3f6b2a;border:2px solid #3f6b2a;border-radius:6px;padding:3px 8px;transform:rotate(7deg);opacity:.9;white-space:nowrap;
+  }
+  .stamp[hidden]{display:none}
+  .card-title{font-family:Georgia,"Times New Roman",serif;font-size:28px;line-height:1.08;font-weight:700;margin:8px 0 6px;color:#2a2111;letter-spacing:-.01em}
+  .card-sub{font-size:13px;color:#6b5a40}
+  .shareline{
+    margin:14px 0 0;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:650;color:#3a2c1a;
+    background:rgba(70,55,20,.08);border:1px dashed rgba(90,72,32,.38);word-break:break-word;
+  }
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;min-height:44px;padding:0 10px;border-radius:11px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;border:1px solid transparent}
+  .btn.ghost{background:transparent;border-color:rgba(70,55,20,.36);color:#463822}
+  .btn.solid{background:#34401c;color:#f7efd8}
+  .btn:active{transform:translateY(1px)}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;min-height:24px;font-size:12px;color:#8a7854}
+  .linkbtn{background:none;border:0;padding:6px 2px;color:#78653f;font:inherit;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  .embedded .topbar{padding-right:58px}
+  @media (max-width:360px){
+    .card-title{font-size:24px}
+    .bottom{padding:0 10px 12px}
+    .textbtn{padding:0 9px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card,.card-in,.hint{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="A late-summer porch table with an ear of corn on a cutting board. Swipe down to peel the husk, swipe down again to strip the silk, then drag the ear to the bowl." data-i18n-aria="canvas"></canvas>
+
+    <div class="hud">
+      <div class="topbar">
+        <div class="brand"><i></i><span data-i18n="brand">Shuck</span></div>
+        <div class="tr">
+          <span class="chip streak" id="streakPill" hidden></span>
+          <button class="iconbtn" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/>
+              <path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>
+              <path class="muted-line" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modes" role="group" aria-label="Mode" data-i18n-aria="modeAria">
+        <button class="mode on" id="modeDaily" type="button" aria-pressed="true">Daily #1</button>
+        <button class="mode" id="modePractice" type="button" aria-pressed="false">Practice</button>
+      </div>
+
+      <div class="hint" id="hint">Swipe down to peel the husk</div>
+
+      <div class="bottom">
+        <div class="mcount" id="mcount">Ear 1 of 3</div>
+        <div class="br">
+          <button class="textbtn langbtn" id="langBtn" type="button" aria-label="Switch to Chinese"><span id="langLabel">中</span></button>
+          <button class="textbtn" id="resetBtn" type="button" data-i18n="reset">Start over</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card" hidden>
+      <div class="card-in" id="cardIn" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+        <div class="card-top">
+          <div class="card-kicker" id="cardKicker">Daily #1</div>
+          <div class="stamp" id="stamp" hidden data-i18n="stamp">All shucked</div>
+        </div>
+        <div class="card-title" id="cardTitle">Three clean ears</div>
+        <div class="card-sub" id="cardSub">3 ears · 0:42</div>
+        <div class="shareline" id="shareLine">Shuck #1 · 3 ears · 0:42</div>
+        <div class="card-actions">
+          <button class="btn ghost" id="copyBtn" type="button" data-i18n="copy">Copy result</button>
+          <button class="btn solid" id="againBtn" type="button">Shuck again</button>
+        </div>
+        <div class="card-foot">
+          <span id="cardFoot"></span>
+          <button class="linkbtn" id="closeBtn" type="button" data-i18n="close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sr" id="live" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+if (window.parent !== window) document.documentElement.classList.add('embedded');
+let LANG = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+
+/* ── Strings (en / zh) ─────────────────────────────────────────────── */
+const STR = {
+  en: {
+    title: 'Shuck', brand: 'Shuck',
+    canvas: 'A late-summer porch table with an ear of corn on a cutting board. Swipe down to peel the husk, swipe down again to strip the silk, then drag the ear to the bowl.',
+    modeAria: 'Mode',
+    hint0: 'Swipe down to peel the husk',
+    hint1: 'Pull down a little further',
+    hintSilk: 'Swipe down to strip the silk',
+    hintServe: 'Drag the ear to the bowl',
+    reset: 'Start over', copy: 'Copy result', copied: 'Copied ✓', close: 'Close',
+    stamp: 'All shucked',
+    langAria: 'Switch to Chinese',
+    daily: 'Daily #', practice: 'Practice'
+  },
+  zh: {
+    title: '剥玉米', brand: '剥玉米',
+    canvas: '夏末门廊的木桌上放着一根带叶的玉米。往下划剥开玉米叶，再往下划捋掉玉米须，然后把玉米拖进碗里。',
+    modeAria: '模式',
+    hint0: '往下划，剥开玉米叶',
+    hint1: '再往下多划一点',
+    hintSilk: '往下划，把玉米须捋掉',
+    hintServe: '把玉米拖进碗里',
+    reset: '重新开始', copy: '复制结果', copied: '已复制 ✓', close: '关闭',
+    stamp: '剥得干净',
+    langAria: '切换到英文',
+    daily: '每日 #', practice: '练习'
+  }
+};
+
+/* ── Helpers ───────────────────────────────────────────────────────── */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function fnv1a(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+const roundRectPath = rr;
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function localDateStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dateFromStr(ds) { const p = ds.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function yesterdayOf(ds) { const d = dateFromStr(ds); d.setDate(d.getDate() - 1); return localDateStr(d); }
+function rgbStr(c) {
+  return 'rgb(' + clamp(Math.round(c[0]), 0, 255) + ',' + clamp(Math.round(c[1]), 0, 255) + ',' + clamp(Math.round(c[2]), 0, 255) + ')';
+}
+function shade(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
+function fmtTime(s) {
+  s = Math.max(0, Math.round(s));
+  return Math.floor(s / 60) + ':' + pad2(s % 60);
+}
+function smoothstep(a, b, x) {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function hslStr(h, s, l) {
+  return 'hsl(' + Math.round(h) + ',' + clamp(s, 0, 100).toFixed(0) + '%,' + clamp(l, 0, 100).toFixed(1) + '%)';
+}
+
+/* ── Logical canvas 540×960 (9:16) ─────────────────────────────────── */
+const W = 540, H = 960;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const EAR_X = 262, EAR_Y = 462, EAR_HALF = 198, TILT = -0.055;
+const BOWL_X = 398, BOWL_Y = 752, BOWL_RX = 114, BOWL_RY = 40;
+const SCRAP_X = 80, SCRAP_Y = 806;
+const PEEL_MIN = 42;
+const N_EARS = 3;
+const DAILY_EPOCH = Date.UTC(2026, 11, 27);   // Daily #1 = 2026-12-27
+const LS_KEY = 'shuck_v1';
+const REDUCED = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+function dayNumber(ds) {
+  const d = dateFromStr(ds);
+  return Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY_EPOCH) / 86400000) + 1);
+}
+function overBowl(x, y) {
+  const dx = (x - BOWL_X) / 124, dy = (y - BOWL_Y) / 74;
+  return dx * dx + dy * dy <= 1;
+}
+
+/* ── Corn geometry (local ear coords) ──────────────────────────────── */
+const COB_HALF = 188, COB_MAX = 51;
+function cobHalfW(y) {
+  const t = clamp(y / COB_HALF, -1, 1);
+  return COB_MAX * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.4)), 0.40);
+}
+function cobPath(c) {
+  const N = 26;
+  c.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const y = -COB_HALF + (2 * COB_HALF * i / N), x = cobHalfW(y);
+    if (i === 0) c.moveTo(-x, y); else c.lineTo(-x, y);
+  }
+  for (let i = N; i >= 0; i--) {
+    const y = -COB_HALF + (2 * COB_HALF * i / N), x = cobHalfW(y);
+    c.lineTo(x, y);
+  }
+  c.closePath();
+}
+const VARIETY = {
+  yellow: { under: '#c4922c', base: [247, 200, 64], dark: [198, 134, 28], light: [255, 233, 140] },
+  bicolor: { under: '#c39a40', base: [247, 200, 64], dark: [198, 134, 28], light: [255, 233, 140], cream: [245, 231, 190], creamDark: [196, 174, 128], creamLight: [255, 251, 236] },
+  white: { under: '#c4b58e', base: [243, 234, 209], dark: [194, 176, 138], light: [255, 252, 242] }
+};
+
+/* ── Husk wrapper geometry (local ear coords) ──────────────────────── */
+const HUSK_TOP = -226, HUSK_BOT = 198;
+function hwHusk(y) {
+  const t = clamp((y - HUSK_TOP) / (HUSK_BOT - HUSK_TOP), 0, 1);
+  // full body most of the way, bunching in only near the stem end
+  const body = 46 + 14 * Math.sin(Math.PI * Math.pow(t, 0.9));
+  const taper = 1 - 0.42 * Math.pow(smoothstep(0.80, 1, t), 1.2);
+  return body * taper;
+}
+function seamX(L, t) {
+  const y = lerp(L.tipY, L.baseY, t);
+  let x;
+  if (L.seam == null) {
+    x = hwHusk(y) * 0.985;
+  } else {
+    const e = t * t * (3 - 2 * t);
+    x = lerp(hwHusk(L.tipY) * 0.55, L.seam, e) + (L.seamBow || 0) * Math.sin(t * Math.PI);
+    x = Math.min(x, hwHusk(y) * 0.95);
+  }
+  const k = Math.pow(smoothstep(0, 0.24, t), 0.85);
+  return lerp(L.tipX, x, k);
+}
+function huskEdgeX(L, y) {
+  // slightly wavy outer edge, like a leaf that isn't pressed flat
+  return -hwHusk(y) * (0.985 + 0.016 * Math.sin(y * 0.052 + (L.phase || 0)));
+}
+function huskOutline(c, L) {
+  const baseY = L.baseY, topY = L.tipY, N = 24;
+  c.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const y = lerp(baseY, topY, t);
+    let x = huskEdgeX(L, y);
+    const k = Math.pow(smoothstep(0.74, 1, t), 1.15);
+    x = lerp(x, L.tipX, k);
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  for (let i = 1; i <= N; i++) {
+    const t = i / N;
+    const y = lerp(topY, baseY, t);
+    c.lineTo(seamX(L, t), y);
+  }
+  const bx = huskEdgeX(L, baseY);
+  const xr = seamX(L, 1);
+  c.quadraticCurveTo((bx + xr) * 0.5, baseY + 24, bx, baseY);
+  c.closePath();
+}
+// fine grain shared by husk leaves and cob sprites
+const noiseCv = document.createElement('canvas');
+noiseCv.width = 96; noiseCv.height = 96;
+(function () {
+  const g = noiseCv.getContext('2d');
+  const im = g.createImageData(96, 96);
+  const r = mulberry32(4411);
+  for (let i = 0; i < im.data.length; i += 4) {
+    const v = r();
+    if (v < 0.5) { im.data[i] = 0; im.data[i + 1] = 0; im.data[i + 2] = 0; im.data[i + 3] = Math.floor(r() * 40); }
+    else if (v < 0.78) { im.data[i] = 255; im.data[i + 1] = 250; im.data[i + 2] = 220; im.data[i + 3] = Math.floor(r() * 32); }
+    else im.data[i + 3] = 0;
+  }
+  g.putImageData(im, 0, 0);
+})();
+let noisePat = null;
+
+/* ── Audio ─────────────────────────────────────────────────────────── */
+let actx = null;
+let save = { lastPlayed: '', streak: 0, dailyDate: '', dailyResult: null, best: 0, sound: true };
+try {
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') save = Object.assign(save, o); }
+} catch (e) {}
+let soundOn = save.sound !== false;
+function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(save)); } catch (e) {} }
+
+function ensureAudio() {
+  if (!soundOn) return;
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { actx = new AC(); } catch (e) { return; }
+  }
+  if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+}
+function envGain(t0, peak, attack, dur) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + dur);
+  return g;
+}
+function tone(type, f0, f1, dur, vol, delay) {
+  if (!soundOn || !actx) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t0);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+  const g = envGain(t0, vol, 0.008, dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.06);
+}
+function noiseHit(dur, vol, ftype, f0, f1, q, delay) {
+  if (!soundOn || !actx) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(actx.sampleRate * (dur + 0.04)));
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const flt = actx.createBiquadFilter(); flt.type = ftype; flt.Q.value = q || 0.8;
+  flt.frequency.setValueAtTime(f0, t0);
+  if (f1 && f1 !== f0) flt.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+  const g = envGain(t0, vol, 0.006, dur);
+  src.connect(flt); flt.connect(g); g.connect(actx.destination);
+  src.start(t0); src.stop(t0 + dur + 0.06);
+}
+const sfx = {
+  husk() {
+    noiseHit(0.17, 0.05, 'bandpass', 1500, 420, 0.9);
+    noiseHit(0.05, 0.03, 'highpass', 2600, 2200, 0.7, 0.012);
+    tone('triangle', 185, 118, 0.09, 0.016, 0.02);
+  },
+  silk() {
+    noiseHit(0.24, 0.024, 'bandpass', 4200, 2500, 1.1);
+    noiseHit(0.17, 0.014, 'highpass', 5200, 5200, 0.6, 0.05);
+  },
+  swoosh() {
+    noiseHit(0.18, 0.02, 'bandpass', 700, 1500, 0.8);
+  },
+  clean() {
+    tone('sine', 880, 880, 0.12, 0.02);
+    tone('sine', 1174.7, 1174.7, 0.18, 0.015, 0.06);
+  },
+  drop() {
+    tone('sine', 170, 72, 0.14, 0.055);
+    noiseHit(0.16, 0.03, 'lowpass', 900, 300, 0.7);
+    tone('triangle', 560, 470, 0.05, 0.012, 0.05);
+  },
+  win() {
+    const seq = [392, 493.9, 587.3, 784];
+    for (let i = 0; i < seq.length; i++) tone('triangle', seq[i], seq[i], 0.3, 0.05, 0.08 + i * 0.085);
+    tone('sine', 1174.7, 1174.7, 0.36, 0.028, 0.44);
+    noiseHit(0.4, 0.012, 'highpass', 5600, 5600, 0.5, 0.44);
+  }
+};
+
+/* ── DOM ───────────────────────────────────────────────────────────── */
+const wrap = document.querySelector('.wrap');
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+noisePat = ctx.createPattern(noiseCv, 'repeat');
+const hint = document.getElementById('hint');
+const mcount = document.getElementById('mcount');
+const modeDaily = document.getElementById('modeDaily');
+const modePractice = document.getElementById('modePractice');
+const resetBtn = document.getElementById('resetBtn');
+const soundBtn = document.getElementById('soundBtn');
+const streakPill = document.getElementById('streakPill');
+const card = document.getElementById('card');
+const cardKicker = document.getElementById('cardKicker');
+const cardTitle = document.getElementById('cardTitle');
+const cardSub = document.getElementById('cardSub');
+const shareLine = document.getElementById('shareLine');
+const copyBtn = document.getElementById('copyBtn');
+const againBtn = document.getElementById('againBtn');
+const closeBtn = document.getElementById('closeBtn');
+const cardFoot = document.getElementById('cardFoot');
+const stamp = document.getElementById('stamp');
+const live = document.getElementById('live');
+const langBtn = document.getElementById('langBtn');
+const langLabel = document.getElementById('langLabel');
+function say(t) { live.textContent = t; }
+
+/* ── Canvas size ───────────────────────────────────────────────────── */
+canvas.width = W * DPR;
+canvas.height = H * DPR;
+function fit() {
+  const r = wrap.getBoundingClientRect();
+  const s = Math.min(r.width / W, r.height / H);
+  stage.style.width = Math.floor(W * s) + 'px';
+  stage.style.height = Math.floor(H * s) + 'px';
+}
+window.addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+/* ── Prerendered background (late-summer porch table) ──────────────── */
+const bg = document.createElement('canvas');
+bg.width = W * 2; bg.height = H * 2;
+(function buildBg() {
+  const c = bg.getContext('2d');
+  c.scale(2, 2);
+  const rnd = mulberry32(9127);
+
+  // wall
+  const wg = c.createLinearGradient(0, 0, 0, 600);
+  wg.addColorStop(0, '#f4e8d2'); wg.addColorStop(0.7, '#edddc1'); wg.addColorStop(1, '#e4d1b2');
+  c.fillStyle = wg; c.fillRect(0, 0, W, 600);
+  for (let y = 92; y < 560; y += 62) {
+    c.fillStyle = 'rgba(122,92,56,.12)'; c.fillRect(0, y, W, 2);
+    c.fillStyle = 'rgba(255,250,235,.32)'; c.fillRect(0, y + 2, W, 1.5);
+  }
+  const sun = c.createLinearGradient(0, 0, W, 520);
+  sun.addColorStop(0, 'rgba(255,246,214,.55)'); sun.addColorStop(0.55, 'rgba(255,246,214,.10)'); sun.addColorStop(1, 'rgba(255,246,214,0)');
+  c.fillStyle = sun; c.fillRect(0, 0, W, 600);
+
+  // table
+  const tg = c.createLinearGradient(0, 560, 0, H);
+  tg.addColorStop(0, '#bd8a58'); tg.addColorStop(0.5, '#a97746'); tg.addColorStop(1, '#8f6237');
+  c.fillStyle = tg; c.fillRect(0, 560, W, H - 560);
+  c.fillStyle = 'rgba(255,240,210,.28)'; c.fillRect(0, 560, W, 3);
+  c.fillStyle = 'rgba(70,40,14,.26)'; c.fillRect(0, 563, W, 5);
+  for (const y of [704, 848]) {
+    c.fillStyle = 'rgba(58,32,10,.30)'; c.fillRect(0, y, W, 3);
+    c.fillStyle = 'rgba(255,235,200,.14)'; c.fillRect(0, y + 3, W, 1.5);
+  }
+  for (let i = 0; i < 70; i++) {
+    const y = 575 + rnd() * 370, x = rnd() * W, len = 40 + rnd() * 180;
+    c.strokeStyle = rnd() < 0.5 ? 'rgba(70,40,14,.12)' : 'rgba(240,210,160,.10)';
+    c.lineWidth = 0.8 + rnd() * 1.4;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len / 2, y + (rnd() - 0.5) * 8, x + len, y + (rnd() - 0.5) * 5); c.stroke();
+  }
+
+  // gingham napkin under the bowl
+  c.save();
+  c.translate(408, 796); c.rotate(-0.06);
+  c.fillStyle = 'rgba(52,28,8,.22)'; roundRectPath(c, -114, -78, 236, 172, 16); c.fill();
+  roundRectPath(c, -118, -86, 236, 172, 16);
+  c.fillStyle = '#f1e3cd'; c.fill();
+  c.save(); roundRectPath(c, -118, -86, 236, 172, 16); c.clip();
+  c.fillStyle = 'rgba(186,84,62,.20)';
+  for (let x = -118; x < 122; x += 26) c.fillRect(x, -90, 13, 180);
+  for (let y = -86; y < 92; y += 26) c.fillRect(-122, y, 240, 13);
+  c.fillStyle = 'rgba(126,60,42,.16)';
+  for (let x = -118 + 13; x < 122; x += 26) for (let y = -86 + 13; y < 92; y += 26) c.fillRect(x, y, 13, 13);
+  c.restore();
+  c.strokeStyle = 'rgba(140,104,64,.35)'; c.lineWidth = 1.5; roundRectPath(c, -118, -86, 236, 172, 16); c.stroke();
+  c.restore();
+
+  // cutting board shadow
+  c.fillStyle = 'rgba(56,32,10,.26)'; roundRectPath(c, 124, 212, 300, 512, 32); c.fill();
+  c.fillStyle = 'rgba(56,32,10,.15)'; roundRectPath(c, 131, 222, 300, 512, 32); c.fill();
+  // cutting board
+  const bgr = c.createLinearGradient(112, 198, 412, 710);
+  bgr.addColorStop(0, '#d9ad76'); bgr.addColorStop(0.55, '#c9975f'); bgr.addColorStop(1, '#b6844d');
+  c.fillStyle = bgr; roundRectPath(c, 112, 198, 300, 512, 30); c.fill();
+  c.strokeStyle = 'rgba(104,68,32,.6)'; c.lineWidth = 3; c.stroke();
+  c.strokeStyle = 'rgba(255,236,200,.26)'; c.lineWidth = 1.5; roundRectPath(c, 121, 207, 282, 494, 23); c.stroke();
+  for (let i = 0; i < 26; i++) {
+    const x = 128 + rnd() * 270, y = 214 + rnd() * 470, len = 18 + rnd() * 60;
+    c.strokeStyle = 'rgba(108,70,34,.16)'; c.lineWidth = 0.8 + rnd() * 1.2;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 3, y + len / 2, x + (rnd() - 0.5) * 6, y + len); c.stroke();
+  }
+
+  // vignette
+  const vg = c.createRadialGradient(W / 2, H * 0.45, 160, W / 2, H * 0.5, 640);
+  vg.addColorStop(0, 'rgba(30,18,6,0)'); vg.addColorStop(1, 'rgba(30,18,6,.24)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+})();
+
+/* ── Prerendered cob sprites (2x) ──────────────────────────────────── */
+const cobCache = {};
+const kernelCache = {};
+function kernelTiles(kind) {
+  if (kernelCache[kind]) return kernelCache[kind];
+  const sets = {
+    yellow: [[237, 183, 44], [246, 198, 58], [254, 214, 84]],
+    cream: [[235, 217, 166], [245, 230, 186], [255, 247, 216]],
+    white: [[231, 221, 193], [241, 232, 206], [250, 245, 230]]
+  };
+  const tiles = sets[kind].map((base) => {
+    const cv = document.createElement('canvas'); cv.width = 24; cv.height = 28;
+    const g = cv.getContext('2d'); g.scale(2, 2);
+    const x = 0.5, y = 0.5, w = 11, h = 13, r = 4.8;
+    roundRectPath(g, x, y, w, h, r);
+    g.fillStyle = rgbStr(base); g.fill();
+    // dome light from the upper left
+    const rg = g.createRadialGradient(4.2, 4.0, 0.4, 4.2, 4.0, 7.6);
+    rg.addColorStop(0, 'rgba(255,255,255,.46)');
+    rg.addColorStop(0.5, 'rgba(255,255,255,.10)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    roundRectPath(g, x, y, w, h, r); g.fillStyle = rg; g.fill();
+    // lower crescent shade
+    const sg = g.createLinearGradient(0, y + h * 0.5, 0, y + h);
+    sg.addColorStop(0, 'rgba(70,36,0,0)'); sg.addColorStop(1, 'rgba(70,36,0,.26)');
+    roundRectPath(g, x, y, w, h, r); g.fillStyle = sg; g.fill();
+    // soft edge: tuck lines, not a hard outline
+    roundRectPath(g, x, y, w, h, r);
+    g.strokeStyle = 'rgba(104,62,10,.28)'; g.lineWidth = 0.6; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.28)';
+    g.beginPath(); g.ellipse(4.2, 3.7, 1.6, 0.95, -0.5, 0, TAU); g.fill();
+    return cv;
+  });
+  kernelCache[kind] = tiles;
+  return tiles;
+}
+function cobSprite(variety) {
+  if (cobCache[variety]) return cobCache[variety];
+  const cv = document.createElement('canvas'); cv.width = 280; cv.height = 840;
+  const g = cv.getContext('2d');
+  g.scale(2, 2); g.translate(70, 210);
+  const V = VARIETY[variety];
+  cobPath(g); g.fillStyle = V.under; g.fill();
+
+  const tilesY = kernelTiles('yellow'), tilesC = kernelTiles('cream'), tilesW = kernelTiles('white');
+  const rnd = mulberry32(fnv1a('cob2:' + variety));
+  const rows = 33, stepY = 11.6, stepX = 10.3;
+  for (let r = 0; r < rows; r++) {
+    const gy = -181.5 + r * stepY;
+    const hw = cobHalfW(gy);
+    const off = (r % 2) ? stepX * 0.34 : 0;
+    const pCream = 0.22 + rnd() * 0.5;   // bicolor: cream in loose rows/patches
+    for (let k = -5; k <= 5; k++) {
+      const gx = k * stepX + off + (rnd() - 0.5) * 1.0;
+      if (Math.abs(gx) - 2 > hw) continue;
+      let pool = tilesY;
+      if (variety === 'bicolor') pool = rnd() < pCream ? tilesC : tilesY;
+      else if (variety === 'white') pool = tilesW;
+      const tile = pool[Math.floor(rnd() * 3)];
+      const sc = 0.98 + rnd() * 0.07;
+      g.save();
+      g.translate(gx, gy + (rnd() - 0.5) * 0.5);
+      g.rotate((rnd() - 0.5) * 0.11);
+      g.drawImage(tile, -5.9 * sc, -6.85 * sc, 11.8 * sc, 13.7 * sc);
+      g.restore();
+    }
+  }
+  // cylinder shading clipped to the cob silhouette
+  g.save(); cobPath(g); g.clip();
+  const hg = g.createLinearGradient(-54, 0, 54, 0);
+  hg.addColorStop(0, 'rgba(46,24,2,.40)');
+  hg.addColorStop(0.15, 'rgba(46,24,2,.10)');
+  hg.addColorStop(0.32, 'rgba(255,255,255,.16)');
+  hg.addColorStop(0.5, 'rgba(255,255,255,.02)');
+  hg.addColorStop(0.8, 'rgba(50,26,2,.12)');
+  hg.addColorStop(1, 'rgba(40,20,2,.42)');
+  g.fillStyle = hg; g.fillRect(-70, -210, 140, 420);
+  const vg2 = g.createLinearGradient(0, -190, 0, 190);
+  vg2.addColorStop(0, 'rgba(60,35,5,.22)'); vg2.addColorStop(0.16, 'rgba(0,0,0,0)');
+  vg2.addColorStop(0.84, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(60,35,5,.26)');
+  g.fillStyle = vg2; g.fillRect(-70, -210, 140, 420);
+  const npat = g.createPattern(noiseCv, 'repeat');
+  if (npat) { g.globalAlpha = 0.06; g.fillStyle = npat; g.fillRect(-70, -210, 140, 420); g.globalAlpha = 1; }
+  g.restore();
+
+  cobCache[variety] = cv;
+  return cv;
+}
+
+/* ── State ─────────────────────────────────────────────────────────── */
+const state = {
+  mode: 'daily',
+  today: localDateStr(),
+  dayNo: 1,
+  seed: '',
+  batch: null,
+  earIdx: 0,
+  ear: null,
+  bowl: [],
+  scrap: [],
+  phase: 'play',            // play | placing | done
+  placing: null,
+  returning: null,
+  drag: null,
+  fx: { peels: [], silks: [], parts: [] },
+  roundStart: 0,
+  hintKey: 'hint0',
+  cardOpen: false,
+  lastSeconds: 0
+};
+state.dayNo = dayNumber(state.today);
+
+/* ── Batch / ear construction ──────────────────────────────────────── */
+function batchFor(seedStr) {
+  const rnd = mulberry32(fnv1a(seedStr));
+  const v = ['yellow', 'bicolor', 'white'];
+  for (let i = v.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = v[i]; v[i] = v[j]; v[j] = t;
+  }
+  return {
+    ears: v.map((variety) => ({
+      variety: variety,
+      husks: 4 + (rnd() < 0.45 ? 1 : 0),
+      silk: 62 + Math.floor(rnd() * 14)
+    }))
+  };
+}
+function earToWorld(lx, ly) {
+  const c = Math.cos(TILT), s = Math.sin(TILT);
+  const e = state.ear || { x: EAR_X, y: EAR_Y };
+  return { x: e.x + lx * c - ly * s, y: e.y + lx * s + ly * c };
+}
+function makeEar(spec, seedStr) {
+  const rnd = mulberry32(fnv1a(seedStr));
+  const n = spec.husks;
+  const layers = [];
+  for (let i = 0; i < n; i++) {
+    const ci = n > 1 ? i / (n - 1) : 0.5;   // 0 inner pale -> 1 outer dark
+    const sign = i % 2 ? 1 : -1;
+    let seam = null;
+    if (i > 0) {
+      seam = n > 2 ? lerp(50, 31, (i - 1) / (n - 2)) : 26;
+      seam += (rnd() - 0.5) * 3;
+    }
+    layers.push({
+      ci: ci,
+      seed: Math.floor(rnd() * 1e6),
+      phase: rnd() * TAU,
+      tipX: sign * (6 + i * 4.4) + (rnd() - 0.5) * 3.5,
+      tipY: -204 - (n - 1 - i) * 6.5 - rnd() * 3,
+      baseY: 196,
+      seam: seam,
+      seamBow: (rnd() - 0.5) * 12 + (i % 2 ? 5 : -5),
+      rot: sign * (0.03 + i * 0.007) + (rnd() - 0.5) * 0.014
+    });
+  }
+  const strands = [];
+  const count = spec.silk;
+  const pal = [[246, 226, 160], [252, 242, 206], [232, 203, 126]];
+  for (let i = 0; i < count; i++) {
+    const u = (i + 0.5) / count;
+    const lane = clamp((u * 2 - 1) * 0.98 + (rnd() - 0.5) * 0.07, -0.97, 0.97);
+    const amp = 2.0 + rnd() * 4.0, freq = 0.8 + rnd() * 1.4, ph = rnd() * Math.PI * 2;
+    const pts = [];
+    for (let s = 0; s <= 24; s++) {
+      const v = s / 24;
+      const ty = lerp(-186, 186, v);
+      const hw = cobHalfW(ty);
+      const x = lane * hw + Math.sin(v * Math.PI * 2 * freq + ph) * amp * Math.sin(v * Math.PI);
+      pts.push([clamp(x, -hw, hw), ty]);
+    }
+    strands.push({
+      pts: pts, alive: true,
+      a: 0.42 + rnd() * 0.5, w: 0.85 + rnd() * 0.75,
+      col: pal[Math.floor(rnd() * 3)]
+    });
+  }
+  const tufts = [];
+  const tc = Math.min(14, count);
+  for (let i = 0; i < tc; i++) {
+    const u = tc > 1 ? i / (tc - 1) : 0.5;
+    tufts.push({
+      s: tc > 1 ? Math.round(i * (count - 1) / (tc - 1)) : 0,
+      x0: (u - 0.5) * 44 + (rnd() - 0.5) * 8,
+      x1: (u - 0.5) * 76 + (rnd() - 0.5) * 16,
+      y1: -(EAR_HALF + 10 + rnd() * 30),
+      cx: (u - 0.5) * 64 + (rnd() - 0.5) * 8,
+      cy: -(EAR_HALF + 8 + rnd() * 10),
+      w: 1.1 + rnd() * 1.0
+    });
+  }
+  return {
+    variety: spec.variety, x: EAR_X, y: EAR_Y, appear: 0,
+    phase: 'peel', layers: layers, husksLeft: n,
+    strands: strands, tufts: tufts, silkPulls: 3
+  };
+}
+
+/* ── HUD helpers ───────────────────────────────────────────────────── */
+function setHint(key) {
+  state.hintKey = key;
+  if (!key) { hint.classList.add('off'); return; }
+  hint.textContent = STR[LANG][key];
+  hint.classList.remove('off');
+}
+let hintFlashT = 0;
+function flashHint(key) {
+  setHint(key);
+  clearTimeout(hintFlashT);
+  hintFlashT = setTimeout(() => { refreshHint(); }, 1200);
+}
+function refreshHint() {
+  if (state.phase !== 'play' || !state.ear) return;
+  if (state.drag) { setHint(null); return; }
+  const ph = state.ear.phase;
+  if (ph === 'peel') setHint('hint0');
+  else if (ph === 'silk') setHint('hintSilk');
+  else setHint('hintServe');
+}
+function updatePills() {
+  const zh = LANG === 'zh';
+  modeDaily.textContent = (zh ? '每日 #' : 'Daily #') + state.dayNo;
+  modePractice.textContent = zh ? '练习' : 'Practice';
+  const daily = state.mode === 'daily';
+  modeDaily.classList.toggle('on', daily);
+  modeDaily.setAttribute('aria-pressed', daily ? 'true' : 'false');
+  modePractice.classList.toggle('on', !daily);
+  modePractice.setAttribute('aria-pressed', !daily ? 'true' : 'false');
+  const showStreak = daily && (save.streak || 0) >= 2 && !!save.dailyResult;
+  streakPill.hidden = !showStreak;
+  if (showStreak) streakPill.textContent = zh ? ('连续 ' + save.streak + ' 天') : ('Day streak ' + save.streak);
+}
+function updateHud() {
+  const zh = LANG === 'zh';
+  let txt;
+  if (state.phase === 'done' || state.bowl.length >= N_EARS) txt = zh ? '3 根都进碗了' : '3 of 3 in the bowl';
+  else txt = zh ? ('第 ' + (state.bowl.length + 1) + ' 根，共 3 根') : ('Ear ' + (state.bowl.length + 1) + ' of 3');
+  mcount.textContent = txt;
+}
+function paintSound() {
+  soundBtn.classList.toggle('muted', !soundOn);
+  soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  soundBtn.setAttribute('aria-label', LANG === 'zh' ? (soundOn ? '关闭声音' : '打开声音') : (soundOn ? 'Mute sound' : 'Unmute sound'));
+}
+
+/* ── Round flow ────────────────────────────────────────────────────── */
+let shareText = '';
+function hideCard() {
+  card.classList.remove('show');
+  state.cardOpen = false;
+  setTimeout(() => { if (!state.cardOpen) card.hidden = true; }, 260);
+}
+function paintCard(seconds) {
+  const zh = LANG === 'zh';
+  const daily = state.mode === 'daily';
+  cardKicker.textContent = daily ? ((zh ? '每日 #' : 'Daily #') + state.dayNo) : (zh ? '练习' : 'Practice');
+  const time = fmtTime(seconds);
+  cardTitle.textContent = zh ? '三根剥得干干净净' : 'Three clean ears';
+  cardSub.textContent = zh ? ('3 根 · ' + time) : ('3 ears · ' + time);
+  shareText = zh
+    ? ((daily ? '剥玉米 #' + state.dayNo : '剥玉米 · 练习') + ' · 3 根 · ' + time)
+    : ((daily ? 'Shuck #' + state.dayNo : 'Shuck · Practice') + ' · 3 ears · ' + time);
+  shareLine.textContent = shareText;
+  copyBtn.textContent = STR[LANG].copy;
+  againBtn.textContent = daily ? (zh ? '再剥一轮' : 'Shuck again') : (zh ? '换一筐' : 'New batch');
+  stamp.textContent = STR[LANG].stamp;
+  stamp.hidden = false;
+  let foot = '';
+  if (daily) {
+    if ((save.streak || 0) >= 1) foot = zh ? ('连续 ' + save.streak + ' 天') : ('Day streak: ' + save.streak);
+  } else if (save.best) {
+    foot = zh ? ('最好成绩：' + fmtTime(save.best)) : ('Best round: ' + fmtTime(save.best));
+  }
+  cardFoot.textContent = foot;
+}
+function showCard(seconds) {
+  state.lastSeconds = seconds;
+  paintCard(seconds);
+  card.hidden = false;
+  state.cardOpen = true;
+  setHint(null);
+  requestAnimationFrame(() => { if (state.cardOpen) card.classList.add('show'); });
+}
+
+function trimScrap() {
+  while (state.scrap.length > 46) state.scrap.shift();
+}
+function newEar() {
+  if (state.earIdx >= N_EARS) { state.ear = null; return; }
+  const spec = state.batch.ears[state.earIdx];
+  state.ear = makeEar(spec, state.seed + ':ear' + state.earIdx);
+  state.ear.silkPulls = 3;
+  state.phase = 'play';
+  state.placing = null; state.returning = null; state.drag = null;
+  setHint('hint0');
+  updateHud();
+}
+function startRound() {
+  state.dayNo = dayNumber(state.today);
+  if (state.mode === 'daily') {
+    state.seed = 'shuck-daily:' + state.today;
+  } else {
+    state.seed = 'shuck-practice:' + Date.now() + ':' + Math.random();
+  }
+  state.batch = batchFor(state.seed);
+  state.earIdx = 0; state.ear = null; state.bowl = []; state.scrap = [];
+  state.fx = { peels: [], silks: [], parts: [] };
+  state.placing = null; state.returning = null; state.drag = null;
+  state.phase = 'play';
+  state.roundStart = performance.now();
+  canvas.classList.remove('dragging');
+  hideCard();
+  newEar();
+  updateHud(); updatePills();
+  say(LANG === 'zh' ? '一筐三根玉米。往下划剥开叶子。' : 'Three ears of corn. Swipe down to peel the husk.');
+}
+function enterMode() {
+  if (state.mode === 'daily') {
+    state.dayNo = dayNumber(state.today);
+    updatePills();
+    if (save.dailyDate === state.today && save.dailyResult) { restoreSaved(); return; }
+  }
+  startRound();
+}
+function restoreSaved() {
+  const r = (save.dailyResult && typeof save.dailyResult === 'object') ? save.dailyResult : { seconds: 1, varieties: ['yellow', 'bicolor', 'white'] };
+  const vars = Array.isArray(r.varieties) && r.varieties.length ? r.varieties : ['yellow', 'bicolor', 'white'];
+  state.bowl = vars.slice(0, N_EARS).map((v, i) => ({ v: v, rot: (i % 2 ? 0.05 : -0.04) }));
+  state.earIdx = N_EARS; state.ear = null; state.scrap = [];
+  state.fx = { peels: [], silks: [], parts: [] };
+  state.placing = null; state.returning = null; state.drag = null;
+  state.phase = 'done';
+  hint.classList.add('off'); state.hintKey = null;
+  updateHud(); updatePills();
+  showCard(r.seconds || 1);
+}
+
+/* ── Actions ───────────────────────────────────────────────────────── */
+function peelHusk() {
+  const ear = state.ear;
+  if (!ear || ear.phase !== 'peel' || ear.husksLeft <= 0) return;
+  const layer = ear.layers[ear.husksLeft - 1];
+  ear.husksLeft--;
+  sfx.husk();
+  const tx = SCRAP_X + (Math.random() - 0.5) * 54, ty = SCRAP_Y + (Math.random() - 0.5) * 26;
+  state.fx.peels.push({
+    layer: layer, x0: ear.x, y0: ear.y, rot0: TILT,
+    x1: tx, y1: ty, rot1: (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.5),
+    arc: 24 + Math.random() * 18, t: 0, dur: 0.46 + Math.random() * 0.1
+  });
+  for (let i = 0; i < 3; i++) {
+    const p = earToWorld((Math.random() - 0.5) * 80, -EAR_HALF + 40 + Math.random() * 260);
+    state.fx.parts.push({
+      x: p.x, y: p.y, vx: (Math.random() - 0.2) * 90, vy: -20 - Math.random() * 60,
+      r: 2 + Math.random() * 2.5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 8,
+      t: 0, dur: 0.5 + Math.random() * 0.25, col: 'rgba(96,130,52,.85)'
+    });
+  }
+  if (ear.husksLeft <= 0) {
+    ear.phase = 'silk';
+    setHint('hintSilk');
+    say(LANG === 'zh' ? '叶子剥完了，还有玉米须。' : 'Husks off. Now the silk.');
+  } else {
+    say(LANG === 'zh' ? ('还剩 ' + ear.husksLeft + ' 片叶子。') : (ear.husksLeft + (ear.husksLeft === 1 ? ' husk left.' : ' husks left.')));
+  }
+}
+function stripSilk() {
+  const ear = state.ear;
+  if (!ear || ear.phase !== 'silk') return;
+  const alive = ear.strands.filter(s => s.alive);
+  if (!alive.length) { ear.phase = 'serve'; setHint('hintServe'); return; }
+  let killN;
+  if (ear.silkPulls <= 1) { killN = alive.length; ear.silkPulls = 0; }
+  else { killN = Math.ceil(alive.length / ear.silkPulls); ear.silkPulls--; }
+  for (let k = 0; k < killN; k++) {
+    const idx = Math.min(alive.length - 1, Math.floor(k * alive.length / killN + (alive.length / killN) * 0.4));
+    const st = alive[idx]; if (!st.alive) continue;
+    st.alive = false;
+    const mid = st.pts[12];
+    const wm = earToWorld(mid[0], mid[1]);
+    state.fx.silks.push({
+      x0: wm.x, y0: wm.y,
+      tx: SCRAP_X + (Math.random() - 0.5) * 60, ty: SCRAP_Y + (Math.random() - 0.5) * 34,
+      t: 0, dur: 0.42 + Math.random() * 0.14, w: st.w, col: st.col, bend: (Math.random() - 0.5) * 90
+    });
+  }
+  sfx.silk();
+  state.scrap.push({
+    kind: 'silk', x: SCRAP_X + (Math.random() - 0.5) * 46, y: SCRAP_Y - 6 + (Math.random() - 0.5) * 26,
+    rot: Math.random() * 6.28, scale: 0.7 + Math.random() * 0.3, seed: Math.random() * 1000
+  });
+  trimScrap();
+  const left = ear.strands.filter(s => s.alive).length;
+  if (left === 0) {
+    ear.phase = 'serve';
+    setHint('hintServe');
+    sfx.clean();
+    say(LANG === 'zh' ? '剥干净了。把玉米拖进碗里。' : 'Clean ear. Drag it to the bowl.');
+  } else {
+    say(LANG === 'zh' ? '还有玉米须。' : 'Some silk left.');
+  }
+}
+function beginServe() {
+  const ear = state.ear;
+  if (!ear || ear.phase !== 'serve') return;
+  state.drag = null; state.returning = null;
+  state.placing = { t: 0, dur: 0.3, x0: ear.x, y0: ear.y, variety: ear.variety, idx: state.bowl.length };
+  state.phase = 'placing';
+  state.ear = null;
+  canvas.classList.remove('dragging');
+  setHint(null);
+  sfx.swoosh();
+}
+function beginReturn() {
+  const ear = state.ear;
+  if (!ear) return;
+  state.returning = { t: 0, dur: 0.26, x0: ear.x, y0: ear.y };
+}
+function landPlacing() {
+  const pl = state.placing;
+  if (!pl) return;
+  state.placing = null;
+  state.bowl.push({ v: pl.variety, rot: (state.bowl.length % 2 ? 0.05 : -0.04) });
+  state.earIdx = state.bowl.length;
+  sfx.drop();
+  for (let i = 0; i < 5; i++) {
+    state.fx.parts.push({
+      x: BOWL_X + (Math.random() - 0.5) * 120, y: BOWL_Y - 16,
+      vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 60,
+      r: 1.6 + Math.random() * 1.8, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9,
+      t: 0, dur: 0.4 + Math.random() * 0.2, col: 'rgba(250,226,150,.95)'
+    });
+  }
+  updateHud();
+  if (state.bowl.length >= N_EARS) { completeRound(); return; }
+  newEar();
+}
+function completeRound() {
+  state.phase = 'done';
+  state.ear = null; state.drag = null; state.placing = null; state.returning = null;
+  hint.classList.add('off'); state.hintKey = null;
+  const seconds = Math.max(1, Math.round((performance.now() - state.roundStart) / 1000));
+  const varieties = state.batch.ears.map(e => e.variety);
+  const res = { seconds: seconds, varieties: varieties };
+  if (state.mode === 'daily') {
+    if (save.lastPlayed !== state.today) {
+      save.streak = (save.lastPlayed === yesterdayOf(state.today)) ? ((save.streak || 0) + 1) : 1;
+      save.lastPlayed = state.today;
+      save.dailyDate = state.today;
+      save.dailyResult = res;
+    } else if (!save.dailyResult || seconds < save.dailyResult.seconds) {
+      save.dailyResult = res;
+    }
+    persist();
+  } else {
+    if (!save.best || seconds < save.best) { save.best = seconds; persist(); }
+  }
+  sfx.win();
+  showCard(seconds);
+  updateHud(); updatePills();
+  say(LANG === 'zh' ? '三根玉米都剥好进碗了。' : 'Three clean ears in the bowl.');
+  try {
+    if (window.parent && window.parent !== window)
+      window.parent.postMessage({ type: 'game-done', game: 'shuck', seconds: seconds }, '*');
+  } catch (e) {}
+}
+
+/* ── Input ─────────────────────────────────────────────────────────── */
+function doPrimaryAction() {
+  const ear = state.ear;
+  if (!ear || state.phase !== 'play' || ear.appear <= 0.55 || state.returning) return;
+  ensureAudio();
+  if (ear.phase === 'peel') peelHusk();
+  else if (ear.phase === 'silk') stripSilk();
+  else if (ear.phase === 'serve') beginServe();
+}
+function pointerStart(e) {
+  if (state.cardOpen) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  ensureAudio();
+  if (state.phase === 'done') { startRound(); return; }
+  if (state.phase !== 'play' || !state.ear || state.ear.appear <= 0.5 || state.returning) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (state.ear.phase === 'serve') {
+    state.drag = { mode: 'serve', id: e.pointerId, ox: e.clientX, oy: e.clientY, ex0: state.ear.x, ey0: state.ear.y, moved: false };
+  } else {
+    state.drag = { mode: 'swipe', id: e.pointerId, ox: e.clientX, oy: e.clientY, used: false };
+  }
+  canvas.classList.add('dragging');
+  setHint(null);
+}
+function pointerMove(e) {
+  const d = state.drag;
+  if (!d || e.pointerId !== d.id) return;
+  const r = canvas.getBoundingClientRect();
+  const dx = (e.clientX - d.ox) / r.width * W;
+  const dy = (e.clientY - d.oy) / r.height * H;
+  if (d.mode === 'swipe') {
+    if (d.used) return;
+    if (dy >= PEEL_MIN) {
+      d.used = true;
+      const ear = state.ear;
+      if (ear && state.phase === 'play') {
+        if (ear.phase === 'peel') peelHusk();
+        else if (ear.phase === 'silk') stripSilk();
+      }
+    }
+  } else if (d.mode === 'serve' && state.ear) {
+    state.ear.x = clamp(d.ex0 + dx, 62, 478);
+    state.ear.y = clamp(d.ey0 + dy, 150, 848);
+    if (Math.abs(dx) + Math.abs(dy) > 8) d.moved = true;
+  }
+}
+function pointerEnd(e) {
+  const d = state.drag;
+  if (!d) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== d.id) return;
+  const r = canvas.getBoundingClientRect();
+  const dx = e ? (e.clientX - d.ox) / r.width * W : 0;
+  const dy = e ? (e.clientY - d.oy) / r.height * H : 0;
+  state.drag = null;
+  canvas.classList.remove('dragging');
+  if (d.mode === 'swipe') {
+    if (!d.used && dy > 12) flashHint('hint1');
+    else refreshHint();
+  } else if (d.mode === 'serve') {
+    const ear = state.ear;
+    if (!ear) return;
+    if (overBowl(ear.x, ear.y) && d.moved) beginServe();
+    else if (d.moved) beginReturn();
+    refreshHint();
+  }
+}
+function pointerCancel(e) {
+  const d = state.drag;
+  if (!d) return;
+  state.drag = null;
+  canvas.classList.remove('dragging');
+  if (d.mode === 'serve') beginReturn();
+  refreshHint();
+}
+canvas.addEventListener('pointerdown', pointerStart);
+canvas.addEventListener('pointermove', pointerMove);
+canvas.addEventListener('pointerup', pointerEnd);
+canvas.addEventListener('pointercancel', pointerCancel);
+window.addEventListener('blur', pointerCancel);
+
+window.addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'Escape') {
+    if (state.cardOpen) { hideCard(); if (state.phase === 'done') setHint(null); }
+    else if (state.drag) pointerCancel();
+    return;
+  }
+  if (state.cardOpen) return;
+  if (k === ' ' || k === 'Enter') {
+    e.preventDefault();
+    if (state.phase === 'done') { if (!e.repeat) startRound(); return; }
+    if (e.repeat) return;
+    doPrimaryAction();
+    return;
+  }
+  if (k === 'r' || k === 'R') { ensureAudio(); startRound(); }
+});
+
+/* ── HUD events ────────────────────────────────────────────────────── */
+modeDaily.addEventListener('click', () => {
+  modeDaily.blur();
+  if (state.mode === 'daily') return;
+  state.mode = 'daily';
+  ensureAudio();
+  enterMode();
+});
+modePractice.addEventListener('click', () => {
+  modePractice.blur();
+  if (state.mode === 'practice') return;
+  state.mode = 'practice';
+  ensureAudio();
+  enterMode();
+});
+resetBtn.addEventListener('click', () => {
+  resetBtn.blur();
+  ensureAudio();
+  startRound();
+});
+soundBtn.addEventListener('click', () => {
+  soundBtn.blur();
+  soundOn = !soundOn;
+  save.sound = soundOn;
+  persist();
+  if (soundOn) ensureAudio();
+  paintSound();
+});
+
+/* ── Card events ───────────────────────────────────────────────────── */
+copyBtn.addEventListener('click', () => {
+  const done = () => {
+    copyBtn.textContent = STR[LANG].copied;
+    setTimeout(() => { copyBtn.textContent = STR[LANG].copy; }, 1500);
+  };
+  const fallback = cb => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = shareText; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); ta.remove(); cb();
+    } catch (e) {}
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareText).then(done).catch(() => fallback(done));
+  } else fallback(done);
+});
+againBtn.addEventListener('click', () => { againBtn.blur(); ensureAudio(); startRound(); });
+closeBtn.addEventListener('click', () => {
+  closeBtn.blur();
+  hideCard();
+});
+card.addEventListener('click', e => { if (e.target === card) hideCard(); });
+
+/* ── Update ────────────────────────────────────────────────────────── */
+function update(dt) {
+  if (state.ear) state.ear.appear = Math.min(1, state.ear.appear + dt / 0.34);
+  if (state.returning && state.ear) {
+    state.returning.t += dt / state.returning.dur;
+    const e = easeOut(clamp(state.returning.t, 0, 1));
+    state.ear.x = lerp(state.returning.x0, EAR_X, e);
+    state.ear.y = lerp(state.returning.y0, EAR_Y, e);
+    if (state.returning.t >= 1) { state.ear.x = EAR_X; state.ear.y = EAR_Y; state.returning = null; }
+  }
+  if (state.placing) {
+    state.placing.t += dt / state.placing.dur;
+    if (state.placing.t >= 1) landPlacing();
+  }
+  for (let i = state.fx.peels.length - 1; i >= 0; i--) {
+    const f = state.fx.peels[i]; f.t += dt;
+    if (f.t >= f.dur) {
+      state.scrap.push({ kind: 'husk', x: f.x1, y: f.y1, rot: f.rot1, scale: 0.5, ci: f.layer.ci, seed: f.layer.seed });
+      trimScrap();
+      state.fx.peels.splice(i, 1);
+    }
+  }
+  for (let i = state.fx.silks.length - 1; i >= 0; i--) {
+    const f = state.fx.silks[i]; f.t += dt;
+    if (f.t >= f.dur) state.fx.silks.splice(i, 1);
+  }
+  for (let i = state.fx.parts.length - 1; i >= 0; i--) {
+    const p = state.fx.parts[i]; p.t += dt; p.vy += 240 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    if (p.t >= p.dur) state.fx.parts.splice(i, 1);
+  }
+}
+
+/* ── Drawing ───────────────────────────────────────────────────────── */
+function huskAt(L, tt, u) {
+  // tt: 0 = tip, 1 = base; u: 0 = left edge, 1 = seam / right edge
+  const y = lerp(L.tipY, L.baseY, tt);
+  const k = Math.pow(smoothstep(0.74, 1, 1 - tt), 1.15);
+  const xL = lerp(huskEdgeX(L, y), L.tipX, k);
+  const xR = seamX(L, tt);
+  return [lerp(xL, xR, u), y];
+}
+function drawHuskLayer(c, L) {
+  const ci = L.ci;
+  const hue = lerp(54, 78, ci);
+  const sat = lerp(36, 34, ci);
+  const l = lerp(74, 41, ci);
+  const rnd = mulberry32(fnv1a('husk:' + (L.seed || 1)));
+
+  // cast shadow to the right of the seam (falls on the layer underneath)
+  if (L.seam != null) {
+    const sh = [[12, 4.2, 0.13], [7, 3.0, 0.20], [3, 1.6, 0.26]];
+    for (const s of sh) {
+      c.beginPath();
+      for (let i = 0; i <= 22; i++) {
+        const t = i / 22;
+        const x = seamX(L, t) + s[1], y = lerp(L.tipY, L.baseY, t);
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.strokeStyle = 'rgba(12,26,4,' + s[2] + ')';
+      c.lineWidth = s[0]; c.lineCap = 'round'; c.stroke();
+    }
+  }
+
+  huskOutline(c, L);
+  const g = c.createLinearGradient(-60, 0, 56, 0);
+  g.addColorStop(0.00, hslStr(hue + 6, sat * 0.95, l * 0.62));
+  g.addColorStop(0.14, hslStr(hue + 2, sat, l * 1.03));
+  g.addColorStop(0.38, hslStr(hue - 2, sat * 0.92, l * 1.10));
+  g.addColorStop(0.64, hslStr(hue, sat, l));
+  g.addColorStop(0.86, hslStr(hue + 3, sat, l * 0.86));
+  g.addColorStop(1.00, hslStr(hue + 6, sat, l * 0.68));
+  c.fillStyle = g; c.fill();
+
+  // details clipped to the leaf
+  c.save();
+  huskOutline(c, L); c.clip();
+  c.lineCap = 'round';
+  // papery creases: soft tapered streaks, more prominent on the outer leaves
+  const nStreak = 4 + Math.round(ci * 5);
+  for (let k = 0; k < nStreak; k++) {
+    const u0 = 0.06 + rnd() * 0.84;
+    const t0 = 0.05 + rnd() * 0.52;
+    const t1 = Math.min(0.97, t0 + 0.16 + rnd() * 0.32);
+    const w = 2.2 + rnd() * 5.5;
+    const light = rnd() < 0.55;
+    const S = 10;
+    c.beginPath();
+    for (let i = 0; i <= S; i++) {
+      const s = i / S, p = huskAt(L, lerp(t0, t1, s), u0);
+      const ww = w * Math.pow(Math.sin(Math.PI * s), 0.6);
+      if (i === 0) c.moveTo(p[0] - ww, p[1]); else c.lineTo(p[0] - ww, p[1]);
+    }
+    for (let i = S; i >= 0; i--) {
+      const s = i / S, p = huskAt(L, lerp(t0, t1, s), u0);
+      const ww = w * Math.pow(Math.sin(Math.PI * s), 0.6);
+      c.lineTo(p[0] + ww, p[1]);
+    }
+    c.closePath();
+    c.fillStyle = light
+      ? 'rgba(226,214,146,' + (0.05 + rnd() * 0.09).toFixed(2) + ')'
+      : 'rgba(44,64,24,' + (0.05 + rnd() * 0.09).toFixed(2) + ')';
+    c.fill();
+  }
+  // dense fine parallel veins (the husk's signature look)
+  for (let k = 0; k < 30; k++) {
+    const u = clamp((k + 0.5) / 30 + (rnd() - 0.5) * 0.02, 0.015, 0.985);
+    const light = k % 3 !== 0;
+    const w = 0.5 + rnd() * 0.55;
+    c.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const tt = 0.03 + 0.94 * i / 14;
+      const p = huskAt(L, tt, u);
+      if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]);
+    }
+    c.strokeStyle = light
+      ? 'rgba(244,242,206,' + (0.13 + rnd() * 0.13).toFixed(2) + ')'
+      : 'rgba(36,56,20,' + (0.10 + rnd() * 0.10).toFixed(2) + ')';
+    c.lineWidth = w; c.stroke();
+  }
+  // a few heavier fibres for depth
+  for (let k = 0; k < 9; k++) {
+    const u = clamp(0.05 + rnd() * 0.9, 0.02, 0.98);
+    const dark = rnd() < 0.5;
+    c.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const tt = 0.03 + 0.94 * i / 14;
+      const p = huskAt(L, tt, u);
+      if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]);
+    }
+    c.strokeStyle = dark
+      ? 'rgba(36,56,20,' + (0.09 + rnd() * 0.10).toFixed(2) + ')'
+      : 'rgba(240,238,196,' + (0.10 + rnd() * 0.10).toFixed(2) + ')';
+    c.lineWidth = 1.0 + rnd() * 0.9; c.stroke();
+  }
+  // raised central rib: pale vein with a darker groove beside it
+  const ribU = 0.36 + (rnd() - 0.5) * 0.06;
+  for (let pass = 0; pass < 2; pass++) {
+    c.beginPath();
+    for (let i = 0; i <= 16; i++) {
+      const tt = 0.04 + 0.9 * i / 16;
+      const p = huskAt(L, tt, ribU + (pass ? 0.045 : 0));
+      if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]);
+    }
+    c.strokeStyle = pass ? 'rgba(34,54,18,.20)' : 'rgba(246,244,204,.26)';
+    c.lineWidth = pass ? 1.6 : 2.4; c.stroke();
+  }
+  // dry straw patches near the tip and the base
+  const nDry = 3 + Math.round(ci * 4);
+  for (let k = 0; k < nDry; k++) {
+    const tt = rnd() < 0.5 ? 0.04 + rnd() * 0.16 : 0.80 + rnd() * 0.15;
+    const u = clamp(0.12 + rnd() * 0.7, 0.05, 0.92);
+    const p = huskAt(L, tt, u);
+    c.fillStyle = 'rgba(170,138,78,' + (0.10 + rnd() * 0.12).toFixed(2) + ')';
+    c.beginPath();
+    c.ellipse(p[0], p[1], 3 + rnd() * 6, 7 + rnd() * 12, (rnd() - 0.5) * 0.5, 0, TAU);
+    c.fill();
+  }
+  // tan dry tint toward the tip (stronger on the outer leaf)
+  const tg = c.createLinearGradient(0, L.tipY, 0, L.tipY + 72);
+  tg.addColorStop(0, 'rgba(176,146,86,' + (0.16 + ci * 0.2).toFixed(2) + ')');
+  tg.addColorStop(1, 'rgba(176,146,86,0)');
+  c.fillStyle = tg; c.fillRect(-80, L.tipY - 8, 160, 86);
+  // thin translucent margins along both edges of the leaf
+  for (let pass = 0; pass < 2; pass++) {
+    c.beginPath();
+    for (let i = 0; i <= 20; i++) {
+      const tt = 0.02 + 0.9 * i / 20;
+      const y = lerp(L.tipY, L.baseY, tt);
+      let x;
+      if (pass === 0) {
+        const k = Math.pow(smoothstep(0.74, 1, 1 - tt), 1.15);
+        x = lerp(huskEdgeX(L, y), L.tipX, k) + 1.8;
+      } else x = seamX(L, tt) - 1.8;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.strokeStyle = 'rgba(244,244,206,.24)'; c.lineWidth = 2.8; c.stroke();
+  }
+  // fine grain
+  if (noisePat) {
+    c.globalAlpha = 0.30;
+    c.fillStyle = noisePat;
+    c.fillRect(-80, L.tipY - 8, 160, L.baseY - L.tipY + 24);
+    c.globalAlpha = 1;
+  }
+  // base shade where the leaves bunch together
+  const bg = c.createLinearGradient(0, L.baseY - 46, 0, L.baseY + 14);
+  bg.addColorStop(0, 'rgba(22,38,10,0)'); bg.addColorStop(1, 'rgba(22,38,10,.34)');
+  c.fillStyle = bg; c.fillRect(-80, L.baseY - 46, 160, 56);
+  c.restore();
+
+  // outline
+  huskOutline(c, L);
+  c.strokeStyle = 'rgba(28,44,16,' + (0.38 + ci * 0.16).toFixed(2) + ')';
+  c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke();
+
+  // pale torn edge along the seam
+  if (L.seam != null) {
+    c.beginPath();
+    for (let i = 0; i <= 22; i++) {
+      const t = i / 22;
+      const x = seamX(L, t), y = lerp(L.tipY, L.baseY, t);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.strokeStyle = 'rgba(246,246,214,.50)';
+    c.lineWidth = 1.9; c.lineCap = 'round'; c.stroke();
+  }
+
+  // tip highlight
+  c.beginPath();
+  c.moveTo(L.tipX, L.tipY + 5);
+  c.quadraticCurveTo(L.tipX - 2, L.tipY + 44, L.tipX * 0.5, L.tipY + 86);
+  c.strokeStyle = 'rgba(255,250,214,.26)'; c.lineWidth = 2; c.stroke();
+}
+
+function drawHuskLayerL(c, L) {
+  if (L.rot) {
+    c.save();
+    c.translate(0, L.baseY * 0.92);
+    c.rotate(L.rot);
+    c.translate(0, -L.baseY * 0.92);
+    drawHuskLayer(c, L);
+    c.restore();
+  } else {
+    drawHuskLayer(c, L);
+  }
+}
+function drawScrap() {
+  const c = ctx;
+  if (!state.scrap.length) return;
+  c.fillStyle = 'rgba(52,28,8,.18)';
+  c.beginPath(); c.ellipse(SCRAP_X, SCRAP_Y + 8, 54, 24, 0, 0, TAU); c.fill();
+  for (const it of state.scrap) {
+    c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.scale(it.scale, it.scale);
+    if (it.kind === 'husk') {
+      drawHuskLayer(c, { ci: it.ci, seed: it.seed, tipX: 0, tipY: -142, baseY: 96, seam: null, seamBow: 0 });
+    } else {
+      c.strokeStyle = 'rgba(242,229,176,.82)'; c.lineWidth = 1.4; c.lineCap = 'round';
+      const r = mulberry32(fnv1a('clump:' + it.seed.toFixed(2)));
+      for (let k = 0; k < 3; k++) {
+        const yy = (k - 1) * 5 + (r() - 0.5) * 2;
+        c.beginPath();
+        c.moveTo(-15 + r() * 5, yy);
+        c.bezierCurveTo(-8, yy - 6, 0, yy + 6, 8, yy - 1);
+        c.bezierCurveTo(11, yy - 4, 13, yy + 2, 17, yy);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+}
+
+function drawBowl(now) {
+  const c = ctx;
+  // shadow
+  c.fillStyle = 'rgba(46,24,8,.30)';
+  c.beginPath(); c.ellipse(BOWL_X + 4, BOWL_Y + 64, 118, 20, 0, 0, TAU); c.fill();
+  // rim top surface
+  const rg = c.createLinearGradient(BOWL_X - 114, BOWL_Y - 40, BOWL_X + 114, BOWL_Y + 40);
+  rg.addColorStop(0, '#fbf5e8'); rg.addColorStop(0.55, '#efe3cb'); rg.addColorStop(1, '#d3c3a3');
+  c.fillStyle = rg; c.beginPath(); c.ellipse(BOWL_X, BOWL_Y, BOWL_RX, BOWL_RY, 0, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(110,88,52,.5)'; c.lineWidth = 2; c.stroke();
+  // inner opening
+  const ig = c.createLinearGradient(0, BOWL_Y - 30, 0, BOWL_Y + 34);
+  ig.addColorStop(0, '#a4936f'); ig.addColorStop(0.4, '#c9bb9c'); ig.addColorStop(1, '#e4d8bd');
+  c.fillStyle = ig; c.beginPath(); c.ellipse(BOWL_X, BOWL_Y + 1, BOWL_RX - 12, BOWL_RY - 8, 0, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(90,70,40,.35)'; c.lineWidth = 1.5; c.stroke();
+
+  // ears resting in the bowl
+  for (let i = 0; i < state.bowl.length; i++) {
+    const b = state.bowl[i];
+    const sy = BOWL_Y - 16 - i * 11;
+    c.save();
+    c.translate(BOWL_X + (i - 1) * 2, sy);
+    c.rotate(Math.PI / 2 + (b.rot || 0));
+    c.scale(0.40, 0.40);
+    c.drawImage(cobSprite(b.v), -70, -210, 140, 420);
+    c.restore();
+  }
+
+  // bowl front body
+  c.beginPath();
+  c.moveTo(BOWL_X - BOWL_RX, BOWL_Y);
+  c.bezierCurveTo(BOWL_X - 108, BOWL_Y + 62, BOWL_X - 52, BOWL_Y + 74, BOWL_X, BOWL_Y + 74);
+  c.bezierCurveTo(BOWL_X + 52, BOWL_Y + 74, BOWL_X + 108, BOWL_Y + 62, BOWL_X + BOWL_RX, BOWL_Y);
+  c.ellipse(BOWL_X, BOWL_Y, BOWL_RX, BOWL_RY, 0, 0, Math.PI, false);
+  c.closePath();
+  const bg2 = c.createLinearGradient(BOWL_X - 110, BOWL_Y, BOWL_X + 110, BOWL_Y + 70);
+  bg2.addColorStop(0, '#f8f1e2'); bg2.addColorStop(0.45, '#ecdfc7'); bg2.addColorStop(1, '#c8b795');
+  c.fillStyle = bg2; c.fill();
+  c.strokeStyle = 'rgba(110,88,52,.45)'; c.lineWidth = 2; c.stroke();
+  // rim highlight
+  c.beginPath();
+  c.ellipse(BOWL_X, BOWL_Y, BOWL_RX - 4, BOWL_RY - 4, 0, 0.12, Math.PI - 0.12, false);
+  c.strokeStyle = 'rgba(255,252,242,.7)'; c.lineWidth = 3; c.stroke();
+  // a small blue stripe on the bowl body
+  c.beginPath();
+  c.moveTo(BOWL_X - 92, BOWL_Y + 43);
+  c.quadraticCurveTo(BOWL_X, BOWL_Y + 66, BOWL_X + 92, BOWL_Y + 43);
+  c.strokeStyle = 'rgba(74,104,132,.42)'; c.lineWidth = 4; c.lineCap = 'round'; c.stroke();
+
+  // drop target glow while dragging a clean ear
+  const d = state.drag;
+  if (d && d.mode === 'serve' && state.ear && overBowl(state.ear.x, state.ear.y)) {
+    const pul = REDUCED ? 0.85 : 0.62 + 0.3 * Math.abs(Math.sin(now / 260));
+    c.save();
+    c.strokeStyle = 'rgba(226,160,52,' + pul.toFixed(2) + ')';
+    c.lineWidth = 5;
+    c.beginPath(); c.ellipse(BOWL_X, BOWL_Y, BOWL_RX + 10, BOWL_RY + 10, 0, 0, TAU); c.stroke();
+    c.restore();
+  }
+}
+
+function drawSilkOnCob(c, ear) {
+  c.save();
+  cobPath(c); c.clip();
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const st of ear.strands) {
+    if (!st.alive) continue;
+    const col = st.col || [246, 234, 184];
+    c.beginPath();
+    const pts = st.pts;
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    // soft shadow beneath the strand for depth
+    c.strokeStyle = 'rgba(120,88,32,' + (st.a * 0.30).toFixed(2) + ')';
+    c.lineWidth = st.w + 1.0; c.stroke();
+    c.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + st.a.toFixed(2) + ')';
+    c.lineWidth = st.w; c.stroke();
+  }
+  c.restore();
+}
+function drawTufts(c, ear) {
+  c.lineCap = 'round';
+  for (const t of ear.tufts) {
+    const st = ear.strands[t.s];
+    if (!st || !st.alive) continue;
+    const col = st.col || [244, 231, 178];
+    const tw = t.w || 1.4;
+    // soft golden under-stroke makes each tuft read as a fluffy clump
+    c.beginPath();
+    c.moveTo(t.x0 * 0.5, -EAR_HALF + 2);
+    c.quadraticCurveTo(t.cx, t.cy, t.x1, t.y1);
+    c.strokeStyle = 'rgba(226,198,120,.28)'; c.lineWidth = tw + 3.2; c.stroke();
+    c.beginPath();
+    c.moveTo(t.x0 * 0.5, -EAR_HALF + 2);
+    c.quadraticCurveTo(t.cx, t.cy, t.x1, t.y1);
+    c.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',.92)';
+    c.lineWidth = tw; c.stroke();
+    // curled tip
+    c.beginPath();
+    c.moveTo(t.x1, t.y1);
+    c.quadraticCurveTo(t.x1 + 9, t.y1 - 10, t.x1 + 2, t.y1 - 18);
+    c.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',.84)';
+    c.lineWidth = Math.max(0.9, tw * 0.8); c.stroke();
+    // companion strand
+    c.beginPath();
+    c.moveTo(t.x0 * 0.45, -EAR_HALF + 4);
+    c.quadraticCurveTo(t.cx - 6, t.cy - 4, t.x1 - 7, t.y1 + 5);
+    c.strokeStyle = 'rgba(214,182,104,.55)'; c.lineWidth = 0.9; c.stroke();
+  }
+}
+function drawBaseCollar(c) {
+  // two short pale inner leaves left hugging the lower sides of the cob
+  drawHuskLayer(c, { ci: 0.12, seed: 711, tipX: -28, tipY: 136, baseY: 198, seam: -16, seamBow: -4, rot: -0.07 });
+  c.save();
+  c.scale(-1, 1);
+  drawHuskLayer(c, { ci: 0.26, seed: 812, tipX: -22, tipY: 154, baseY: 198, seam: -9, seamBow: 4, rot: -0.05 });
+  c.restore();
+}
+
+function drawEar(now) {
+  const ear = state.ear;
+  if (!ear || state.phase === 'placing' || state.phase === 'done') return;
+  const c = ctx;
+  const onBoard = Math.abs(ear.x - EAR_X) < 2 && Math.abs(ear.y - EAR_Y) < 2;
+  // soft shadow on the board
+  c.save();
+  c.translate(ear.x + (onBoard ? 8 : 14), ear.y + (onBoard ? 10 : 20));
+  c.rotate(TILT);
+  c.fillStyle = onBoard ? 'rgba(56,32,10,.20)' : 'rgba(56,32,10,.12)';
+  c.beginPath(); c.ellipse(0, 0, 66, EAR_HALF - 8, 0, 0, TAU); c.fill();
+  c.fillStyle = onBoard ? 'rgba(56,32,10,.10)' : 'rgba(56,32,10,.06)';
+  c.beginPath(); c.ellipse(0, 0, 78, EAR_HALF + 4, 0, 0, TAU); c.fill();
+  c.restore();
+
+  const ap = clamp(ear.appear, 0, 1);
+  const e = easeOut(ap);
+  const sc = 0.86 + 0.14 * e;
+  c.save();
+  c.globalAlpha = Math.min(1, ap * 1.5);
+  c.translate(ear.x, ear.y + (1 - e) * 26);
+  c.rotate(TILT);
+  c.scale(sc, sc);
+  // stem stub: shaded capsule with a cut end
+  c.beginPath(); rr(c, -9.5, EAR_HALF - 14, 19, 30, 8);
+  const sg = c.createLinearGradient(-9.5, 0, 9.5, 0);
+  sg.addColorStop(0, '#9aa76e'); sg.addColorStop(0.35, '#dfe2b4'); sg.addColorStop(0.6, '#eef0c8');
+  sg.addColorStop(1, '#a5b078');
+  c.fillStyle = sg; c.fill();
+  c.strokeStyle = 'rgba(84,98,48,.62)'; c.lineWidth = 1.4; c.stroke();
+  c.strokeStyle = 'rgba(96,110,58,.35)'; c.lineWidth = 0.8;
+  for (const xx of [-4, 0.5, 4.6]) {
+    c.beginPath(); c.moveTo(xx, EAR_HALF - 10); c.lineTo(xx + (xx > 0 ? 0.6 : -0.4), EAR_HALF + 10); c.stroke();
+  }
+  c.beginPath(); c.ellipse(0, EAR_HALF + 15, 8.6, 3.2, 0, 0, TAU);
+  c.fillStyle = '#c9cf9c'; c.fill();
+  c.strokeStyle = 'rgba(84,98,48,.6)'; c.lineWidth = 1.2; c.stroke();
+
+  if (ear.husksLeft > 0) {
+    for (let i = 0; i < ear.husksLeft; i++) drawHuskLayerL(c, ear.layers[i]);
+  } else {
+    c.drawImage(cobSprite(ear.variety), -70, -210, 140, 420);
+    drawBaseCollar(c);
+    drawSilkOnCob(c, ear);
+    if (ear.phase === 'serve') {
+      // small glints on a clean cob
+      const tw = REDUCED ? 0.65 : 0.4 + 0.6 * Math.abs(Math.sin(now / 480));
+      c.fillStyle = 'rgba(255,255,240,' + (0.65 * tw + 0.25).toFixed(2) + ')';
+      for (const g of [[-24, -118, 7], [22, -42, 5], [-10, 96, 6]]) {
+        c.beginPath();
+        c.moveTo(g[0], g[1] - g[2]); c.quadraticCurveTo(g[0], g[1], g[0] + g[2], g[1]);
+        c.quadraticCurveTo(g[0], g[1], g[0], g[1] + g[2]); c.quadraticCurveTo(g[0], g[1], g[0] - g[2], g[1]);
+        c.quadraticCurveTo(g[0], g[1], g[0], g[1] - g[2]); c.fill();
+      }
+    }
+  }
+  drawTufts(c, ear);
+  c.restore();
+}
+
+function drawPlacing(now) {
+  const pl = state.placing;
+  if (!pl) return;
+  const c = ctx;
+  const e = easeInOut(clamp(pl.t / pl.dur, 0, 1));
+  const tx = BOWL_X, ty = BOWL_Y - 16 - pl.idx * 11;
+  const x = lerp(pl.x0, tx, e), y = lerp(pl.y0, ty, e) - Math.sin(e * Math.PI) * 40;
+  const rot = lerp(TILT, Math.PI / 2 + (pl.idx % 2 ? 0.05 : -0.04), e);
+  const sc = lerp(1, 0.40, e);
+  c.save();
+  c.translate(x, y); c.rotate(rot); c.scale(sc, sc);
+  c.drawImage(cobSprite(pl.variety), -70, -210, 140, 420);
+  c.restore();
+}
+
+function drawPeelFx() {
+  const c = ctx;
+  for (const f of state.fx.peels) {
+    const t = clamp(f.t / f.dur, 0, 1), e = easeInOut(t);
+    const x = lerp(f.x0, f.x1, e);
+    const y = lerp(f.y0, f.y1, e) - Math.sin(e * Math.PI) * f.arc;
+    c.save();
+    c.translate(x, y); c.rotate(lerp(f.rot0, f.rot1, e));
+    const s = lerp(1, 0.48, e);
+    c.scale(s, s);
+    c.globalAlpha = 1 - Math.pow(t, 3) * 0.25;
+    drawHuskLayerL(c, f.layer);
+    c.restore();
+  }
+}
+
+function drawSilkFx() {
+  const c = ctx;
+  for (const f of state.fx.silks) {
+    const e = easeInOut(clamp(f.t / f.dur, 0, 1));
+    const cx = (f.x0 + f.tx) / 2 + f.bend, cy = Math.min(f.y0, f.ty) - 46;
+    const x = (1 - e) * (1 - e) * f.x0 + 2 * (1 - e) * e * cx + e * e * f.tx;
+    const y = (1 - e) * (1 - e) * f.y0 + 2 * (1 - e) * e * cy + e * e * f.ty;
+    c.save();
+    c.translate(x, y); c.rotate(e * 2.2 + f.bend * 0.01);
+    const fc = f.col || [246, 234, 186];
+    c.strokeStyle = 'rgba(' + fc[0] + ',' + fc[1] + ',' + fc[2] + ',' + (0.92 - e * 0.5).toFixed(2) + ')';
+    c.lineWidth = f.w; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-16, 0);
+    c.bezierCurveTo(-8, -7, 0, 6, 8, 0);
+    c.bezierCurveTo(11, -4, 14, 3, 18, 0);
+    c.stroke();
+    c.restore();
+  }
+}
+
+function drawParts() {
+  const c = ctx;
+  for (const p of state.fx.parts) {
+    const a = 1 - Math.pow(p.t / p.dur, 2);
+    c.save();
+    c.globalAlpha = clamp(a, 0, 1);
+    c.translate(p.x, p.y); c.rotate(p.rot);
+    c.fillStyle = p.col;
+    c.beginPath(); c.ellipse(0, 0, p.r * 1.5, p.r, 0, 0, TAU); c.fill();
+    c.restore();
+  }
+}
+
+function render(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, H);
+  drawScrap();
+  drawBowl(now);
+  drawPlacing(now);
+  drawEar(now);
+  drawPeelFx();
+  drawSilkFx();
+  drawParts();
+}
+
+/* ── Main loop ─────────────────────────────────────────────────────── */
+let lastNow = 0;
+function frame() {
+  const now = performance.now();
+  if (!lastNow) { lastNow = now; requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+  lastNow = now;
+  update(dt);
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+/* ── Language switch (shared key with the parent page) ─────────────── */
+function applyLang() {
+  document.documentElement.setAttribute('data-lang', LANG);
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.title = STR[LANG].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = STR[LANG][el.getAttribute('data-i18n')];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', STR[LANG][el.getAttribute('data-i18n-aria')]);
+  });
+  langLabel.textContent = LANG === 'zh' ? 'EN' : '中';
+  langBtn.setAttribute('aria-label', STR[LANG].langAria);
+  paintSound();
+  if (state.hintKey) hint.textContent = STR[LANG][state.hintKey];
+  updatePills();
+  updateHud();
+  if (state.cardOpen) paintCard(state.lastSeconds);
+}
+function setLang(next, fromParent) {
+  if (next !== 'zh' && next !== 'en') return;
+  if (next === LANG && fromParent) return;
+  LANG = next;
+  try { localStorage.setItem('arcade_lang', LANG); } catch (e) {}
+  applyLang();
+  if (!fromParent) {
+    try {
+      if (window.parent && window.parent !== window)
+        window.parent.postMessage({ type: 'shuck-lang', lang: LANG }, '*');
+    } catch (e) {}
+  }
+}
+langBtn.addEventListener('click', () => {
+  langBtn.blur();
+  ensureAudio();
+  setLang(LANG === 'zh' ? 'en' : 'zh', false);
+});
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'shuck-lang') return;
+  setLang(d.lang, true);
+});
+
+/* ── Boot ──────────────────────────────────────────────────────────── */
+fit();
+paintSound();
+applyLang();
+if (save.dailyDate === state.today && save.dailyResult) restoreSaved();
+else startRound();
+requestAnimationFrame(frame);
+window.__shuck = { state: state, startRound: startRound, enterMode: enterMode, overBowl: overBowl, fmtTime: fmtTime, dayNumber: dayNumber, batchFor: batchFor };
+})();
+</script>
+</body>
+</html>
