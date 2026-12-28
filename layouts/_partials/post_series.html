@@ -1,0 +1,39 @@
+{{- /* 文末系列导航：文章 front matter 带 series 时渲染。
+       同系列文章按日期倒序，当前篇标「当前」；全系列超过 1 篇才出现。 */ -}}
+{{- $key := .Params.series -}}
+{{- if $key -}}
+{{- $meta := index site.Data.series $key -}}
+{{- $title := "" -}}
+{{- with $meta }}{{ $title = .title }}{{ end -}}
+{{- if not $title }}{{ $title = $key }}{{ end -}}
+{{- $hub := "" -}}
+{{- with $meta }}{{ $hub = .url }}{{ end -}}
+{{- if not $hub }}{{ $hub = printf "/%s/" $key }}{{ end -}}
+{{- $page := . -}}
+{{- $posts := sort (where site.RegularPages "Params.series" $key) "Date" "desc" -}}
+{{- if gt (len $posts) 1 }}
+<section class="bl-series" aria-label="系列：{{ $title }}">
+  <header class="bl-series-head">
+    <span class="bl-series-kicker">Series · 系列</span>
+    <h2 class="bl-series-title"><a href="{{ $hub }}">{{ $title }}</a></h2>
+    {{- with $meta }}{{ with .tagline }}
+    <p class="bl-series-tagline">{{ . }}</p>
+    {{- end }}{{ end }}
+  </header>
+  <ol class="bl-series-list">
+    {{- range $posts }}
+    <li class="bl-series-item{{ if eq .RelPermalink $page.RelPermalink }} is-current{{ end }}">
+      {{- if eq .RelPermalink $page.RelPermalink }}
+      <span class="bl-series-link">{{ .Title }}</span>
+      <span class="bl-series-mark">当前</span>
+      {{- else }}
+      <a class="bl-series-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- end }}
+      <time class="bl-series-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    </li>
+    {{- end }}
+  </ol>
+  <a class="bl-series-all" href="{{ $hub }}">查看整个系列 →</a>
+</section>
+{{- end -}}
+{{- end -}}

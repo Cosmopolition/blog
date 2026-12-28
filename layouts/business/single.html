@@ -1,0 +1,54 @@
+{{- define "main" }}
+
+{{- /* 系列合集页（content/business.md，layout: "business"）。
+       目录自动从 front matter 里带 series: <seriesKey> 的文章生成，按日期倒序。 */ -}}
+{{- $key := .Params.seriesKey | default "business" -}}
+{{- $posts := sort (where site.RegularPages "Params.series" $key) "Date" "desc" -}}
+
+<main class="bl-scope">
+
+  <article class="bl-post">
+
+    <a href="/posts/" class="bl-back">所有笔记</a>
+
+    <header class="bl-post-head">
+      <div class="bl-post-folio">
+        <span class="folio-mark">Series</span>
+        <span class="folio-sep">·</span>
+        <span>{{ len $posts }} pieces</span>
+      </div>
+      <h1 class="bl-post-title">{{ .Title }}</h1>
+      {{- with .Description }}
+      <p class="bl-post-deck">{{ . }}</p>
+      {{- end }}
+    </header>
+
+    {{- if .Content }}
+    <div class="bl-post-body bl-hub-intro">
+      {{- $content := replaceRE `(?s)^\s*<h1[^>]*>.*?</h1>\s*` "" .Content 1 -}}
+      {{- partial "anchored_headings.html" $content -}}
+    </div>
+    {{- end }}
+
+    <section class="bl-series-hub" aria-label="{{ .Title }}目录">
+      <ol class="bl-series-list bl-series-list--hub">
+        {{- range $i, $p := $posts }}
+        <li class="bl-series-item">
+          <span class="bl-series-num">{{ printf "%02d" (add $i 1) }}</span>
+          <div class="bl-series-main">
+            <h2 class="bl-series-item-title"><a class="bl-series-hub-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h2>
+            {{- with $p.Description }}
+            <p class="bl-series-desc">{{ . }}</p>
+            {{- end }}
+          </div>
+          <time class="bl-series-date" datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+        </li>
+        {{- end }}
+      </ol>
+    </section>
+
+  </article>
+
+</main>
+
+{{- end }}

@@ -5,6 +5,7 @@ aliases: ["/posts/独立应用-auday-2026.10.15/"]
 date: 2026-10-15
 tags: ["独立开发", "产品分析", "iOS", "App Store", "AI 录音"]
 categories: ["随笔"]
+series: "business"
 description: "Plaud 教育了三年的市场，被一个 $9.99 的 App Store 应用在一天内收割完。这个品类到底发生了什么，哪些做法可以复用。"
 ---
 

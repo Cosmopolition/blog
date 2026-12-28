@@ -52,6 +52,11 @@
     {{- partial "adslot.html" . }}
     {{- end }}
 
+    <!-- 文末:同系列导航（front matter 带 series 才出现） -->
+    {{- if .Params.series }}
+    {{- partial "post_series.html" . }}
+    {{- end }}
+
     <!-- 文末:印章 + 签名 -->
     <footer class="bl-post-foot">
       <div class="bl-post-seal" aria-hidden="true">
